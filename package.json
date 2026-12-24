@@ -1,0 +1,11 @@
+{
+  "name": "eterna-bloom-catalog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Статический каталог Eterna Bloom с обновлением остатков Rosa Santana",
+  "scripts": {
+    "update-stock": "node update-stock.mjs",
+    "scan-new": "node scan-new.mjs"
+  }
+}

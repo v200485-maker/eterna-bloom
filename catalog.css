@@ -1,7 +1,7 @@
 /* Палитра и шрифты взяты с ваших скриншотов Tilda.
    Цвета собраны в переменные, чтобы менять их в одном месте. */
 :root {
-  --bg: #ffdfd6;
+  --bg: #f3c7b9;
   --surface: #fff7f2;
   --card: #fffaf7;
   --ink: #211313;
@@ -200,17 +200,21 @@ input {
 }
 
 .site-nav a {
+  display: inline-block;
   color: #ffe6dc;
   font-family: var(--font-text);
   font-size: 18px;
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, transform 0.2s ease, text-shadow 0.2s ease;
 }
 
-.site-nav a:hover {
+.site-nav a:hover,
+.site-nav a.is-underlined:hover {
   color: #ffb29e;
+  transform: translateY(-3px);
+  text-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
 }
 
 .site-nav a[aria-current="page"] {
@@ -229,6 +233,9 @@ input {
 }
 
 .site-nav a.is-underlined:hover {
+  color: #ffb29e;
+  transform: translateY(-3px);
+  text-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
   text-decoration-color: #ffb29e;
 }
 

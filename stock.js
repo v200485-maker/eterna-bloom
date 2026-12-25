@@ -2,7 +2,7 @@
 // catalog.js читает stockSnapshot.items[sku] и подставляет варианту с тем же offerId свежий stock.
 // Общего числа на товар здесь нет: остаток хранится отдельно для каждого цвета.
 const stockSnapshot = {
-  updatedAt: "2026-12-25T18:38:04Z",
+  updatedAt: "2026-12-25T19:25:20Z",
   source: "https://volgograd.rosasantana.com",
   totalTracked: 619,
   inStockCount: 592,

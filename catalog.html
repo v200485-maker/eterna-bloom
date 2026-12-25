@@ -319,11 +319,29 @@
             <p class="stock-updated" id="stock-updated"></p>
         </section>
 
-        <!-- Простые фильтры: букеты, ёлки и кашпо. -->
+        <!-- Поиск по артикулу, цвет, наличие и категории. -->
         <div class="catalog-main">
+            <section class="catalog-controls" aria-label="Поиск и фильтры каталога">
+                <label class="control-field control-field--search" for="search-query">
+                    <span>Поиск по артикулу</span>
+                    <input id="search-query" name="search-query" type="search"
+                        placeholder="Например, 141.535" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="control-field" for="color-filter">
+                    <span>Цвет</span>
+                    <select id="color-filter" name="color-filter">
+                        <option value="">Любой цвет</option>
+                    </select>
+                </label>
+                <label class="stock-option control-stock" for="in-stock-only">
+                    <input id="in-stock-only" name="in-stock-only" type="checkbox" checked>
+                    <span>В наличии</span>
+                </label>
+                <button class="category-reset catalog-reset" id="reset-filters" type="button">Сбросить фильтры</button>
+            </section>
+
             <div class="category-bar">
                 <div class="category-options" id="category-options" role="group" aria-label="Фильтр по категориям"></div>
-                <button class="category-reset" id="reset-filters" type="button">Показать все</button>
             </div>
 
             <!-- Сюда JavaScript выводит карточки и пагинацию. -->
@@ -433,12 +451,14 @@
                 <p class="lightbox-description" id="lightbox-description"></p>
                 <ul class="product-specs lightbox-specs" id="lightbox-specs"></ul>
                 <div class="product-colors" id="lightbox-colors"></div>
+                <p class="lightbox-color-caption" id="lightbox-color-caption" aria-live="polite"></p>
                 <div class="lightbox-footer">
                     <div class="lightbox-nav" id="lightbox-nav">
-                        <button class="lightbox-arrow" id="lightbox-prev" type="button" aria-label="Предыдущий товар">← Назад</button>
-                        <button class="lightbox-arrow" id="lightbox-next" type="button" aria-label="Следующий товар">Вперёд →</button>
+                        <button class="lightbox-arrow" id="lightbox-prev" type="button" aria-label="Предыдущий цвет">← Предыдущий цвет</button>
+                        <button class="lightbox-arrow" id="lightbox-next" type="button" aria-label="Следующий цвет">Следующий цвет →</button>
                     </div>
                     <a class="btn-order" id="lightbox-order" href="#contacts">Заказать</a>
+                    <button class="btn-order btn-order--unavailable" id="lightbox-order-unavailable" type="button" disabled hidden>Нет в наличии</button>
                 </div>
             </div>
         </div>

@@ -1,10 +1,16 @@
 // Данные каталога Eterna Bloom: 517 букетов и веток, 73 дерева и ёлки, 29 композиций.
-// На витрине показываются только товары с ненулевым остатком в Волгограде; это решает stock.js.
+// На витрине показываются товары, у которых есть хотя бы один цвет с ненулевым остатком в Волгограде; это решает stock.js.
 // 27 композиций резерва имеют нулевой остаток и скрыты; когда они появятся в Волгограде, скрипт обновления вернёт их на витрину.
 // Цены увеличены на 100% относительно Rosa Santana: цена сайта × 2.
-// quantity и localQuantity ниже — стартовые остатки; актуальные значения при открытии страницы берутся из stock.js.
-// colors — цвета, доступные в Волгограде; badge — «Новинка» или «Хит»; theme — группа для фильтра.
-// Фото букетов и деревьев взяты с карточек Rosa Santana; у композиций — иллюстрации Wikimedia Commons.
+// variants — реальные цветовые варианты с вкладки «Палитра» Rosa Santana.
+// offerId — внутренний ID цвета на Rosa Santana; по нему stock.js обновляет остаток нужного цвета.
+// colorName — название цвета; colorHex — HEX кружка; img — путь к локальному фото; stock — стартовый остаток именно этого цвета.
+// hexSource: source — HEX взят из кружка Rosa Santana; fallback — сайт не задал цвет, он подобран по названию.
+// colorSwatch — необязательная CSS-заливка для составного цвета (например, «микс»); рисовать кружок нужно ей вместо colorHex.
+// photoMissing: true — у цвета нет своего фото на Rosa Santana, поэтому используется общая заглушка.
+// Если у отдельного цвета другая цена или артикул, у него будут поля price и sku; иначе действуют общие price и sku товара.
+// badge — «Новинка» или «Хит»; theme — группа для фильтра.
+// Фото букетов, деревьев и цветов взяты с карточек Rosa Santana; у композиций — иллюстрации Wikimedia Commons.
 
 const products = [
   {
@@ -16,13 +22,16 @@ const products = [
     type: "Орхидея",
     quantity: 12,
     localQuantity: 12,
-    colors: ["белый", "розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Домашний уют",
     description: "Компактная орхидея фаленопсис в кашпо оживляет письменный стол или журнальный столик. Она не требует полива и долго сохраняет аккуратный вид — удачный подарок коллеге или украшение для кабинета.",
     image: "images/bouquets/160-55.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-v-kashpo-25-sm-160.55/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-v-kashpo-25-sm-160.55/",
+    variants: [
+      { offerId: "104897", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/bouquets/160.55-white.jpg", stock: 6 },
+      { offerId: "104898", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.55-pink.jpg", stock: 6 },
+    ]
   },
   {
     sku: "160.139",
@@ -33,13 +42,15 @@ const products = [
     type: "Лаванда",
     quantity: 3,
     localQuantity: 3,
-    colors: ["без расцветки"],
     inStock: true,
     badge: "Новинка",
     theme: "Природа",
     description: "Стройная лаванда в кашпо — нежный фиолетовый акцент для спальни или рабочего кабинета. Фиолетовые колоски освежают интерьер и особенно хорошо смотрятся рядом с деревом и светлым текстилем.",
     image: "images/bouquets/160-139.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-lavanda-v-kashpo-160.139/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-lavanda-v-kashpo-160.139/",
+    variants: [
+      { offerId: "383542", colorName: "без расцветки", colorHex: "#d7d7d7", hexSource: "fallback", img: "images/bouquets/160.139-uncolored.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.535",
@@ -50,13 +61,21 @@ const products = [
     type: "Бутон розы",
     quantity: 508,
     localQuantity: 508,
-    colors: ["красный", "желтый", "малиновый", "сиреневый", "лимонный", "персиковый", "кремовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 508 шт.; доступно 7 оттенков, включая «красный» и «кремовый».",
     image: "images/rosa-bukety/141.535.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.535/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.535/",
+    variants: [
+      { offerId: "105729", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.535-red.jpg", stock: 53 },
+      { offerId: "105728", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.535-yellow.jpg", stock: 120 },
+      { offerId: "105732", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.535-raspberry.jpg", stock: 87 },
+      { offerId: "105734", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.535-lilac.jpg", stock: 90 },
+      { offerId: "105731", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.535-lemon.jpg", stock: 44 },
+      { offerId: "105733", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.535-peach.jpg", stock: 85 },
+      { offerId: "105730", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.535-cream.jpg", stock: 29 },
+    ]
   },
   {
     sku: "141.1065",
@@ -65,15 +84,23 @@ const products = [
     size: "54 см",
     material: "Атлас",
     type: "Бутон розы",
-    quantity: 392,
-    localQuantity: 392,
-    colors: ["красный", "белый", "желтый", "малиновый", "сиреневый", "фиолетовый", "оранжевый"],
+    quantity: 361,
+    localQuantity: 361,
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Атлас», в наличии в Волгограде 392 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Атлас», в наличии в Волгограде 361 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1065.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-9-golov-1010237-141.1065/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-9-golov-1010237-141.1065/",
+    variants: [
+      { offerId: "105738", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1065-red.jpg", stock: 40 },
+      { offerId: "105736", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1065-white.jpg", stock: 53 },
+      { offerId: "105737", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1065-yellow.jpg", stock: 30 },
+      { offerId: "105739", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1065-raspberry.jpg", stock: 77 },
+      { offerId: "105741", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1065-lilac.jpg", stock: 54 },
+      { offerId: "105742", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1065-purple.jpg", stock: 78 },
+      { offerId: "105740", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1065-orange.jpg", stock: 29 },
+    ]
   },
   {
     sku: "141.2744",
@@ -84,13 +111,19 @@ const products = [
     type: "Лилия",
     quantity: 58,
     localQuantity: 58,
-    colors: ["белый", "желтый", "розовый", "бело-сиреневый", "бело-розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 33 см, материал «Плотный шелк», в наличии в Волгограде 58 шт.; доступно 5 оттенков, включая «белый» и «бело-розовый».",
     image: "images/rosa-bukety/141.2744.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-5-golov-1010237--141.2744/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-5-golov-1010237--141.2744/",
+    variants: [
+      { offerId: "361759", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2744-white.jpg", stock: 18 },
+      { offerId: "361781", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2744-yellow.jpg", stock: 18 },
+      { offerId: "361802", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2744-pink.jpg", stock: 8 },
+      { offerId: "361801", colorName: "бело-сиреневый", colorHex: "#d9c0e8", hexSource: "fallback", img: "images/rosa-bukety/141.2744-white-lilac.jpg", stock: 6 },
+      { offerId: "361780", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2744-white-pink.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.2742",
@@ -101,13 +134,21 @@ const products = [
     type: "Анютины глазки",
     quantity: 40,
     localQuantity: 40,
-    colors: ["красный", "малиновый комби", "голубой комбинированный", "нежно-фиолетовый", "фиолетовый комби", "желтый комби", "бело-зелёный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Анютины глазки» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 33 см, материал «Плотный шелк», в наличии в Волгограде 40 шт.; доступно 7 оттенков, включая «красный» и «бело-зелёный».",
     image: "images/rosa-bukety/141.2742.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-anyutiny-glazki-5-vetok-1010237--141.2742/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-anyutiny-glazki-5-vetok-1010237--141.2742/",
+    variants: [
+      { offerId: "361798", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2742-red.jpg", stock: 6 },
+      { offerId: "361758", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.2742-raspberry-combi.jpg", stock: 6 },
+      { offerId: "361766", colorName: "голубой комбинированный", colorHex: "#6aaed6", hexSource: "fallback", img: "images/rosa-bukety/141.2742-light-blue-combo.jpg", stock: 6 },
+      { offerId: "361767", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2742-soft-purple.jpg", stock: 6 },
+      { offerId: "361768", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2742-purple-combi.jpg", stock: 6 },
+      { offerId: "361776", colorName: "желтый комби", colorHex: "#f6a34c", hexSource: "source", img: "images/rosa-bukety/141.2742-yellow-combi.jpg", stock: 4 },
+      { offerId: "361797", colorName: "бело-зелёный", colorHex: "#cfe3c4", hexSource: "fallback", img: "images/rosa-bukety/141.2742-white-green.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2739",
@@ -118,13 +159,21 @@ const products = [
     type: "Герань",
     quantity: 23,
     localQuantity: 23,
-    colors: ["красный", "сиреневый", "белый", "розовый", "бело-розовый", "синий комбинированный", "фиолетовый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Герань» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 43 см, материал «Шелк», в наличии в Волгограде 23 шт.; доступно 7 оттенков, включая «красный» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.2739.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-geran-1010237--141.2739/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-geran-1010237--141.2739/",
+    variants: [
+      { offerId: "361760", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2739-red.jpg", stock: 3 },
+      { offerId: "361751", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2739-lilac.jpg", stock: 4 },
+      { offerId: "361770", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2739-white.jpg", stock: 2 },
+      { offerId: "361779", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2739-pink.jpg", stock: 3 },
+      { offerId: "361782", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2739-white-pink.jpg", stock: 5 },
+      { offerId: "361778", colorName: "синий комбинированный", colorHex: "#3366cc", hexSource: "fallback", img: "images/rosa-bukety/141.2739-blue-combo.jpg", stock: 4 },
+      { offerId: "361803", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2739-purple-combi.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2741",
@@ -135,13 +184,20 @@ const products = [
     type: "Альстромерия",
     quantity: 25,
     localQuantity: 25,
-    colors: ["красный", "белый", "сиреневый", "оранжевый", "лимонный", "белый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Альстромерия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 33 см, материал «Шелк», в наличии в Волгограде 25 шт.; доступно 6 оттенков, включая «красный» и «белый комбинированный».",
     image: "images/rosa-bukety/141.2741.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-alstromeriya-5-vetok-1010237--141.2741/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-alstromeriya-5-vetok-1010237--141.2741/",
+    variants: [
+      { offerId: "361789", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2741-red.jpg", stock: 5 },
+      { offerId: "361775", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2741-white.jpg", stock: 4 },
+      { offerId: "361784", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2741-lilac.jpg", stock: 5 },
+      { offerId: "361757", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2741-orange.jpg", stock: 4 },
+      { offerId: "361806", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2741-lemon.jpg", stock: 5 },
+      { offerId: "361805", colorName: "белый комбинированный", colorHex: "#f1ece8", hexSource: "fallback", img: "images/rosa-bukety/141.2741-white-combo.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2743",
@@ -152,13 +208,20 @@ const products = [
     type: "Бугенвиллея",
     quantity: 60,
     localQuantity: 60,
-    colors: ["красный", "белый", "малиновый", "оранжевый", "нежно-фиолетовый", "нежно-сиреневый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бугенвиллея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 60 шт.; доступно 6 оттенков, включая «красный» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.2743.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bugenvilleya-5-vetok-1010237--141.2743/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bugenvilleya-5-vetok-1010237--141.2743/",
+    variants: [
+      { offerId: "361800", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2743-red.jpg", stock: 10 },
+      { offerId: "361769", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2743-white.jpg", stock: 10 },
+      { offerId: "361785", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2743-raspberry.jpg", stock: 10 },
+      { offerId: "361790", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2743-orange.jpg", stock: 10 },
+      { offerId: "361777", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2743-soft-purple.jpg", stock: 10 },
+      { offerId: "361799", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2743-soft-lilac.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.2740",
@@ -169,13 +232,19 @@ const products = [
     type: "Герань",
     quantity: 12,
     localQuantity: 12,
-    colors: ["красный", "желтый", "белый", "розовый", "фиолетовый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Герань» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 43 см, материал «Плотный шелк», в наличии в Волгограде 12 шт.; доступно 5 оттенков, включая «красный» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.2740.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-geran-1010237--141.2740/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-geran-1010237--141.2740/",
+    variants: [
+      { offerId: "361773", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2740-red.jpg", stock: 1 },
+      { offerId: "361756", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2740-yellow.jpg", stock: 3 },
+      { offerId: "361774", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2740-white.jpg", stock: 3 },
+      { offerId: "361783", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2740-pink.jpg", stock: 2 },
+      { offerId: "361804", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2740-purple-combi.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.4285",
@@ -186,13 +255,15 @@ const products = [
     type: "Пион",
     quantity: 80,
     localQuantity: 80,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 41 см, материал «Шелк», в наличии в Волгограде 80 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4285.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.4285/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.4285/",
+    variants: [
+      { offerId: "142934", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.4285-mix.jpg", stock: 80 },
+    ]
   },
   {
     sku: "141.2354",
@@ -203,13 +274,21 @@ const products = [
     type: "Бутон розы",
     quantity: 12,
     localQuantity: 12,
-    colors: ["розовый", "фиолетовый", "лососевый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 12 шт.; доступно 3 оттенка, включая «розовый» и «лососевый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 12 шт.; доступно 7 оттенков, включая «красный» и «лососевый».",
     image: "images/rosa-bukety/141.2354.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.2354/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.2354/",
+    variants: [
+      { offerId: "139213", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2354-red.jpg", stock: 0 },
+      { offerId: "139087", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2354-pink.jpg", stock: 4 },
+      { offerId: "139109", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2354-purple.jpg", stock: 5 },
+      { offerId: "139129", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2354-yellow.jpg", stock: 0 },
+      { offerId: "139157", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2354-lilac.jpg", stock: 0 },
+      { offerId: "139214", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2354-white.jpg", stock: 0 },
+      { offerId: "139064", colorName: "лососевый", colorHex: "#f39b8a", hexSource: "fallback", img: "images/rosa-bukety/141.2354-salmon.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.2352",
@@ -220,13 +299,15 @@ const products = [
     type: "Бутон розы",
     quantity: 3,
     localQuantity: 3,
-    colors: ["красный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Велюр», в наличии в Волгограде 3 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.2352.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.2352/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.2352/",
+    variants: [
+      { offerId: "138847", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2352-red.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.2349",
@@ -237,13 +318,20 @@ const products = [
     type: "Орхидея",
     quantity: 18,
     localQuantity: 18,
-    colors: ["красный", "желтый", "фиолетовый", "бело-сиреневый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Пластик», в наличии в Волгограде 18 шт.; доступно 4 оттенка, включая «красный» и «бело-сиреневый».",
+    description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Пластик», в наличии в Волгограде 18 шт.; доступно 6 оттенков, включая «красный» и «бело-кремовый».",
     image: "images/rosa-bukety/141.2349.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-7-vetok-14-gol-1010237-141.2349/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-7-vetok-14-gol-1010237-141.2349/",
+    variants: [
+      { offerId: "138911", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2349-red.jpg", stock: 5 },
+      { offerId: "138880", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2349-yellow.jpg", stock: 11 },
+      { offerId: "139011", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2349-purple.jpg", stock: 1 },
+      { offerId: "138836", colorName: "бело-сиреневый", colorHex: "#d9c0e8", hexSource: "fallback", img: "images/rosa-bukety/141.2349-white-lilac.jpg", stock: 1 },
+      { offerId: "138912", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.2349-fuchsia.jpg", stock: 0 },
+      { offerId: "138837", colorName: "бело-кремовый", colorHex: "#f5ebda", hexSource: "fallback", img: "images/rosa-bukety/141.2349-white-cream.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2351",
@@ -254,13 +342,19 @@ const products = [
     type: "Магнолия",
     quantity: 16,
     localQuantity: 16,
-    colors: ["фиолетовый", "белый", "желтый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Магнолия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Плотный шелк», в наличии в Волгограде 16 шт.; доступно 3 оттенка, включая «фиолетовый» и «желтый».",
+    description: "Готовая ветка «Магнолия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Плотный шелк», в наличии в Волгограде 16 шт.; доступно 5 оттенков, включая «красный» и «желтый».",
     image: "images/rosa-bukety/141.2351.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-magnoliya-5-golov-1010237-141.2351/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-magnoliya-5-golov-1010237-141.2351/",
+    variants: [
+      { offerId: "138953", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2351-red.jpg", stock: 0 },
+      { offerId: "138765", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2351-lilac.jpg", stock: 0 },
+      { offerId: "138885", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2351-purple.jpg", stock: 5 },
+      { offerId: "138987", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2351-white.jpg", stock: 5 },
+      { offerId: "139018", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2351-yellow.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2350",
@@ -271,13 +365,22 @@ const products = [
     type: "Пион",
     quantity: 36,
     localQuantity: 36,
-    colors: ["красный", "желтый", "розовый", "белый", "ярко-розовый", "персиковый", "темно-малиновый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 66 см, материал «Шелк», в наличии в Волгограде 36 шт.; доступно 8 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2350.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-10-golov-1010237-141.2350/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-10-golov-1010237-141.2350/",
+    variants: [
+      { offerId: "138760", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2350-red.jpg", stock: 6 },
+      { offerId: "138761", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2350-yellow.jpg", stock: 6 },
+      { offerId: "138762", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2350-pink.jpg", stock: 2 },
+      { offerId: "138844", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2350-white.jpg", stock: 1 },
+      { offerId: "138918", colorName: "ярко-розовый", colorHex: "#ff6666", hexSource: "source", img: "images/rosa-bukety/141.2350-bright-pink.jpg", stock: 2 },
+      { offerId: "138919", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2350-peach.jpg", stock: 5 },
+      { offerId: "138763", colorName: "темно-малиновый", colorHex: "#9c244d", hexSource: "fallback", img: "images/rosa-bukety/141.2350-dark-raspberry.jpg", stock: 8 },
+      { offerId: "138952", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2350-soft-purple.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2346",
@@ -288,13 +391,16 @@ const products = [
     type: "Гвоздика",
     quantity: 175,
     localQuantity: 175,
-    colors: ["красный", "микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Пластик», в наличии в Волгограде 175 шт.; доступно 2 оттенка, включая «красный» и «микс».",
     image: "images/rosa-bukety/141.2346.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-5-golov-1010237-141.2346/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-5-golov-1010237-141.2346/",
+    variants: [
+      { offerId: "143923", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/color-photo-pending.svg", stock: 7, photoMissing: true },
+      { offerId: "138638", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2346-mix.jpg", stock: 168 },
+    ]
   },
   {
     sku: "141.3153",
@@ -305,13 +411,21 @@ const products = [
     type: "Бутон розы",
     quantity: 34,
     localQuantity: 34,
-    colors: ["красный", "сиреневый", "малиновый", "желтый", "оранжевый", "белый с зеленой серединой"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Атлас», в наличии в Волгограде 34 шт.; доступно 6 оттенков, включая «красный» и «белый с зеленой серединой».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Атлас», в наличии в Волгограде 34 шт.; доступно 7 оттенков, включая «красный» и «белый с зеленой серединой».",
     image: "images/rosa-bukety/141.3153.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.3153/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.3153/",
+    variants: [
+      { offerId: "138517", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3153-red.jpg", stock: 5 },
+      { offerId: "138467", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.3153-lilac.jpg", stock: 6 },
+      { offerId: "138560", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.3153-raspberry.jpg", stock: 9 },
+      { offerId: "138634", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3153-yellow.jpg", stock: 2 },
+      { offerId: "138561", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.3153-orange.jpg", stock: 11 },
+      { offerId: "138721", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.3153-light-blue.jpg", stock: 0 },
+      { offerId: "138635", colorName: "белый с зеленой серединой", colorHex: "#eff4e9", hexSource: "fallback", img: "images/rosa-bukety/141.3153-white-green-center.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.3157",
@@ -322,13 +436,21 @@ const products = [
     type: "Бутон розы",
     quantity: 77,
     localQuantity: 77,
-    colors: ["красный", "белый", "фиолетовый", "желтый", "розовый", "бордовый", "оранжевый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 59 см, материал «Шелк», в наличии в Волгограде 77 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.3157.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.3157/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.3157/",
+    variants: [
+      { offerId: "138468", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3157-red.jpg", stock: 3 },
+      { offerId: "138562", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/color-photo-pending.svg", stock: 11, photoMissing: true },
+      { offerId: "138563", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3157-purple.jpg", stock: 15 },
+      { offerId: "138602", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3157-yellow.jpg", stock: 10 },
+      { offerId: "138678", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.3157-pink.jpg", stock: 12 },
+      { offerId: "138426", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.3157-burgundy.jpg", stock: 15 },
+      { offerId: "138636", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.3157-orange.jpg", stock: 11 },
+    ]
   },
   {
     sku: "141.4281",
@@ -339,13 +461,15 @@ const products = [
     type: "Бутон розы",
     quantity: 24,
     localQuantity: 24,
-    colors: ["красный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Бархат», в наличии в Волгограде 24 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.4281.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-barkhatnyy-18-golov-1010237-141.4281/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-barkhatnyy-18-golov-1010237-141.4281/",
+    variants: [
+      { offerId: "138421", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4281-red.jpg", stock: 24 },
+    ]
   },
   {
     sku: "141.4275",
@@ -356,13 +480,24 @@ const products = [
     type: "Гвоздика",
     quantity: 75,
     localQuantity: 75,
-    colors: ["красный", "белый", "желтый", "сиреневый", "фиолетовый", "розовый", "малиновый", "персиковый", "оранжевый комби", "свекольный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 75 шт.; доступно 10 оттенков, включая «красный» и «свекольный».",
     image: "images/rosa-bukety/141.4275.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-12-vetok-1010237-141.4275/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-12-vetok-1010237-141.4275/",
+    variants: [
+      { offerId: "139090", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4275-red.jpg", stock: 3 },
+      { offerId: "139091", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.4275-white.jpg", stock: 6 },
+      { offerId: "139131", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4275-yellow.jpg", stock: 6 },
+      { offerId: "139133", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.4275-lilac.jpg", stock: 10 },
+      { offerId: "139190", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.4275-purple.jpg", stock: 9 },
+      { offerId: "139215", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4275-pink.jpg", stock: 9 },
+      { offerId: "139216", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.4275-raspberry.jpg", stock: 8 },
+      { offerId: "139161", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.4275-peach.jpg", stock: 8 },
+      { offerId: "139132", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.4275-orange-combi.jpg", stock: 8 },
+      { offerId: "139180", colorName: "свекольный", colorHex: "#8d2b4a", hexSource: "fallback", img: "images/rosa-bukety/141.4275-beetroot.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.4280",
@@ -373,13 +508,15 @@ const products = [
     type: "Гербера",
     quantity: 20,
     localQuantity: 20,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 59 см, материал «Нетканое полотно», в наличии в Волгограде 20 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4280.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-14-golov-1010237-141.4280/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-14-golov-1010237-141.4280/",
+    variants: [
+      { offerId: "138223", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.4280-mix.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.4253",
@@ -390,13 +527,21 @@ const products = [
     type: "Гвоздика",
     quantity: 8,
     localQuantity: 8,
-    colors: ["малиновый", "фиолетовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 2 оттенка, включая «малиновый» и «фиолетовый».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 7 оттенков, включая «сиреневый» и «желто-оранжевый».",
     image: "images/rosa-bukety/141.4253.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-18-golov-1010237-141.4253/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-18-golov-1010237-141.4253/",
+    variants: [
+      { offerId: "138768", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.4253-lilac.jpg", stock: 0 },
+      { offerId: "138889", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.4253-raspberry.jpg", stock: 1 },
+      { offerId: "139021", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.4253-purple.jpg", stock: 7 },
+      { offerId: "139022", colorName: "красно-белый", colorHex: "#f4c2bb", hexSource: "fallback", img: "images/rosa-bukety/141.4253-red-white.jpg", stock: 0 },
+      { offerId: "138849", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4253-pink-combo.jpg", stock: 0 },
+      { offerId: "138888", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.4253-fuchsia.jpg", stock: 0 },
+      { offerId: "138850", colorName: "желто-оранжевый", colorHex: "#ffc45c", hexSource: "fallback", img: "images/rosa-bukety/141.4253-yellow-orange.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.4254",
@@ -407,13 +552,15 @@ const products = [
     type: "Пион",
     quantity: 2,
     localQuantity: 2,
-    colors: ["красный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 69 см, материал «Атлас», в наличии в Волгограде 2 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.4254.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.4254/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.4254/",
+    variants: [
+      { offerId: "138510", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4254-red.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.4249",
@@ -424,13 +571,15 @@ const products = [
     type: "Гвоздика",
     quantity: 41,
     localQuantity: 41,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 44 см, материал «Шелк», в наличии в Волгограде 41 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4249.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-7-golov-1010237-141.4249/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-7-golov-1010237-141.4249/",
+    variants: [
+      { offerId: "138131", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.4249-mix.jpg", stock: 41 },
+    ]
   },
   {
     sku: "141.2345",
@@ -441,13 +590,21 @@ const products = [
     type: "Георгин",
     quantity: 107,
     localQuantity: 107,
-    colors: ["красный", "желтый", "белый", "малиновый", "синий", "фиолетовый", "оранжевый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 65 см, материал «Атлас», в наличии в Волгограде 107 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.2345.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.2345/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.2345/",
+    variants: [
+      { offerId: "138350", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2345-red.jpg", stock: 10 },
+      { offerId: "138079", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2345-yellow.jpg", stock: 13 },
+      { offerId: "138151", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2345-white.jpg", stock: 23 },
+      { offerId: "138152", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2345-raspberry.jpg", stock: 19 },
+      { offerId: "138226", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2345-blue.jpg", stock: 8 },
+      { offerId: "138265", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2345-purple.jpg", stock: 21 },
+      { offerId: "138310", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2345-orange.jpg", stock: 13 },
+    ]
   },
   {
     sku: "141.3152",
@@ -458,13 +615,21 @@ const products = [
     type: "Бутон розы",
     quantity: 20,
     localQuantity: 20,
-    colors: ["фиолетовый", "желтый", "светло-лимонный", "персиковый", "бело-розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Нетканое полотно», в наличии в Волгограде 20 шт.; доступно 5 оттенков, включая «фиолетовый» и «бело-розовый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Нетканое полотно», в наличии в Волгограде 20 шт.; доступно 7 оттенков, включая «красный» и «бело-розовый».",
     image: "images/rosa-bukety/141.3152.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-vetok-1010237-141.3152/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-vetok-1010237-141.3152/",
+    variants: [
+      { offerId: "138060", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3152-red.jpg", stock: 0 },
+      { offerId: "138248", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3152-purple.jpg", stock: 7 },
+      { offerId: "138289", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3152-yellow.jpg", stock: 2 },
+      { offerId: "138290", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.3152-pink.jpg", stock: 0 },
+      { offerId: "138100", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.3152-light-lemon.jpg", stock: 6 },
+      { offerId: "138211", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.3152-peach.jpg", stock: 4 },
+      { offerId: "138210", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.3152-white-pink.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.4248",
@@ -475,13 +640,25 @@ const products = [
     type: "Гладиолус",
     quantity: 19,
     localQuantity: 19,
-    colors: ["сиреневый", "розовый", "персиковый", "малиновый комби", "оранжевый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гладиолус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 43 см, материал «Плотный шелк», в наличии в Волгограде 19 шт.; доступно 5 оттенков, включая «сиреневый» и «оранжевый комби».",
+    description: "Готовая ветка «Гладиолус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 43 см, материал «Плотный шелк», в наличии в Волгограде 19 шт.; доступно 11 оттенков, включая «красный» и «оранжевый комби».",
     image: "images/rosa-bukety/141.4248.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gladiolus-5-vetok-1010237-141.4248/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gladiolus-5-vetok-1010237-141.4248/",
+    variants: [
+      { offerId: "138417", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4248-red.jpg", stock: 0 },
+      { offerId: "138419", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4248-yellow.jpg", stock: 0 },
+      { offerId: "138464", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.4248-lilac.jpg", stock: 1 },
+      { offerId: "138516", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.4248-purple.jpg", stock: 0 },
+      { offerId: "138630", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4248-pink.jpg", stock: 4 },
+      { offerId: "138675", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.4248-white.jpg", stock: 0 },
+      { offerId: "138720", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.4248-blue.jpg", stock: 0 },
+      { offerId: "138631", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.4248-peach.jpg", stock: 6 },
+      { offerId: "138005", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "138515", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.4248-raspberry-combi.jpg", stock: 4 },
+      { offerId: "138418", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.4248-orange-combi.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.4247",
@@ -492,13 +669,18 @@ const products = [
     type: "Гвоздика",
     quantity: 25,
     localQuantity: 25,
-    colors: ["сиреневый", "желтый", "оранжевый", "оранжевый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 69 см, материал «Шелк», в наличии в Волгограде 25 шт.; доступно 4 оттенка, включая «сиреневый» и «оранжевый комби».",
     image: "images/rosa-bukety/141.4247.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-5-vetok-1010237-141.4247/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-5-vetok-1010237-141.4247/",
+    variants: [
+      { offerId: "138585", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.4247-lilac.jpg", stock: 8 },
+      { offerId: "138619", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4247-yellow.jpg", stock: 7 },
+      { offerId: "138549", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.4247-orange.jpg", stock: 1 },
+      { offerId: "138457", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.4247-orange-combi.jpg", stock: 9 },
+    ]
   },
   {
     sku: "141.2343",
@@ -509,13 +691,21 @@ const products = [
     type: "Бутон розы",
     quantity: 17,
     localQuantity: 17,
-    colors: ["красный", "малиновый", "белый", "желтый", "оранжевый", "персиковый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Шелк», в наличии в Волгограде 17 шт.; доступно 6 оттенков, включая «красный» и «персиковый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Шелк», в наличии в Волгограде 17 шт.; доступно 7 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.2343.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-vetok-1010237-141.2343/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-vetok-1010237-141.2343/",
+    variants: [
+      { offerId: "137952", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2343-red.jpg", stock: 2 },
+      { offerId: "137842", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2343-raspberry.jpg", stock: 5 },
+      { offerId: "137927", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2343-white.jpg", stock: 3 },
+      { offerId: "137928", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2343-yellow.jpg", stock: 2 },
+      { offerId: "137929", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2343-purple.jpg", stock: 0 },
+      { offerId: "137994", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2343-orange.jpg", stock: 3 },
+      { offerId: "138022", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2343-peach.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2342",
@@ -526,13 +716,22 @@ const products = [
     type: "Георгин",
     quantity: 25,
     localQuantity: 25,
-    colors: ["красный", "сиреневый", "розовый", "белый", "персиковый", "голубой", "оранжевый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Атлас», в наличии в Волгограде 25 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Атлас», в наличии в Волгограде 25 шт.; доступно 8 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.2342.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.2342/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.2342/",
+    variants: [
+      { offerId: "137993", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2342-red.jpg", stock: 1 },
+      { offerId: "137839", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2342-lilac.jpg", stock: 5 },
+      { offerId: "137976", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2342-yellow.jpg", stock: 0 },
+      { offerId: "137977", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2342-pink.jpg", stock: 2 },
+      { offerId: "138020", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2342-white.jpg", stock: 6 },
+      { offerId: "137840", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2342-peach.jpg", stock: 5 },
+      { offerId: "137897", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2342-light-blue.jpg", stock: 3 },
+      { offerId: "138021", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2342-orange.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.2270",
@@ -543,13 +742,22 @@ const products = [
     type: "Пион",
     quantity: 13,
     localQuantity: 13,
-    colors: ["красный", "розовый", "сиреневый", "персиковый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 59 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 4 оттенка, включая «красный» и «персиковый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 59 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 8 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.2270.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-9-golov-1010237-141.2270/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-9-golov-1010237-141.2270/",
+    variants: [
+      { offerId: "134263", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2270-red.jpg", stock: 3 },
+      { offerId: "128012", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2270-yellow.jpg", stock: 0 },
+      { offerId: "128692", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2270-pink.jpg", stock: 3 },
+      { offerId: "128693", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2270-lilac.jpg", stock: 2 },
+      { offerId: "137696", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2270-purple.jpg", stock: 0 },
+      { offerId: "129382", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2270-orange.jpg", stock: 0 },
+      { offerId: "133407", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "135105", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2270-peach.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.2268",
@@ -560,13 +768,16 @@ const products = [
     type: "Бутон розы",
     quantity: 2,
     localQuantity: 2,
-    colors: ["красный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Велюр», в наличии в Волгограде 2 шт.; доступен оттенок «красный».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Велюр», в наличии в Волгограде 2 шт.; доступно 2 оттенка, включая «красный» и «черный».",
     image: "images/rosa-bukety/141.2268.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.2268/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.2268/",
+    variants: [
+      { offerId: "126776", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2268-red.jpg", stock: 2 },
+      { offerId: "126001", colorName: "черный", colorHex: "#000000", hexSource: "source", img: "images/rosa-bukety/141.2268-black.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2294",
@@ -577,13 +788,15 @@ const products = [
     type: "Роза",
     quantity: 21,
     localQuantity: 21,
-    colors: ["красный с черным кантом"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Велюр», в наличии в Волгограде 21 шт.; доступен оттенок «красный с черным кантом».",
     image: "images/rosa-bukety/141.2294.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2294/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2294/",
+    variants: [
+      { offerId: "126298", colorName: "красный с черным кантом", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2294-red-black-trim.jpg", stock: 21 },
+    ]
   },
   {
     sku: "141.3154",
@@ -594,13 +807,21 @@ const products = [
     type: "Бутон розы",
     quantity: 36,
     localQuantity: 36,
-    colors: ["красный", "желтый", "синий", "белый", "оранжевый", "малиновый комби", "нежно-розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 58 см, материал «Шелк», в наличии в Волгограде 36 шт.; доступно 7 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.3154.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.3154/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.3154/",
+    variants: [
+      { offerId: "138665", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3154-red.jpg", stock: 2 },
+      { offerId: "138493", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3154-yellow.jpg", stock: 4 },
+      { offerId: "138494", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.3154-blue.jpg", stock: 8 },
+      { offerId: "138584", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3154-white.jpg", stock: 1 },
+      { offerId: "138455", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.3154-orange.jpg", stock: 6 },
+      { offerId: "138495", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.3154-raspberry-combi.jpg", stock: 9 },
+      { offerId: "138666", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.3154-soft-pink.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2549",
@@ -611,13 +832,15 @@ const products = [
     type: "Хризантема",
     quantity: 14,
     localQuantity: 14,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2549.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-so-snezhinkoy-6-golov-1010237-141.2549/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-so-snezhinkoy-6-golov-1010237-141.2549/",
+    variants: [
+      { offerId: "125685", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2549-mix.jpg", stock: 14 },
+    ]
   },
   {
     sku: "141.2335",
@@ -628,13 +851,23 @@ const products = [
     type: "Бутон розы",
     quantity: 48,
     localQuantity: 48,
-    colors: ["красный", "сиреневый", "фиолетовый", "персиковый", "оранжевый", "бело-розовый", "малиновый комби", "розовый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 69 см, материал «Плотный шелк», в наличии в Волгограде 48 шт.; доступно 8 оттенков, включая «красный» и «розовый комбинированный».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 69 см, материал «Плотный шелк», в наличии в Волгограде 48 шт.; доступно 9 оттенков, включая «красный» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.2335.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.2335/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.2335/",
+    variants: [
+      { offerId: "136004", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2335-red.jpg", stock: 1 },
+      { offerId: "130147", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2335-lilac.jpg", stock: 11 },
+      { offerId: "130148", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2335-purple.jpg", stock: 8 },
+      { offerId: "126774", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2335-light-lemon.jpg", stock: 0 },
+      { offerId: "128694", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2335-peach.jpg", stock: 6 },
+      { offerId: "130904", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2335-orange.jpg", stock: 4 },
+      { offerId: "130903", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2335-white-pink.jpg", stock: 7 },
+      { offerId: "136831", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.2335-raspberry-combi.jpg", stock: 3 },
+      { offerId: "138132", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2335-pink-combo.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.2309",
@@ -645,13 +878,15 @@ const products = [
     type: "Лютик",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лютик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2309.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyutik-7-vetok-1010237-141.2309/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyutik-7-vetok-1010237-141.2309/",
+    variants: [
+      { offerId: "125673", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2309-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1789",
@@ -662,13 +897,15 @@ const products = [
     type: "Анютины глазки",
     quantity: 20,
     localQuantity: 20,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Анютины глазки» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 20 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1789.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-anyutiny-glazki-1010237-141.1789/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-anyutiny-glazki-1010237-141.1789/",
+    variants: [
+      { offerId: "125603", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1789-mix.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.2179",
@@ -679,13 +916,15 @@ const products = [
     type: "Роза",
     quantity: 112,
     localQuantity: 112,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 112 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2179.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.2179/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.2179/",
+    variants: [
+      { offerId: "125597", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2179-mix.jpg", stock: 112 },
+    ]
   },
   {
     sku: "141.2124",
@@ -696,13 +935,15 @@ const products = [
     type: "Роза",
     quantity: 288,
     localQuantity: 288,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Пластик», в наличии в Волгограде 288 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2124.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-plastik-1010237-141.2124/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-plastik-1010237-141.2124/",
+    variants: [
+      { offerId: "125591", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2124-mix.jpg", stock: 288 },
+    ]
   },
   {
     sku: "141.1133",
@@ -713,13 +954,16 @@ const products = [
     type: "Шафран",
     quantity: 16,
     localQuantity: 16,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Шафран» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 16 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1133.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-5-golov-1010237-141.1133/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-5-golov-1010237-141.1133/",
+    variants: [
+      { offerId: "125583", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1133-mix-125583.jpg", stock: 0 },
+      { offerId: "137881", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 16, photoMissing: true },
+    ]
   },
   {
     sku: "141.2676",
@@ -730,13 +974,20 @@ const products = [
     type: "Пион",
     quantity: 3,
     localQuantity: 3,
-    colors: ["красный", "лососевый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 78 см, материал «Нетканое полотно», в наличии в Волгограде 3 шт.; доступно 2 оттенка, включая «красный» и «лососевый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 78 см, материал «Нетканое полотно», в наличии в Волгограде 3 шт.; доступно 6 оттенков, включая «красный» и «лососевый».",
     image: "images/rosa-bukety/141.2676.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.2676/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.2676/",
+    variants: [
+      { offerId: "138370", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2676-red.jpg", stock: 2 },
+      { offerId: "138358", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2676-white.jpg", stock: 0 },
+      { offerId: "138379", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2676-yellow.jpg", stock: 0 },
+      { offerId: "138380", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2676-lilac.jpg", stock: 0 },
+      { offerId: "138381", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2676-purple.jpg", stock: 0 },
+      { offerId: "138359", colorName: "лососевый", colorHex: "#f39b8a", hexSource: "fallback", img: "images/rosa-bukety/141.2676-salmon.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2712",
@@ -747,13 +998,20 @@ const products = [
     type: "Роза",
     quantity: 3,
     localQuantity: 3,
-    colors: ["красный", "желтый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 76 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступно 2 оттенка, включая «красный» и «желтый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 76 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступно 6 оттенков, включая «красный» и «кремовый».",
     image: "images/rosa-bukety/141.2712.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1-buton-1010237-141.2712/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1-buton-1010237-141.2712/",
+    variants: [
+      { offerId: "137875", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2712-red.jpg", stock: 2 },
+      { offerId: "137896", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2712-pink.jpg", stock: 0 },
+      { offerId: "137926", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2712-lilac.jpg", stock: 0 },
+      { offerId: "137975", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2712-yellow.jpg", stock: 1 },
+      { offerId: "137992", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2712-white.jpg", stock: 0 },
+      { offerId: "137925", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2712-cream.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2578",
@@ -764,13 +1022,15 @@ const products = [
     type: "Хризантема",
     quantity: 38,
     localQuantity: 38,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Атлас», в наличии в Волгограде 38 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2578.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-10-golov-1010237-141.2578/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-10-golov-1010237-141.2578/",
+    variants: [
+      { offerId: "124841", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2578-mix.jpg", stock: 38 },
+    ]
   },
   {
     sku: "141.2091",
@@ -781,13 +1041,16 @@ const products = [
     type: "Гвоздика",
     quantity: 97,
     localQuantity: 97,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Пластик», в наличии в Волгограде 97 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Пластик», в наличии в Волгограде 97 шт.; доступно 2 оттенка, включая «красный» и «микс».",
     image: "images/rosa-bukety/141.2091.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-6-golov-plastik-1010237-141.2091/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-6-golov-plastik-1010237-141.2091/",
+    variants: [
+      { offerId: "138260", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "124805", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2091-mix.jpg", stock: 97 },
+    ]
   },
   {
     sku: "141.2115",
@@ -796,15 +1059,17 @@ const products = [
     size: "45 см",
     material: "Шелк",
     type: "Гвоздика",
-    quantity: 179,
-    localQuantity: 179,
-    colors: ["микс"],
+    quantity: 165,
+    localQuantity: 165,
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 179 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 165 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2115.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-6-golov-1010237-141.2115/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-6-golov-1010237-141.2115/",
+    variants: [
+      { offerId: "124795", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2115-mix.jpg", stock: 165 },
+    ]
   },
   {
     sku: "141.3150",
@@ -813,15 +1078,17 @@ const products = [
     size: "58 см",
     material: "Бархат",
     type: "Бутон розы",
-    quantity: 16,
-    localQuantity: 16,
-    colors: ["красный"],
+    quantity: 14,
+    localQuantity: 14,
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 58 см, материал «Бархат», в наличии в Волгограде 16 шт.; доступен оттенок «красный».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 58 см, материал «Бархат», в наличии в Волгограде 14 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.3150.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.3150/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.3150/",
+    variants: [
+      { offerId: "124109", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3150-red.jpg", stock: 14 },
+    ]
   },
   {
     sku: "141.2274",
@@ -832,13 +1099,15 @@ const products = [
     type: "Гербера",
     quantity: 64,
     localQuantity: 64,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Шелк», в наличии в Волгограде 64 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.2274.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-10-golov-1010237-141.2274/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-10-golov-1010237-141.2274/",
+    variants: [
+      { offerId: "124073", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2274-white.jpg", stock: 64 },
+    ]
   },
   {
     sku: "141.1855",
@@ -849,13 +1118,15 @@ const products = [
     type: "Мак",
     quantity: 20,
     localQuantity: 20,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Мак» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Бархат», в наличии в Волгограде 20 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.1855.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-mak-barkhatnyy-s-zelenym-serdtsem-5-golov-1010237-141.1855/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-mak-barkhatnyy-s-zelenym-serdtsem-5-golov-1010237-141.1855/",
+    variants: [
+      { offerId: "124051", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1855-red.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.2576",
@@ -866,13 +1137,15 @@ const products = [
     type: "Шафран",
     quantity: 181,
     localQuantity: 181,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Шафран» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Нетканое полотно», в наличии в Волгограде 181 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2576.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-7-golov-so-snezhinkoy-1010237-141.2576/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-7-golov-so-snezhinkoy-1010237-141.2576/",
+    variants: [
+      { offerId: "124045", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2576-mix.jpg", stock: 181 },
+    ]
   },
   {
     sku: "141.2226",
@@ -883,13 +1156,15 @@ const products = [
     type: "Ромашка",
     quantity: 108,
     localQuantity: 108,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 26 см, материал «Пластик», в наличии в Волгограде 108 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2226.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-5-golov-1010237-141.2226/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-5-golov-1010237-141.2226/",
+    variants: [
+      { offerId: "124039", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2226-mix.jpg", stock: 108 },
+    ]
   },
   {
     sku: "141.2140",
@@ -900,13 +1175,15 @@ const products = [
     type: "Гербера",
     quantity: 160,
     localQuantity: 160,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Атлас», в наличии в Волгограде 160 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2140.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbery-5-vetok-1010237-141.2140/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbery-5-vetok-1010237-141.2140/",
+    variants: [
+      { offerId: "123995", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2140-mix.jpg", stock: 160 },
+    ]
   },
   {
     sku: "141.1380",
@@ -917,13 +1194,15 @@ const products = [
     type: "Василек",
     quantity: 300,
     localQuantity: 300,
-    colors: ["голубой"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Василек» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 300 шт.; доступен оттенок «голубой».",
     image: "images/rosa-bukety/141.1380.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-vasilek-7-golov-1010237-141.1380/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-vasilek-7-golov-1010237-141.1380/",
+    variants: [
+      { offerId: "123991", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1380-light-blue.jpg", stock: 300 },
+    ]
   },
   {
     sku: "141.2714",
@@ -934,13 +1213,16 @@ const products = [
     type: "Подсолнух",
     quantity: 19,
     localQuantity: 19,
-    colors: ["желтый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 19 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.2714.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-9-golov-1010237-141.2714/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-9-golov-1010237-141.2714/",
+    variants: [
+      { offerId: "123367", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2714-yellow-123367.jpg", stock: 0 },
+      { offerId: "206050", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/color-photo-pending.svg", stock: 19, photoMissing: true },
+    ]
   },
   {
     sku: "141.2370",
@@ -951,13 +1233,15 @@ const products = [
     type: "Георгин",
     quantity: 15,
     localQuantity: 15,
-    colors: ["красный с черным кантом"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Велюр», в наличии в Волгограде 15 шт.; доступен оттенок «красный с черным кантом».",
     image: "images/rosa-bukety/141.2370.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-6-golov-razobrannyy-1010237-141.2370/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-6-golov-razobrannyy-1010237-141.2370/",
+    variants: [
+      { offerId: "123365", colorName: "красный с черным кантом", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2370-red-black-trim.jpg", stock: 15 },
+    ]
   },
   {
     sku: "141.2651",
@@ -968,13 +1252,20 @@ const products = [
     type: "Бутон розы",
     quantity: 32,
     localQuantity: 32,
-    colors: ["красный", "желтый", "малиновый", "светло-лимонный", "розовый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Шелк», в наличии в Волгограде 32 шт.; доступно 5 оттенков, включая «красный» и «розовый комбинированный».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Шелк», в наличии в Волгограде 32 шт.; доступно 6 оттенков, включая «красный» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.2651.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-14-golov-s-zolotoy-rozetkoy-1010237-141.2651/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-14-golov-s-zolotoy-rozetkoy-1010237-141.2651/",
+    variants: [
+      { offerId: "138804", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2651-red.jpg", stock: 4 },
+      { offerId: "138753", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2651-white.jpg", stock: 0 },
+      { offerId: "138838", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2651-yellow.jpg", stock: 6 },
+      { offerId: "138839", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2651-raspberry.jpg", stock: 8 },
+      { offerId: "138949", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2651-light-lemon.jpg", stock: 7 },
+      { offerId: "139012", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2651-pink-combo.jpg", stock: 7 },
+    ]
   },
   {
     sku: "141.2030",
@@ -985,13 +1276,15 @@ const products = [
     type: "Лилия",
     quantity: 21,
     localQuantity: 21,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 76 см, материал «Шелк», в наличии в Волгограде 21 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2030.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-7-golov-1010237-141.2030/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-7-golov-1010237-141.2030/",
+    variants: [
+      { offerId: "136587", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2030-mix.jpg", stock: 21 },
+    ]
   },
   {
     sku: "141.1847",
@@ -1002,13 +1295,15 @@ const products = [
     type: "Бубенчик",
     quantity: 440,
     localQuantity: 440,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бубенчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 440 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1847.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bubenchik-6-golov-1010237-141.1847/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bubenchik-6-golov-1010237-141.1847/",
+    variants: [
+      { offerId: "123291", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1847-mix.jpg", stock: 440 },
+    ]
   },
   {
     sku: "141.2281",
@@ -1019,13 +1314,15 @@ const products = [
     type: "Ромашка",
     quantity: 30,
     localQuantity: 30,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Пластик», в наличии в Волгограде 30 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.2281.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-7-golov-razobrannyy-1010237-141.2281/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-7-golov-razobrannyy-1010237-141.2281/",
+    variants: [
+      { offerId: "123283", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2281-white.jpg", stock: 30 },
+    ]
   },
   {
     sku: "141.4026",
@@ -1036,13 +1333,15 @@ const products = [
     type: "Клематис",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Клематис» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4026.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-klematis-6-golov-1010237-141.4026/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-klematis-6-golov-1010237-141.4026/",
+    variants: [
+      { offerId: "123273", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.4026-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1599",
@@ -1053,13 +1352,15 @@ const products = [
     type: "Гвоздика",
     quantity: 520,
     localQuantity: 520,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Шелк», в наличии в Волгограде 520 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1599.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdikia-6-vetok-1010237-141.1599/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdikia-6-vetok-1010237-141.1599/",
+    variants: [
+      { offerId: "123257", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1599-mix.jpg", stock: 520 },
+    ]
   },
   {
     sku: "141.3089",
@@ -1070,13 +1371,15 @@ const products = [
     type: "Гербера",
     quantity: 12,
     localQuantity: 12,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Атлас», в наличии в Волгограде 12 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.3089.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-12-golov-1010237-141.3089/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-12-golov-1010237-141.3089/",
+    variants: [
+      { offerId: "123243", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.3089-mix.jpg", stock: 12 },
+    ]
   },
   {
     sku: "141.2075",
@@ -1087,13 +1390,15 @@ const products = [
     type: "Роза",
     quantity: 85,
     localQuantity: 85,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Шелк», в наличии в Волгограде 85 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2075.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2075/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2075/",
+    variants: [
+      { offerId: "123241", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2075-mix.jpg", stock: 85 },
+    ]
   },
   {
     sku: "141.3011",
@@ -1104,13 +1409,15 @@ const products = [
     type: "Астра",
     quantity: 57,
     localQuantity: 57,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Астра» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Пластик», в наличии в Волгограде 57 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.3011.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-7-golov-1010237-141.3011/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-7-golov-1010237-141.3011/",
+    variants: [
+      { offerId: "123239", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.3011-mix.jpg", stock: 57 },
+    ]
   },
   {
     sku: "141.1526",
@@ -1121,13 +1428,15 @@ const products = [
     type: "Гвоздичный георгин",
     quantity: 80,
     localQuantity: 80,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздичный георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 80 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1526.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdichnyy-georgin-6-golov-1010237-141.1526/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdichnyy-georgin-6-golov-1010237-141.1526/",
+    variants: [
+      { offerId: "123237", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1526-mix.jpg", stock: 80 },
+    ]
   },
   {
     sku: "141.2049",
@@ -1136,15 +1445,17 @@ const products = [
     size: "48 см",
     material: "Атлас",
     type: "Шафран",
-    quantity: 49,
-    localQuantity: 49,
-    colors: ["микс"],
+    quantity: 33,
+    localQuantity: 33,
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Шафран» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Атлас», в наличии в Волгограде 49 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Шафран» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Атлас», в наличии в Волгограде 33 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2049.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-na-liste-6-vetok-1010237-141.2049/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-na-liste-6-vetok-1010237-141.2049/",
+    variants: [
+      { offerId: "123223", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2049-mix.jpg", stock: 33 },
+    ]
   },
   {
     sku: "141.2711",
@@ -1155,13 +1466,21 @@ const products = [
     type: "Роза",
     quantity: 4,
     localQuantity: 4,
-    colors: ["красный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступен оттенок «красный».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступно 7 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.2711.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-12-vetok-1010237-141.2711/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-12-vetok-1010237-141.2711/",
+    variants: [
+      { offerId: "138337", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2711-red.jpg", stock: 4 },
+      { offerId: "138167", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2711-yellow.jpg", stock: 0 },
+      { offerId: "138179", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2711-purple.jpg", stock: 0 },
+      { offerId: "138209", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2711-pink.jpg", stock: 0 },
+      { offerId: "138288", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2711-white.jpg", stock: 0 },
+      { offerId: "138306", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2711-lilac.jpg", stock: 0 },
+      { offerId: "138338", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2711-peach.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2371",
@@ -1172,13 +1491,15 @@ const products = [
     type: "Астра",
     quantity: 4,
     localQuantity: 4,
-    colors: ["красный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Астра» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 63 см, материал «Велюр», в наличии в Волгограде 4 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.2371.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-11-golov-razobrannyy-1010237-141.2371/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-11-golov-razobrannyy-1010237-141.2371/",
+    variants: [
+      { offerId: "122581", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2371-red.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.2694",
@@ -1189,13 +1510,24 @@ const products = [
     type: "Роза",
     quantity: 16,
     localQuantity: 16,
-    colors: ["розовый", "сиреневый", "белый", "малиновый комби", "оранжевый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 70 см, материал «Плотный шелк», в наличии в Волгограде 16 шт.; доступно 5 оттенков, включая «розовый» и «оранжевый комби».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 70 см, материал «Плотный шелк», в наличии в Волгограде 16 шт.; доступно 10 оттенков, включая «красный» и «оранжевый комби».",
     image: "images/rosa-bukety/141.2694.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-kustovaya-5-golov-3-butona-1010237-141.2694/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-kustovaya-5-golov-3-butona-1010237-141.2694/",
+    variants: [
+      { offerId: "138414", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2694-red.jpg", stock: 0 },
+      { offerId: "138503", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2694-pink.jpg", stock: 1 },
+      { offerId: "138507", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2694-lilac.jpg", stock: 3 },
+      { offerId: "138555", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2694-yellow.jpg", stock: 0 },
+      { offerId: "138595", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2694-white.jpg", stock: 1 },
+      { offerId: "138504", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2694-peach.jpg", stock: 0 },
+      { offerId: "138508", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2694-burgundy.jpg", stock: 0 },
+      { offerId: "138505", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2694-cream.jpg", stock: 0 },
+      { offerId: "138506", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.2694-raspberry-combi.jpg", stock: 4 },
+      { offerId: "138625", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2694-orange-combi.jpg", stock: 7 },
+    ]
   },
   {
     sku: "141.2551",
@@ -1206,13 +1538,15 @@ const products = [
     type: "Хризантема",
     quantity: 14,
     localQuantity: 14,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 44 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2551.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-so-snezhinkoy-7-golov-1010237-141.2551/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-so-snezhinkoy-7-golov-1010237-141.2551/",
+    variants: [
+      { offerId: "122547", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2551-mix.jpg", stock: 14 },
+    ]
   },
   {
     sku: "141.3140",
@@ -1223,13 +1557,15 @@ const products = [
     type: "Калла",
     quantity: 8,
     localQuantity: 8,
-    colors: ["красный с черным кантом"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Калла» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Велюр», в наличии в Волгограде 8 шт.; доступен оттенок «красный с черным кантом».",
     image: "images/rosa-bukety/141.3140.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-7-golov-1010237-141.3140/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-7-golov-1010237-141.3140/",
+    variants: [
+      { offerId: "135969", colorName: "красный с черным кантом", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3140-red-black-trim.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.2306",
@@ -1240,13 +1576,15 @@ const products = [
     type: "Подсолнух",
     quantity: 9,
     localQuantity: 9,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 9 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.2306.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-9-golov-1010237-141.2306/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-9-golov-1010237-141.2306/",
+    variants: [
+      { offerId: "122491", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2306-yellow.jpg", stock: 9 },
+    ]
   },
   {
     sku: "141.1810",
@@ -1257,13 +1595,15 @@ const products = [
     type: "Шафран",
     quantity: 175,
     localQuantity: 175,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Шафран» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 175 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1810.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-s-listom-6-golov-1010237-141.1810/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-s-listom-6-golov-1010237-141.1810/",
+    variants: [
+      { offerId: "122483", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1810-mix.jpg", stock: 175 },
+    ]
   },
   {
     sku: "141.2113",
@@ -1274,13 +1614,15 @@ const products = [
     type: "Фиалка",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Фиалка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Атлас», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2113.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-fialka-7-golov-1010237-141.2113/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-fialka-7-golov-1010237-141.2113/",
+    variants: [
+      { offerId: "122457", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2113-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.656",
@@ -1291,13 +1633,15 @@ const products = [
     type: "Астра",
     quantity: 111,
     localQuantity: 111,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Астра» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Пластик», в наличии в Волгограде 111 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.656.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-7-golov-1010237-141.656/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-7-golov-1010237-141.656/",
+    variants: [
+      { offerId: "122437", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.656-mix.jpg", stock: 111 },
+    ]
   },
   {
     sku: "2.605",
@@ -1308,13 +1652,15 @@ const products = [
     type: "Колокольчик",
     quantity: 50,
     localQuantity: 50,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Колокольчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 22 см, материал «Шелк», в наличии в Волгограде 50 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/2.605.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-kolokolchika-6-golov-1010237-2.605/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-kolokolchika-6-golov-1010237-2.605/",
+    variants: [
+      { offerId: "122431", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/2.605-mix.jpg", stock: 50 },
+    ]
   },
   {
     sku: "141.2678",
@@ -1325,13 +1671,15 @@ const products = [
     type: "Гвоздика",
     quantity: 61,
     localQuantity: 61,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Нетканое полотно», в наличии в Волгограде 61 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2678.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-11-golov-1010237-141.2678/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-11-golov-1010237-141.2678/",
+    variants: [
+      { offerId: "121761", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2678-mix.jpg", stock: 61 },
+    ]
   },
   {
     sku: "141.2722",
@@ -1342,13 +1690,15 @@ const products = [
     type: "Хризантема",
     quantity: 96,
     localQuantity: 96,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Шелк», в наличии в Волгограде 96 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2722.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.2722/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.2722/",
+    variants: [
+      { offerId: "121757", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2722-mix.jpg", stock: 96 },
+    ]
   },
   {
     sku: "141.2698",
@@ -1359,13 +1709,21 @@ const products = [
     type: "Хризантема",
     quantity: 6,
     localQuantity: 6,
-    colors: ["красный", "оранжевый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Нетканое полотно», в наличии в Волгограде 6 шт.; доступно 2 оттенка, включая «красный» и «оранжевый комби».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Нетканое полотно», в наличии в Волгограде 6 шт.; доступно 7 оттенков, включая «красный» и «оранжевый комби».",
     image: "images/rosa-bukety/141.2698.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.2698/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.2698/",
+    variants: [
+      { offerId: "137895", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2698-red.jpg", stock: 4 },
+      { offerId: "137874", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2698-yellow.jpg", stock: 0 },
+      { offerId: "137923", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2698-white.jpg", stock: 0 },
+      { offerId: "137950", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2698-pink.jpg", stock: 0 },
+      { offerId: "137991", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2698-purple.jpg", stock: 0 },
+      { offerId: "137837", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2698-burgundy.jpg", stock: 0 },
+      { offerId: "137924", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2698-orange-combi.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2693",
@@ -1376,13 +1734,21 @@ const products = [
     type: "Роза",
     quantity: 5,
     localQuantity: 5,
-    colors: ["красный", "розовый", "нежно-розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Шелк», в наличии в Волгограде 5 шт.; доступно 3 оттенка, включая «красный» и «нежно-розовый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Шелк», в наличии в Волгограде 5 шт.; доступно 7 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.2693.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2693/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2693/",
+    variants: [
+      { offerId: "138707", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2693-red.jpg", stock: 1 },
+      { offerId: "138458", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2693-white.jpg", stock: 0 },
+      { offerId: "138552", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2693-yellow.jpg", stock: 0 },
+      { offerId: "138709", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2693-pink.jpg", stock: 3 },
+      { offerId: "138554", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2693-burgundy.jpg", stock: 0 },
+      { offerId: "138412", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2693-cream.jpg", stock: 0 },
+      { offerId: "138501", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2693-soft-pink.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2314",
@@ -1393,13 +1759,15 @@ const products = [
     type: "Роза",
     quantity: 46,
     localQuantity: 46,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 59 см, материал «Бархат», в наличии в Волгограде 46 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.2314.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-barkhatnaya-6-golov-1010237-141.2314/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-barkhatnaya-6-golov-1010237-141.2314/",
+    variants: [
+      { offerId: "121717", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2314-red.jpg", stock: 46 },
+    ]
   },
   {
     sku: "141.4201",
@@ -1410,13 +1778,15 @@ const products = [
     type: "Гладиолус",
     quantity: 80,
     localQuantity: 80,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гладиолус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Плотный шелк», в наличии в Волгограде 80 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4201.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gladiolus-5-vetok-1010237-141.4201/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gladiolus-5-vetok-1010237-141.4201/",
+    variants: [
+      { offerId: "121709", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.4201-mix.jpg", stock: 80 },
+    ]
   },
   {
     sku: "141.1858",
@@ -1427,13 +1797,15 @@ const products = [
     type: "Роза",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Нетканое полотно», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1858.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-s-listom-9-golov-1010237-141.1858/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-s-listom-9-golov-1010237-141.1858/",
+    variants: [
+      { offerId: "121681", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1858-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1444",
@@ -1444,13 +1816,16 @@ const products = [
     type: "Ромашка",
     quantity: 20,
     localQuantity: 20,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 33 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.1444.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-12-golov-1010237-141.1444/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-12-golov-1010237-141.1444/",
+    variants: [
+      { offerId: "121669", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1444-white-121669.jpg", stock: 0 },
+      { offerId: "136561", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1444-white-136561.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.2219",
@@ -1461,13 +1836,15 @@ const products = [
     type: "Бутон розы",
     quantity: 272,
     localQuantity: 272,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Атлас», в наличии в Волгограде 272 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2219.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2219/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2219/",
+    variants: [
+      { offerId: "121665", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2219-mix.jpg", stock: 272 },
+    ]
   },
   {
     sku: "141.2114",
@@ -1478,13 +1855,15 @@ const products = [
     type: "Гербера",
     quantity: 113,
     localQuantity: 113,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Атлас», в наличии в Волгограде 113 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2114.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-5-golov-razobrannyy-1010237-141.2114/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-5-golov-razobrannyy-1010237-141.2114/",
+    variants: [
+      { offerId: "121641", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2114-mix.jpg", stock: 113 },
+    ]
   },
   {
     sku: "153.197",
@@ -1495,13 +1874,15 @@ const products = [
     type: "Гиацинт",
     quantity: 60,
     localQuantity: 60,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гиацинт» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Пластик», в наличии в Волгограде 60 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/153.197.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsinta-plastik-5-vetok-1010237-153.197/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsinta-plastik-5-vetok-1010237-153.197/",
+    variants: [
+      { offerId: "121633", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/153.197-mix.jpg", stock: 60 },
+    ]
   },
   {
     sku: "141.1952",
@@ -1512,13 +1893,15 @@ const products = [
     type: "Гвоздика",
     quantity: 200,
     localQuantity: 200,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Нетканое полотно», в наличии в Волгограде 200 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1952.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-9-golov-1010237-141.1952/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-9-golov-1010237-141.1952/",
+    variants: [
+      { offerId: "120981", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1952-mix.jpg", stock: 200 },
+    ]
   },
   {
     sku: "141.2191",
@@ -1529,13 +1912,15 @@ const products = [
     type: "Пион",
     quantity: 96,
     localQuantity: 96,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Шелк», в наличии в Волгограде 96 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2191.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.2191/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.2191/",
+    variants: [
+      { offerId: "120947", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2191-mix.jpg", stock: 96 },
+    ]
   },
   {
     sku: "141.2163",
@@ -1546,13 +1931,15 @@ const products = [
     type: "Лотос",
     quantity: 16,
     localQuantity: 16,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лотос» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Атлас», в наличии в Волгограде 16 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2163.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lotos-na-liste-7-golov-1010237-141.2163/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lotos-na-liste-7-golov-1010237-141.2163/",
+    variants: [
+      { offerId: "120929", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2163-mix.jpg", stock: 16 },
+    ]
   },
   {
     sku: "141.1237",
@@ -1563,13 +1950,15 @@ const products = [
     type: "Подсолнух",
     quantity: 20,
     localQuantity: 20,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.1237.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-18-golov-1010237-141.1237/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-18-golov-1010237-141.1237/",
+    variants: [
+      { offerId: "120911", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1237-yellow.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.2664",
@@ -1580,13 +1969,20 @@ const products = [
     type: "Гвоздика",
     quantity: 8,
     localQuantity: 8,
-    colors: ["красный", "желтый", "белый", "сиреневый", "оранжевый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 5 оттенков, включая «красный» и «оранжевый комби».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 6 оттенков, включая «красный» и «оранжевый комби».",
     image: "images/rosa-bukety/141.2664.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-9-vetok-1010237-141.2664/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-9-vetok-1010237-141.2664/",
+    variants: [
+      { offerId: "137809", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2664-red.jpg", stock: 1 },
+      { offerId: "137811", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2664-yellow.jpg", stock: 2 },
+      { offerId: "137813", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2664-white.jpg", stock: 1 },
+      { offerId: "137820", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2664-lilac.jpg", stock: 1 },
+      { offerId: "137810", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2664-soft-pink.jpg", stock: 0 },
+      { offerId: "137812", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2664-orange-combi.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.3000",
@@ -1597,13 +1993,15 @@ const products = [
     type: "Гвоздика",
     quantity: 80,
     localQuantity: 80,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Атлас», в наличии в Волгограде 80 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.3000.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-7-golov-razobrannyy-1010237-141.3000/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-7-golov-razobrannyy-1010237-141.3000/",
+    variants: [
+      { offerId: "120105", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.3000-mix.jpg", stock: 80 },
+    ]
   },
   {
     sku: "141.2707",
@@ -1614,13 +2012,18 @@ const products = [
     type: "Лилия",
     quantity: 29,
     localQuantity: 29,
-    colors: ["белый", "бело-желтый", "бело-малиновый", "бело-фиолетовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Шелк», в наличии в Волгограде 29 шт.; доступно 4 оттенка, включая «белый» и «бело-фиолетовый».",
     image: "images/rosa-bukety/141.2707.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-15-golov-1010237-141.2707/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-15-golov-1010237-141.2707/",
+    variants: [
+      { offerId: "119437", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2707-white.jpg", stock: 8 },
+      { offerId: "136833", colorName: "бело-желтый", colorHex: "#fff1a8", hexSource: "fallback", img: "images/rosa-bukety/141.2707-white-yellow.jpg", stock: 9 },
+      { offerId: "136834", colorName: "бело-малиновый", colorHex: "#f1bdd3", hexSource: "fallback", img: "images/rosa-bukety/141.2707-white-raspberry.jpg", stock: 7 },
+      { offerId: "136835", colorName: "бело-фиолетовый", colorHex: "#e3d4f2", hexSource: "fallback", img: "images/rosa-bukety/141.2707-white-purple.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.2729",
@@ -1631,13 +2034,20 @@ const products = [
     type: "Нарцисс",
     quantity: 96,
     localQuantity: 96,
-    colors: ["красный", "желтый", "розовый комбинированный", "бело-желтый", "сиреневый комби", "голубой комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 96 шт.; доступно 6 оттенков, включая «красный» и «голубой комбинированный».",
     image: "images/rosa-bukety/141.2729.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-5-vetok-1010237-141.2729/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-5-vetok-1010237-141.2729/",
+    variants: [
+      { offerId: "138916", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2729-red.jpg", stock: 20 },
+      { offerId: "138758", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2729-yellow.jpg", stock: 30 },
+      { offerId: "138917", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2729-pink-combo.jpg", stock: 18 },
+      { offerId: "139016", colorName: "бело-желтый", colorHex: "#fff1a8", hexSource: "fallback", img: "images/rosa-bukety/141.2729-white-yellow.jpg", stock: 2 },
+      { offerId: "138808", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.2729-lilac-combi.jpg", stock: 24 },
+      { offerId: "138951", colorName: "голубой комбинированный", colorHex: "#6aaed6", hexSource: "fallback", img: "images/rosa-bukety/141.2729-light-blue-combo.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2697",
@@ -1648,13 +2058,22 @@ const products = [
     type: "Хризантема",
     quantity: 2,
     localQuantity: 2,
-    colors: ["малиновый", "оранжевый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 73 см, материал «Нетканое полотно», в наличии в Волгограде 2 шт.; доступно 2 оттенка, включая «малиновый» и «оранжевый комби».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 73 см, материал «Нетканое полотно», в наличии в Волгограде 2 шт.; доступно 8 оттенков, включая «красный» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.2697.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-kudryavaya-7-golov-1010237-141.2697/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-kudryavaya-7-golov-1010237-141.2697/",
+    variants: [
+      { offerId: "138075", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2697-red.jpg", stock: 0 },
+      { offerId: "138109", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2697-white.jpg", stock: 0 },
+      { offerId: "138111", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2697-purple.jpg", stock: 0 },
+      { offerId: "138128", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2697-lilac.jpg", stock: 0 },
+      { offerId: "138335", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2697-raspberry.jpg", stock: 1 },
+      { offerId: "138305", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2697-soft-pink.jpg", stock: 0 },
+      { offerId: "138076", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2697-orange-combi.jpg", stock: 1 },
+      { offerId: "138127", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2697-soft-lilac.jpg", stock: 0 },
+    ]
   },
   {
     sku: "131.165",
@@ -1665,13 +2084,22 @@ const products = [
     type: "Тюльпан",
     quantity: 42,
     localQuantity: 42,
-    colors: ["красно-черный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 69 см, материал «Плотный шелк», в наличии в Волгограде 42 шт.; доступен оттенок «красно-черный».",
+    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 69 см, материал «Плотный шелк», в наличии в Волгограде 42 шт.; доступно 8 оттенков, включая «сиреневый» и «оранжевый комби».",
     image: "images/rosa-bukety/131.165.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-odinochnaya-tyulpan-krupnyy-1010237-131.165/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-odinochnaya-tyulpan-krupnyy-1010237-131.165/",
+    variants: [
+      { offerId: "138125", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/131.165-lilac.jpg", stock: 0 },
+      { offerId: "138287", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/131.165-white.jpg", stock: 0 },
+      { offerId: "138126", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/131.165-burgundy.jpg", stock: 0 },
+      { offerId: "138332", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/131.165-lemon.jpg", stock: 0 },
+      { offerId: "138333", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/131.165-pink-combo.jpg", stock: 0 },
+      { offerId: "138058", colorName: "красно-черный", colorHex: "#b52e2e", colorSwatch: "linear-gradient(135deg, #b52e2e, #1f1515)", hexSource: "fallback", img: "images/rosa-bukety/131.165-red-black.jpg", stock: 42 },
+      { offerId: "138096", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/131.165-soft-purple.jpg", stock: 0 },
+      { offerId: "138244", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/131.165-orange-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1944",
@@ -1682,13 +2110,15 @@ const products = [
     type: "Шафран",
     quantity: 500,
     localQuantity: 500,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Шафран» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Нетканое полотно», в наличии в Волгограде 500 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1944.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-s-listom-6-golov-1010237-141.1944/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-s-listom-6-golov-1010237-141.1944/",
+    variants: [
+      { offerId: "119377", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1944-mix.jpg", stock: 500 },
+    ]
   },
   {
     sku: "141.2224",
@@ -1699,13 +2129,15 @@ const products = [
     type: "Лилия",
     quantity: 120,
     localQuantity: 120,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 26 см, материал «Пластик», в наличии в Волгограде 120 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2224.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-5-golov-1010237-141.2224/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-5-golov-1010237-141.2224/",
+    variants: [
+      { offerId: "119353", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2224-mix.jpg", stock: 120 },
+    ]
   },
   {
     sku: "141.2728",
@@ -1716,13 +2148,15 @@ const products = [
     type: "Подсолнух",
     quantity: 5,
     localQuantity: 5,
-    colors: ["желтый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 5 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.2728.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-5-vetok-15-golov-1010237-141.2728/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-5-vetok-15-golov-1010237-141.2728/",
+    variants: [
+      { offerId: "119325", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2728-yellow.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.2063",
@@ -1733,13 +2167,15 @@ const products = [
     type: "Подсолнух",
     quantity: 20,
     localQuantity: 20,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.2063.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-6-golov-1010237-141.2063/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-6-golov-1010237-141.2063/",
+    variants: [
+      { offerId: "119323", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2063-yellow.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.2713",
@@ -1750,13 +2186,18 @@ const products = [
     type: "Маргаритка",
     quantity: 1,
     localQuantity: 1,
-    colors: ["фиолетовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Маргаритка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «фиолетовый».",
+    description: "Готовая ветка «Маргаритка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступно 4 оттенка, включая «фиолетовый» и «фуксия».",
     image: "images/rosa-bukety/141.2713.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-margaritka-15-vetok-1010237-141.2713/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-margaritka-15-vetok-1010237-141.2713/",
+    variants: [
+      { offerId: "221426", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2713-purple.jpg", stock: 1 },
+      { offerId: "221447", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2713-pink.jpg", stock: 0 },
+      { offerId: "218226", colorName: "красно-желтый", colorHex: "#fb824e", hexSource: "source", img: "images/rosa-bukety/141.2713-red-yellow.jpg", stock: 0 },
+      { offerId: "221448", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.2713-fuchsia.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2373",
@@ -1767,13 +2208,15 @@ const products = [
     type: "Хризантема",
     quantity: 18,
     localQuantity: 18,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 82 см, материал «Атлас», в наличии в Волгограде 18 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2373.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-na-liste-7-golov-1010237-141.2373/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-na-liste-7-golov-1010237-141.2373/",
+    variants: [
+      { offerId: "118625", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2373-mix.jpg", stock: 18 },
+    ]
   },
   {
     sku: "141.4210",
@@ -1784,13 +2227,15 @@ const products = [
     type: "Гербера",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Плотный шелк», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4210.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-13-golov-1010237-141.4210/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-13-golov-1010237-141.4210/",
+    variants: [
+      { offerId: "118595", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 1, photoMissing: true },
+    ]
   },
   {
     sku: "141.1861",
@@ -1801,13 +2246,15 @@ const products = [
     type: "Нарцисс",
     quantity: 120,
     localQuantity: 120,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Атлас», в наличии в Волгограде 120 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1861.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-6-golov-1010237-141.1861/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-6-golov-1010237-141.1861/",
+    variants: [
+      { offerId: "118553", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1861-mix.jpg", stock: 120 },
+    ]
   },
   {
     sku: "141.1849",
@@ -1818,13 +2265,15 @@ const products = [
     type: "Бубенчик",
     quantity: 160,
     localQuantity: 160,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бубенчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 160 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1849.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bubenchik-volnistyy-6-golov-1010237-141.1849/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bubenchik-volnistyy-6-golov-1010237-141.1849/",
+    variants: [
+      { offerId: "118551", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1849-mix.jpg", stock: 160 },
+    ]
   },
   {
     sku: "141.2220",
@@ -1835,13 +2284,15 @@ const products = [
     type: "Роза",
     quantity: 107,
     localQuantity: 107,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Пластик», в наличии в Волгограде 107 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2220.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-malaya-7-golov-1010237-141.2220/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-malaya-7-golov-1010237-141.2220/",
+    variants: [
+      { offerId: "118527", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2220-mix.jpg", stock: 107 },
+    ]
   },
   {
     sku: "141.516",
@@ -1852,13 +2303,15 @@ const products = [
     type: "Мак",
     quantity: 280,
     localQuantity: 280,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Мак» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Атлас», в наличии в Волгограде 280 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.516.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-mak-6-golov-1010237-141.516/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-mak-6-golov-1010237-141.516/",
+    variants: [
+      { offerId: "133229", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.516-mix.jpg", stock: 280 },
+    ]
   },
   {
     sku: "141.2252",
@@ -1869,13 +2322,16 @@ const products = [
     type: "Бутон розы",
     quantity: 15,
     localQuantity: 15,
-    colors: ["красный", "красный с черным кантом"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Велюр», в наличии в Волгограде 15 шт.; доступно 2 оттенка, включая «красный» и «красный с черным кантом».",
     image: "images/rosa-bukety/141.2252.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.2252/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.2252/",
+    variants: [
+      { offerId: "136007", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2252-red.jpg", stock: 11 },
+      { offerId: "137572", colorName: "красный с черным кантом", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2252-red-black-trim.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.2723",
@@ -1886,13 +2342,19 @@ const products = [
     type: "Бугенвиллея",
     quantity: 2,
     localQuantity: 2,
-    colors: ["красный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бугенвиллея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Атлас», в наличии в Волгограде 2 шт.; доступен оттенок «красный».",
+    description: "Готовая ветка «Бугенвиллея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Атлас», в наличии в Волгограде 2 шт.; доступно 5 оттенков, включая «красный» и «лососевый».",
     image: "images/rosa-bukety/141.2723.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bugenvilleya-5-golov-1010237-141.2723/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bugenvilleya-5-golov-1010237-141.2723/",
+    variants: [
+      { offerId: "139065", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2723-red.jpg", stock: 2 },
+      { offerId: "139110", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2723-lilac.jpg", stock: 0 },
+      { offerId: "139177", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2723-white.jpg", stock: 0 },
+      { offerId: "139178", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.2723-fuchsia.jpg", stock: 0 },
+      { offerId: "139130", colorName: "лососевый", colorHex: "#f39b8a", hexSource: "fallback", img: "images/rosa-bukety/141.2723-salmon.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2699",
@@ -1903,13 +2365,20 @@ const products = [
     type: "Нарцисс",
     quantity: 18,
     localQuantity: 18,
-    colors: ["лимонный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 18 шт.; доступен оттенок «лимонный».",
+    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 18 шт.; доступно 6 оттенков, включая «желтый» и «желто-оранжевый».",
     image: "images/rosa-bukety/141.2699.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-7-vetok-14-golov-1010237-141.2699/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-7-vetok-14-golov-1010237-141.2699/",
+    variants: [
+      { offerId: "138245", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2699-yellow.jpg", stock: 0 },
+      { offerId: "138205", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2699-lemon.jpg", stock: 18 },
+      { offerId: "138129", colorName: "бело-лимонный", colorHex: "#f4f4b4", hexSource: "fallback", img: "images/rosa-bukety/141.2699-white-lemon.jpg", stock: 0 },
+      { offerId: "138168", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2699-purple-combi.jpg", stock: 0 },
+      { offerId: "138206", colorName: "желтый комбинированный", colorHex: "#ffd43b", hexSource: "fallback", img: "images/rosa-bukety/141.2699-yellow-combined.jpg", stock: 0 },
+      { offerId: "138249", colorName: "желто-оранжевый", colorHex: "#ffc45c", hexSource: "fallback", img: "images/rosa-bukety/141.2699-yellow-orange.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2365",
@@ -1920,13 +2389,15 @@ const products = [
     type: "Орхидея",
     quantity: 30,
     localQuantity: 30,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Пластик», в наличии в Волгограде 30 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2365.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-6-golov-1010237-141.2365/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-6-golov-1010237-141.2365/",
+    variants: [
+      { offerId: "117701", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2365-mix.jpg", stock: 30 },
+    ]
   },
   {
     sku: "141.4227",
@@ -1937,13 +2408,15 @@ const products = [
     type: "Гвоздика",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4227.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-20-golov-1010237-141.4227/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-20-golov-1010237-141.4227/",
+    variants: [
+      { offerId: "117691", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.4227-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2225",
@@ -1954,13 +2427,15 @@ const products = [
     type: "Роза",
     quantity: 120,
     localQuantity: 120,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 26 см, материал «Пластик», в наличии в Волгограде 120 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2225.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-malaya-5-golov-1010237-141.2225/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-malaya-5-golov-1010237-141.2225/",
+    variants: [
+      { offerId: "117661", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2225-mix.jpg", stock: 120 },
+    ]
   },
   {
     sku: "141.1006",
@@ -1971,13 +2446,15 @@ const products = [
     type: "Роза",
     quantity: 181,
     localQuantity: 181,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Шелк», в наличии в Волгограде 181 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1006.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.1006/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.1006/",
+    variants: [
+      { offerId: "117605", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1006-mix.jpg", stock: 181 },
+    ]
   },
   {
     sku: "141.2661",
@@ -1988,13 +2465,18 @@ const products = [
     type: "Пион",
     quantity: 36,
     localQuantity: 36,
-    colors: ["красный", "персиковый", "голубой", "кремовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 36 шт.; доступно 4 оттенка, включая «красный» и «кремовый».",
     image: "images/rosa-bukety/141.2661.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-1010237-141.2661/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-1010237-141.2661/",
+    variants: [
+      { offerId: "130906", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2661-red.jpg", stock: 4 },
+      { offerId: "116859", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2661-peach.jpg", stock: 15 },
+      { offerId: "129383", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2661-light-blue.jpg", stock: 6 },
+      { offerId: "130151", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2661-cream.jpg", stock: 11 },
+    ]
   },
   {
     sku: "141.2662",
@@ -2005,13 +2487,18 @@ const products = [
     type: "Лилия",
     quantity: 25,
     localQuantity: 25,
-    colors: ["белый", "лимонный", "голубой", "нежно-фиолетовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 42 см, материал «Шелк», в наличии в Волгограде 25 шт.; доступно 4 оттенка, включая «белый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2662.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-veernaya-1010237-141.2662/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-veernaya-1010237-141.2662/",
+    variants: [
+      { offerId: "130135", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2662-white.jpg", stock: 7 },
+      { offerId: "116851", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2662-lemon.jpg", stock: 10 },
+      { offerId: "136823", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2662-light-blue.jpg", stock: 5 },
+      { offerId: "137682", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2662-soft-purple.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.2372",
@@ -2022,13 +2509,15 @@ const products = [
     type: "Хризантема",
     quantity: 7,
     localQuantity: 7,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 83 см, материал «Шелк», в наличии в Волгограде 7 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2372.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.2372/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.2372/",
+    variants: [
+      { offerId: "116847", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2372-mix.jpg", stock: 7 },
+    ]
   },
   {
     sku: "141.2696",
@@ -2039,13 +2528,21 @@ const products = [
     type: "Лилия",
     quantity: 9,
     localQuantity: 9,
-    colors: ["желтый комби", "кремовый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Плотный шелк», в наличии в Волгограде 9 шт.; доступно 2 оттенка, включая «желтый комби» и «кремовый комби».",
+    description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Плотный шелк», в наличии в Волгограде 9 шт.; доступно 7 оттенков, включая «розовый» и «кремовый комби».",
     image: "images/rosa-bukety/141.2696.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-7-golov-5-butonov-1010237-141.2696/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-7-golov-5-butonov-1010237-141.2696/",
+    variants: [
+      { offerId: "137901", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2696-pink.jpg", stock: 0 },
+      { offerId: "137956", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2696-white.jpg", stock: 0 },
+      { offerId: "138025", colorName: "бело-сиреневый", colorHex: "#d9c0e8", hexSource: "fallback", img: "images/rosa-bukety/141.2696-white-lilac.jpg", stock: 0 },
+      { offerId: "137849", colorName: "желтый комби", colorHex: "#f6a34c", hexSource: "source", img: "images/rosa-bukety/141.2696-yellow-combi.jpg", stock: 5 },
+      { offerId: "137883", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2696-soft-lilac.jpg", stock: 0 },
+      { offerId: "137957", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2696-purple-combi.jpg", stock: 0 },
+      { offerId: "137982", colorName: "кремовый комби", colorHex: "#f3e1c0", hexSource: "fallback", img: "images/rosa-bukety/141.2696-cream-combi.jpg", stock: 4 },
+    ]
   },
   {
     sku: "153.495",
@@ -2054,15 +2551,20 @@ const products = [
     size: "29 см",
     material: "Пластик",
     type: "Лютик",
-    quantity: 58,
-    localQuantity: 58,
-    colors: ["желтый", "розовый", "оранжевый"],
+    quantity: 38,
+    localQuantity: 38,
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Лютик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Пластик», в наличии в Волгограде 58 шт.; доступно 3 оттенка, включая «желтый» и «оранжевый».",
+    description: "Готовая ветка «Лютик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Пластик», в наличии в Волгограде 38 шт.; доступно 4 оттенка, включая «фиолетовый» и «оранжевый».",
     image: "images/rosa-bukety/153.495.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-s-tsvetami-5-vetok-1010237-153.495/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-s-tsvetami-5-vetok-1010237-153.495/",
+    variants: [
+      { offerId: "116795", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/153.495-purple.jpg", stock: 0 },
+      { offerId: "131700", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/153.495-yellow.jpg", stock: 12 },
+      { offerId: "132530", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/153.495-pink.jpg", stock: 10 },
+      { offerId: "136751", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/153.495-orange.jpg", stock: 16 },
+    ]
   },
   {
     sku: "141.2311",
@@ -2073,13 +2575,15 @@ const products = [
     type: "Бутон розы",
     quantity: 19,
     localQuantity: 19,
-    colors: ["красный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 66 см, материал «Велюр», в наличии в Волгограде 19 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.2311.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.2311/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.2311/",
+    variants: [
+      { offerId: "116861", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2311-red.jpg", stock: 19 },
+    ]
   },
   {
     sku: "141.3123",
@@ -2090,13 +2594,22 @@ const products = [
     type: "Бутон розы",
     quantity: 5,
     localQuantity: 5,
-    colors: ["красный", "розовый", "белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 5 шт.; доступно 3 оттенка, включая «красный» и «белый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 5 шт.; доступно 8 оттенков, включая «красный» и «бордовый».",
     image: "images/rosa-bukety/141.3123.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-24-golov-1010237-141.3123/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-24-golov-1010237-141.3123/",
+    variants: [
+      { offerId: "116719", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3123-red.jpg", stock: 1 },
+      { offerId: "129233", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.3123-lilac.jpg", stock: 0 },
+      { offerId: "134072", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.3123-pink.jpg", stock: 3 },
+      { offerId: "134921", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3123-yellow.jpg", stock: 0 },
+      { offerId: "135834", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3123-white.jpg", stock: 1 },
+      { offerId: "136658", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.3123-blue.jpg", stock: 0 },
+      { offerId: "130768", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.3123-lemon.jpg", stock: 0 },
+      { offerId: "136657", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.3123-burgundy.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1605",
@@ -2107,13 +2620,15 @@ const products = [
     type: "Гвоздика",
     quantity: 566,
     localQuantity: 566,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 31 см, материал «Шелк», в наличии в Волгограде 566 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1605.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-7-vetok-1010237-141.1605/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-7-vetok-1010237-141.1605/",
+    variants: [
+      { offerId: "116683", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1605-mix.jpg", stock: 566 },
+    ]
   },
   {
     sku: "141.3008",
@@ -2124,13 +2639,15 @@ const products = [
     type: "Георгин",
     quantity: 61,
     localQuantity: 61,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Атлас», в наличии в Волгограде 61 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.3008.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-razobrannyy-1010237-141.3008/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-razobrannyy-1010237-141.3008/",
+    variants: [
+      { offerId: "116621", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.3008-mix.jpg", stock: 61 },
+    ]
   },
   {
     sku: "141.832",
@@ -2141,13 +2658,15 @@ const products = [
     type: "Лилия",
     quantity: 35,
     localQuantity: 35,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 35 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.832.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-13-vetok-7-golov-1010237-141.832/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-13-vetok-7-golov-1010237-141.832/",
+    variants: [
+      { offerId: "116619", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.832-white.jpg", stock: 35 },
+    ]
   },
   {
     sku: "141.2704",
@@ -2158,13 +2677,18 @@ const products = [
     type: "Бутон розы",
     quantity: 25,
     localQuantity: 25,
-    colors: ["красный", "фиолетовый", "розовый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 25 шт.; доступно 3 оттенка, включая «красный» и «розовый комбинированный».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 25 шт.; доступно 4 оттенка, включая «красный» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.2704.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-10-vetok-1010237-141.2704/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-10-vetok-1010237-141.2704/",
+    variants: [
+      { offerId: "132614", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2704-red.jpg", stock: 13 },
+      { offerId: "115845", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2704-white.jpg", stock: 0 },
+      { offerId: "130153", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2704-purple.jpg", stock: 4 },
+      { offerId: "130154", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2704-pink-combo.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.2652",
@@ -2175,13 +2699,20 @@ const products = [
     type: "Бутон розы",
     quantity: 45,
     localQuantity: 45,
-    colors: ["красный", "белый", "нежно-розовый", "нежно-фиолетовый", "персиковый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 45 шт.; доступно 5 оттенков, включая «красный» и «персиковый комби».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 45 шт.; доступно 6 оттенков, включая «красный» и «персиковый комби».",
     image: "images/rosa-bukety/141.2652.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-13-vetok-1010237-141.2652/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-13-vetok-1010237-141.2652/",
+    variants: [
+      { offerId: "129384", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2652-red.jpg", stock: 10 },
+      { offerId: "115843", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2652-white.jpg", stock: 6 },
+      { offerId: "136832", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2652-light-lemon.jpg", stock: 0 },
+      { offerId: "130152", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2652-soft-pink.jpg", stock: 10 },
+      { offerId: "129385", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2652-soft-purple.jpg", stock: 10 },
+      { offerId: "131785", colorName: "персиковый комби", colorHex: "#ff9999", hexSource: "fallback", img: "images/rosa-bukety/141.2652-peach-combi.jpg", stock: 9 },
+    ]
   },
   {
     sku: "141.2683",
@@ -2192,13 +2723,24 @@ const products = [
     type: "Хризантема",
     quantity: 6,
     localQuantity: 6,
-    colors: ["малиновый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 69 см, материал «Нетканое полотно», в наличии в Волгограде 6 шт.; доступен оттенок «малиновый».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 69 см, материал «Нетканое полотно», в наличии в Волгограде 6 шт.; доступно 10 оттенков, включая «красный» и «оранжевый комби».",
     image: "images/rosa-bukety/141.2683.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.2683/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.2683/",
+    variants: [
+      { offerId: "133391", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2683-red.jpg", stock: 0 },
+      { offerId: "127999", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2683-raspberry.jpg", stock: 6 },
+      { offerId: "128000", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2683-lilac.jpg", stock: 0 },
+      { offerId: "129371", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2683-purple.jpg", stock: 0 },
+      { offerId: "132599", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2683-yellow.jpg", stock: 0 },
+      { offerId: "133394", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2683-pink.jpg", stock: 0 },
+      { offerId: "132600", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2683-burgundy.jpg", stock: 0 },
+      { offerId: "135986", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2683-light-lemon.jpg", stock: 0 },
+      { offerId: "132601", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.2683-raspberry-combi.jpg", stock: 0 },
+      { offerId: "130133", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2683-orange-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2537",
@@ -2209,13 +2751,21 @@ const products = [
     type: "Гвоздика",
     quantity: 7,
     localQuantity: 7,
-    colors: ["сиреневый с кантом", "розово-сиреневый", "как на фото"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Нетканое полотно», в наличии в Волгограде 7 шт.; доступно 3 оттенка, включая «сиреневый с кантом» и «как на фото».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Нетканое полотно», в наличии в Волгограде 7 шт.; доступно 7 оттенков, включая «российский триколор» и «как на фото».",
     image: "images/rosa-bukety/141.2537.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-17-golov-1010237-141.2537/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-17-golov-1010237-141.2537/",
+    variants: [
+      { offerId: "131762", colorName: "российский триколор", colorHex: "#ffffff", colorSwatch: "linear-gradient(180deg, #ffffff 0 33%, #3d63b8 33% 66%, #d94444 66% 100%)", hexSource: "fallback", img: "images/rosa-bukety/141.2537-russian-tricolor.jpg", stock: 0 },
+      { offerId: "135984", colorName: "красно-белый", colorHex: "#f4c2bb", hexSource: "fallback", img: "images/rosa-bukety/141.2537-red-white.jpg", stock: 0 },
+      { offerId: "135083", colorName: "красно-желтый", colorHex: "#fb824e", hexSource: "source", img: "images/rosa-bukety/141.2537-red-yellow.jpg", stock: 0 },
+      { offerId: "130887", colorName: "желто-оранжевый", colorHex: "#ffc45c", hexSource: "fallback", img: "images/rosa-bukety/141.2537-yellow-orange.jpg", stock: 0 },
+      { offerId: "144928", colorName: "сиреневый с кантом", colorHex: "#993399", hexSource: "fallback", img: "images/rosa-bukety/141.2537-lilac-trim.jpg", stock: 1 },
+      { offerId: "144935", colorName: "розово-сиреневый", colorHex: "#d6a0cf", hexSource: "fallback", img: "images/rosa-bukety/141.2537-pink-lilac.jpg", stock: 3 },
+      { offerId: "144920", colorName: "как на фото", colorHex: "#cccccc", hexSource: "source", img: "images/rosa-bukety/141.2537-as-photo.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.1910",
@@ -2226,13 +2776,15 @@ const products = [
     type: "Гвоздика",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 42 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1910.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-so-snezhinkoy-7-golov-1010237-141.1910/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-so-snezhinkoy-7-golov-1010237-141.1910/",
+    variants: [
+      { offerId: "115779", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1910-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.4221",
@@ -2243,13 +2795,15 @@ const products = [
     type: "Крокус",
     quantity: 120,
     localQuantity: 120,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 33 см, материал «Плотный шелк», в наличии в Волгограде 120 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4221.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-9-golov-1010237-141.4221/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-9-golov-1010237-141.4221/",
+    variants: [
+      { offerId: "115773", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.4221-mix.jpg", stock: 120 },
+    ]
   },
   {
     sku: "141.2251",
@@ -2260,13 +2814,15 @@ const products = [
     type: "Пион",
     quantity: 108,
     localQuantity: 108,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 108 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2251.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-golov-1010237-141.2251/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-golov-1010237-141.2251/",
+    variants: [
+      { offerId: "115751", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2251-mix.jpg", stock: 108 },
+    ]
   },
   {
     sku: "141.1884",
@@ -2277,13 +2833,15 @@ const products = [
     type: "Фиалка",
     quantity: 500,
     localQuantity: 500,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Фиалка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 25 см, материал «Шелк», в наличии в Волгограде 500 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1884.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-fialki-12-golov-1010237-141.1884/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-fialki-12-golov-1010237-141.1884/",
+    variants: [
+      { offerId: "130886", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1884-mix.jpg", stock: 500 },
+    ]
   },
   {
     sku: "141.1854",
@@ -2294,13 +2852,15 @@ const products = [
     type: "Мак",
     quantity: 20,
     localQuantity: 20,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Мак» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Бархат», в наличии в Волгограде 20 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.1854.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-mak-barkhatnyy-s-serebryanoy-tychinkoy-7-golov-1010237-141.1854/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-mak-barkhatnyy-s-serebryanoy-tychinkoy-7-golov-1010237-141.1854/",
+    variants: [
+      { offerId: "115735", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1854-red.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1798",
@@ -2311,13 +2871,15 @@ const products = [
     type: "Бутон розы",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1798.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.1798/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.1798/",
+    variants: [
+      { offerId: "115703", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1798-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1609",
@@ -2328,13 +2890,15 @@ const products = [
     type: "Бутон розы",
     quantity: 2,
     localQuantity: 2,
-    colors: ["малиновый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «малиновый».",
     image: "images/rosa-bukety/141.1609.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-6-golov-1010237-141.1609/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-6-golov-1010237-141.1609/",
+    variants: [
+      { offerId: "115677", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1609-raspberry.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2687",
@@ -2345,13 +2909,20 @@ const products = [
     type: "Астра",
     quantity: 9,
     localQuantity: 9,
-    colors: ["малиновый", "фиолетовый", "розовый", "желтый с кантом", "нежно-фиолетовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Астра» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Шелк», в наличии в Волгограде 9 шт.; доступно 5 оттенков, включая «малиновый» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Астра» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Шелк», в наличии в Волгограде 9 шт.; доступно 6 оттенков, включая «малиновый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2687.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-36-golov-1010237-141.2687/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-36-golov-1010237-141.2687/",
+    variants: [
+      { offerId: "114731", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2687-raspberry.jpg", stock: 3 },
+      { offerId: "131783", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2687-white.jpg", stock: 0 },
+      { offerId: "131784", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2687-purple.jpg", stock: 3 },
+      { offerId: "137699", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2687-pink.jpg", stock: 1 },
+      { offerId: "132613", colorName: "желтый с кантом", colorHex: "#ffcc00", hexSource: "fallback", img: "images/rosa-bukety/141.2687-yellow-trim.jpg", stock: 1 },
+      { offerId: "137698", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2687-soft-purple.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2310",
@@ -2362,13 +2933,15 @@ const products = [
     type: "Пион",
     quantity: 5,
     localQuantity: 5,
-    colors: ["красный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 78 см, материал «Велюр», в наличии в Волгограде 5 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.2310.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.2310/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.2310/",
+    variants: [
+      { offerId: "114727", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2310-red.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.2374",
@@ -2379,13 +2952,15 @@ const products = [
     type: "Хризантема",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 81 см, материал «Нетканое полотно», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2374.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-7-golov-khrizantema-1010237-141.2374/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-7-golov-khrizantema-1010237-141.2374/",
+    variants: [
+      { offerId: "114721", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2374-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2657",
@@ -2396,13 +2971,18 @@ const products = [
     type: "Пион",
     quantity: 30,
     localQuantity: 30,
-    colors: ["белый", "кремовый", "розовый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 30 шт.; доступно 3 оттенка, включая «белый» и «розовый комбинированный».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 30 шт.; доступно 4 оттенка, включая «белый» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.2657.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-smeshannyy-1010237-141.2657/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-smeshannyy-1010237-141.2657/",
+    variants: [
+      { offerId: "138250", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2657-white.jpg", stock: 10 },
+      { offerId: "138101", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2657-light-blue.jpg", stock: 0 },
+      { offerId: "138061", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2657-cream.jpg", stock: 10 },
+      { offerId: "138169", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2657-pink-combo.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.2524",
@@ -2413,13 +2993,15 @@ const products = [
     type: "Бутон розы",
     quantity: 20,
     localQuantity: 20,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Нетканое полотно», в наличии в Волгограде 20 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2524.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.2524/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.2524/",
+    variants: [
+      { offerId: "343512", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 20, photoMissing: true },
+    ]
   },
   {
     sku: "141.4182",
@@ -2430,13 +3012,15 @@ const products = [
     type: "Георгин",
     quantity: 1,
     localQuantity: 1,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Бархат», в наличии в Волгограде 1 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.4182.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-6-golov-barkhatnaya-1010237-141.4182/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-6-golov-barkhatnaya-1010237-141.4182/",
+    variants: [
+      { offerId: "114671", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4182-red.jpg", stock: 1 },
+    ]
   },
   {
     sku: "153.417",
@@ -2447,13 +3031,15 @@ const products = [
     type: "Кашка",
     quantity: 6,
     localQuantity: 6,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Кашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Пластик», в наличии в Волгограде 6 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/153.417.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kashka-7-vetok-1010237-153.417/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kashka-7-vetok-1010237-153.417/",
+    variants: [
+      { offerId: "130840", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/153.417-white.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.1821",
@@ -2464,13 +3050,15 @@ const products = [
     type: "Крокус",
     quantity: 4,
     localQuantity: 4,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.1821.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-7-vetok-1010237-141.1821/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-7-vetok-1010237-141.1821/",
+    variants: [
+      { offerId: "130816", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1821-red.jpg", stock: 4 },
+    ]
   },
   {
     sku: "153.412",
@@ -2481,13 +3069,15 @@ const products = [
     type: "Орхидея",
     quantity: 9,
     localQuantity: 9,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Пластик», в наличии в Волгограде 9 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/153.412.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-5-vetok-1010237-153.412/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-5-vetok-1010237-153.412/",
+    variants: [
+      { offerId: "128643", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/153.412-red.jpg", stock: 9 },
+    ]
   },
   {
     sku: "141.1865",
@@ -2498,13 +3088,23 @@ const products = [
     type: "Калла",
     quantity: 100,
     localQuantity: 100,
-    colors: ["красный", "белый", "сиреневый", "бело-сиреневый", "светло-лимонный", "бело-фиолетовый", "бело-розовый", "желто-оранжевый", "желтый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Калла» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Плотный шелк», в наличии в Волгограде 100 шт.; доступно 9 оттенков, включая «красный» и «желтый комбинированный».",
     image: "images/rosa-bukety/141.1865.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-16-vetok-1010237-141.1865/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-16-vetok-1010237-141.1865/",
+    variants: [
+      { offerId: "127271", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1865-red.jpg", stock: 7 },
+      { offerId: "129286", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1865-white.jpg", stock: 15 },
+      { offerId: "138372", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1865-lilac.jpg", stock: 9 },
+      { offerId: "138371", colorName: "бело-сиреневый", colorHex: "#d9c0e8", hexSource: "fallback", img: "images/rosa-bukety/141.1865-white-lilac.jpg", stock: 6 },
+      { offerId: "138383", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.1865-light-lemon.jpg", stock: 12 },
+      { offerId: "114615", colorName: "бело-фиолетовый", colorHex: "#e3d4f2", hexSource: "fallback", img: "images/rosa-bukety/141.1865-white-purple.jpg", stock: 7 },
+      { offerId: "136727", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.1865-white-pink.jpg", stock: 15 },
+      { offerId: "131670", colorName: "желто-оранжевый", colorHex: "#ffc45c", hexSource: "fallback", img: "images/rosa-bukety/141.1865-yellow-orange.jpg", stock: 13 },
+      { offerId: "134986", colorName: "желтый комбинированный", colorHex: "#ffd43b", hexSource: "fallback", img: "images/rosa-bukety/141.1865-yellow-combined.jpg", stock: 16 },
+    ]
   },
   {
     sku: "153.530",
@@ -2515,13 +3115,15 @@ const products = [
     type: "Одуванчик",
     quantity: 40,
     localQuantity: 40,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Одуванчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 21 см, материал «Пластик», в наличии в Волгограде 40 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/153.530.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-oduvanchik-1010237-153.530/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-oduvanchik-1010237-153.530/",
+    variants: [
+      { offerId: "114613", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/153.530-mix.jpg", stock: 40 },
+    ]
   },
   {
     sku: "141.4131",
@@ -2532,13 +3134,15 @@ const products = [
     type: "Гиацинт",
     quantity: 2,
     localQuantity: 2,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гиацинт» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4131.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsint-5-golov-1010237-141.4131/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsint-5-golov-1010237-141.4131/",
+    variants: [
+      { offerId: "134205", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 2, photoMissing: true },
+    ]
   },
   {
     sku: "141.4166",
@@ -2549,13 +3153,23 @@ const products = [
     type: "Бутон розы",
     quantity: 15,
     localQuantity: 15,
-    colors: ["красный", "сиреневый", "желтый", "малиновый", "оранжевый", "бело-розовый", "нежно-розовый", "белый с кантом", "персиковый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 64 см, материал «Нетканое полотно», в наличии в Волгограде 15 шт.; доступно 9 оттенков, включая «красный» и «персиковый комби».",
     image: "images/rosa-bukety/141.4166.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-14-golov-1010237-141.4166/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-14-golov-1010237-141.4166/",
+    variants: [
+      { offerId: "127288", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4166-red.jpg", stock: 1 },
+      { offerId: "128581", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.4166-lilac.jpg", stock: 1 },
+      { offerId: "134970", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4166-yellow.jpg", stock: 1 },
+      { offerId: "136704", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.4166-raspberry.jpg", stock: 2 },
+      { offerId: "137569", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.4166-orange.jpg", stock: 2 },
+      { offerId: "114595", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.4166-white-pink.jpg", stock: 2 },
+      { offerId: "134969", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.4166-soft-pink.jpg", stock: 2 },
+      { offerId: "130033", colorName: "белый с кантом", colorHex: "#f3e9e0", hexSource: "fallback", img: "images/rosa-bukety/141.4166-white-trim.jpg", stock: 2 },
+      { offerId: "131639", colorName: "персиковый комби", colorHex: "#ff9999", hexSource: "fallback", img: "images/rosa-bukety/141.4166-peach-combi.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2595",
@@ -2566,13 +3180,19 @@ const products = [
     type: "Нарцисс",
     quantity: 1,
     localQuantity: 1,
-    colors: ["желтый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «желтый комбинированный».",
+    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступно 5 оттенков, включая «персиковый» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.2595.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-5-vetok-1010237-141.2595/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-5-vetok-1010237-141.2595/",
+    variants: [
+      { offerId: "138410", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2595-peach.jpg", stock: 0 },
+      { offerId: "138408", colorName: "бело-желтый", colorHex: "#fff1a8", hexSource: "fallback", img: "images/rosa-bukety/141.2595-white-yellow.jpg", stock: 0 },
+      { offerId: "138409", colorName: "желтый комбинированный", colorHex: "#ffd43b", hexSource: "fallback", img: "images/rosa-bukety/141.2595-yellow-combined.jpg", stock: 1 },
+      { offerId: "138551", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.2595-lilac-combi.jpg", stock: 0 },
+      { offerId: "138706", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2595-purple-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1831",
@@ -2581,15 +3201,22 @@ const products = [
     size: "52 см",
     material: "Шелк",
     type: "Роза",
-    quantity: 33,
-    localQuantity: 33,
-    colors: ["красный", "розовый", "желтый", "белый"],
+    quantity: 43,
+    localQuantity: 43,
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 33 шт.; доступно 4 оттенка, включая «красный» и «белый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 43 шт.; доступно 6 оттенков, включая «красный» и «розовый с кантом».",
     image: "images/rosa-bukety/141.1831.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-13-golov-1010237-141.1831/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-13-golov-1010237-141.1831/",
+    variants: [
+      { offerId: "128669", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1831-red.jpg", stock: 7 },
+      { offerId: "127986", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1831-pink.jpg", stock: 10 },
+      { offerId: "134230", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1831-yellow.jpg", stock: 10 },
+      { offerId: "137667", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1831-white.jpg", stock: 6 },
+      { offerId: "127333", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1831-pink-combo.jpg", stock: 10 },
+      { offerId: "133385", colorName: "розовый с кантом", colorHex: "#ff99cc", hexSource: "fallback", img: "images/rosa-bukety/141.1831-pink-trim.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2320",
@@ -2600,13 +3227,15 @@ const products = [
     type: "Ромашка",
     quantity: 2,
     localQuantity: 2,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 63 см, материал «Нетканое полотно», в наличии в Волгограде 2 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.2320.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-11-golov-1010237-141.2320/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-11-golov-1010237-141.2320/",
+    variants: [
+      { offerId: "114555", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2320-white.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2254",
@@ -2617,13 +3246,22 @@ const products = [
     type: "Бутон розы",
     quantity: 17,
     localQuantity: 17,
-    colors: ["красный", "сиреневый", "желтый", "белый", "розовый", "бордовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 41 см, материал «Шелк», в наличии в Волгограде 17 шт.; доступно 6 оттенков, включая «красный» и «бордовый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 41 см, материал «Шелк», в наличии в Волгограде 17 шт.; доступно 8 оттенков, включая «красный» и «бордовый».",
     image: "images/rosa-bukety/141.2254.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2254/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2254/",
+    variants: [
+      { offerId: "133240", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2254-red.jpg", stock: 4 },
+      { offerId: "114551", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2254-blue.jpg", stock: 0 },
+      { offerId: "126660", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2254-lilac.jpg", stock: 4 },
+      { offerId: "129217", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2254-yellow.jpg", stock: 2 },
+      { offerId: "137512", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2254-white.jpg", stock: 1 },
+      { offerId: "137513", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2254-pink.jpg", stock: 4 },
+      { offerId: "394397", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "127215", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2254-burgundy.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.3092",
@@ -2634,13 +3272,15 @@ const products = [
     type: "Гвоздика",
     quantity: 80,
     localQuantity: 80,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 80 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.3092.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-na-liste-5-golov-1010237-141.3092/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-na-liste-5-golov-1010237-141.3092/",
+    variants: [
+      { offerId: "114537", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.3092-mix.jpg", stock: 80 },
+    ]
   },
   {
     sku: "141.1546",
@@ -2651,13 +3291,20 @@ const products = [
     type: "Гвоздика",
     quantity: 34,
     localQuantity: 34,
-    colors: ["красный", "белый", "желтый", "фиолетовый", "синий", "оранжевый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 6 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1546.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-13-golov-1010237-141.1546/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-13-golov-1010237-141.1546/",
+    variants: [
+      { offerId: "127798", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1546-red.jpg", stock: 4 },
+      { offerId: "114465", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1546-white.jpg", stock: 4 },
+      { offerId: "127178", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1546-yellow.jpg", stock: 4 },
+      { offerId: "127799", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1546-purple.jpg", stock: 6 },
+      { offerId: "129904", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1546-blue.jpg", stock: 8 },
+      { offerId: "127179", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1546-orange.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.1445",
@@ -2668,13 +3315,15 @@ const products = [
     type: "Ромашка",
     quantity: 4,
     localQuantity: 4,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.1445.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-18-golov-1010237-141.1445/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-18-golov-1010237-141.1445/",
+    variants: [
+      { offerId: "114459", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1445-white.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.2727",
@@ -2685,13 +3334,21 @@ const products = [
     type: "Ромашка",
     quantity: 122,
     localQuantity: 122,
-    colors: ["красный", "белый", "сиреневый", "синий", "желтый", "голубой комбинированный", "светло-зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Нетканое полотно», в наличии в Волгограде 122 шт.; доступно 7 оттенков, включая «красный» и «светло-зеленый».",
     image: "images/rosa-bukety/141.2727.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-5-vetok-15-golov-1010237-141.2727/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-5-vetok-15-golov-1010237-141.2727/",
+    variants: [
+      { offerId: "138620", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2727-red.jpg", stock: 20 },
+      { offerId: "138588", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2727-white.jpg", stock: 14 },
+      { offerId: "138589", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2727-lilac.jpg", stock: 18 },
+      { offerId: "138621", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2727-blue.jpg", stock: 18 },
+      { offerId: "138703", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2727-yellow.jpg", stock: 18 },
+      { offerId: "138667", colorName: "голубой комбинированный", colorHex: "#6aaed6", hexSource: "fallback", img: "images/rosa-bukety/141.2727-light-blue-combo.jpg", stock: 14 },
+      { offerId: "138704", colorName: "светло-зеленый", colorHex: "#b7d9a8", hexSource: "fallback", img: "images/rosa-bukety/141.2727-light-green.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.2659",
@@ -2702,13 +3359,17 @@ const products = [
     type: "Камелия",
     quantity: 18,
     localQuantity: 18,
-    colors: ["бело-желтый", "бело-зелёный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 18 шт.; доступно 2 оттенка, включая «бело-желтый» и «бело-зелёный».",
+    description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 18 шт.; доступно 3 оттенка, включая «малиновый» и «бело-зелёный».",
     image: "images/rosa-bukety/141.2659.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-s-khrizantemoy-1010237-141.2659/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-s-khrizantemoy-1010237-141.2659/",
+    variants: [
+      { offerId: "130907", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2659-raspberry.jpg", stock: 0 },
+      { offerId: "127355", colorName: "бело-желтый", colorHex: "#fff1a8", hexSource: "fallback", img: "images/rosa-bukety/141.2659-white-yellow.jpg", stock: 10 },
+      { offerId: "131782", colorName: "бело-зелёный", colorHex: "#cfe3c4", hexSource: "fallback", img: "images/rosa-bukety/141.2659-white-green.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.2660",
@@ -2719,13 +3380,17 @@ const products = [
     type: "Роза",
     quantity: 14,
     localQuantity: 14,
-    colors: ["зелено-желтый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 43 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступен оттенок «зелено-желтый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 43 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступно 3 оттенка, включая «бело-розовый» и «зелено-желтый».",
     image: "images/rosa-bukety/141.2660.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-s-gvozdikoy-1010237-141.2660/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-s-gvozdikoy-1010237-141.2660/",
+    variants: [
+      { offerId: "126782", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2660-white-pink.jpg", stock: 0 },
+      { offerId: "113421", colorName: "малиново-красный", colorHex: "#c72c43", hexSource: "fallback", img: "images/rosa-bukety/141.2660-raspberry-red.jpg", stock: 0 },
+      { offerId: "132612", colorName: "зелено-желтый", colorHex: "#c4d86e", hexSource: "fallback", img: "images/rosa-bukety/141.2660-green-yellow.jpg", stock: 14 },
+    ]
   },
   {
     sku: "141.2721",
@@ -2736,13 +3401,19 @@ const products = [
     type: "Гортензия",
     quantity: 9,
     localQuantity: 9,
-    colors: ["красный", "нежно-фиолетовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гортензия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Шелк», в наличии в Волгограде 9 шт.; доступно 2 оттенка, включая «красный» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Гортензия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Шелк», в наличии в Волгограде 9 шт.; доступно 5 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2721.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gortenziya-18-golov-1010237-141.2721/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gortenziya-18-golov-1010237-141.2721/",
+    variants: [
+      { offerId: "113419", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2721-red.jpg", stock: 5 },
+      { offerId: "134259", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2721-white.jpg", stock: 0 },
+      { offerId: "131779", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2721-light-blue.jpg", stock: 0 },
+      { offerId: "130145", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2721-soft-pink.jpg", stock: 0 },
+      { offerId: "130146", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2721-soft-purple.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.3151",
@@ -2753,13 +3424,22 @@ const products = [
     type: "Бутон розы",
     quantity: 89,
     localQuantity: 89,
-    colors: ["красный", "розовый", "малиновый", "желтый", "фиолетовый", "синий"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 59 см, материал «Шелк», в наличии в Волгограде 89 шт.; доступно 6 оттенков, включая «красный» и «синий».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 59 см, материал «Шелк», в наличии в Волгограде 89 шт.; доступно 8 оттенков, включая «красный» и «синий».",
     image: "images/rosa-bukety/141.3151.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.3151/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.3151/",
+    variants: [
+      { offerId: "137694", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3151-red.jpg", stock: 7 },
+      { offerId: "113417", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.3151-pink.jpg", stock: 8 },
+      { offerId: "126773", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.3151-raspberry.jpg", stock: 14 },
+      { offerId: "130144", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3151-white.jpg", stock: 0 },
+      { offerId: "131778", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "135104", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3151-yellow.jpg", stock: 5 },
+      { offerId: "138074", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3151-purple.jpg", stock: 32 },
+      { offerId: "138558", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.3151-blue.jpg", stock: 23 },
+    ]
   },
   {
     sku: "141.2669",
@@ -2770,13 +3450,18 @@ const products = [
     type: "Лютик",
     quantity: 28,
     localQuantity: 28,
-    colors: ["розовый", "лимонный", "бело-розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Лютик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Латекс», в наличии в Волгограде 28 шт.; доступно 3 оттенка, включая «розовый» и «бело-розовый».",
+    description: "Готовая ветка «Лютик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Латекс», в наличии в Волгограде 28 шт.; доступно 4 оттенка, включая «розовый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2669.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyutik-5-vetok-1010237-141.2669/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyutik-5-vetok-1010237-141.2669/",
+    variants: [
+      { offerId: "130901", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2669-pink.jpg", stock: 10 },
+      { offerId: "113415", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2669-lemon.jpg", stock: 8 },
+      { offerId: "130143", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2669-white-pink.jpg", stock: 10 },
+      { offerId: "131777", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2669-soft-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2663",
@@ -2787,13 +3472,19 @@ const products = [
     type: "Лилия",
     quantity: 1,
     localQuantity: 1,
-    colors: ["красный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 75 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «красный».",
+    description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 75 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступно 5 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2663.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-16-golov-1010237-141.2663/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-16-golov-1010237-141.2663/",
+    variants: [
+      { offerId: "136001", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2663-red.jpg", stock: 1 },
+      { offerId: "137690", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2663-white.jpg", stock: 0 },
+      { offerId: "137691", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2663-yellow.jpg", stock: 0 },
+      { offerId: "113413", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2663-lemon.jpg", stock: 0 },
+      { offerId: "137692", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2663-soft-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2726",
@@ -2804,13 +3495,18 @@ const products = [
     type: "Нарцисс",
     quantity: 190,
     localQuantity: 190,
-    colors: ["бело-желтый", "желтый комбинированный", "сиреневый комби", "фиолетовый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 190 шт.; доступно 4 оттенка, включая «бело-желтый» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.2726.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-7-golov-1010237-141.2726/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-7-golov-1010237-141.2726/",
+    variants: [
+      { offerId: "113409", colorName: "бело-желтый", colorHex: "#fff1a8", hexSource: "fallback", img: "images/rosa-bukety/141.2726-white-yellow.jpg", stock: 50 },
+      { offerId: "127349", colorName: "желтый комбинированный", colorHex: "#ffd43b", hexSource: "fallback", img: "images/rosa-bukety/141.2726-yellow-combined.jpg", stock: 44 },
+      { offerId: "134254", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.2726-lilac-combi.jpg", stock: 52 },
+      { offerId: "134255", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2726-purple-combi.jpg", stock: 44 },
+    ]
   },
   {
     sku: "141.2703",
@@ -2821,13 +3517,26 @@ const products = [
     type: "Бутон розы",
     quantity: 87,
     localQuantity: 87,
-    colors: ["красный", "желтый", "фиолетовый", "малиновый", "белый", "сиреневый", "розовый", "персиковый", "оранжевый", "розовый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Парча», в наличии в Волгограде 87 шт.; доступно 10 оттенков, включая «красный» и «розовый комбинированный».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Парча», в наличии в Волгограде 87 шт.; доступно 12 оттенков, включая «красный» и «сиренево-фиолетовый».",
     image: "images/rosa-bukety/141.2703.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.2703/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.2703/",
+    variants: [
+      { offerId: "133398", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2703-red.jpg", stock: 7 },
+      { offerId: "127347", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2703-yellow.jpg", stock: 10 },
+      { offerId: "129375", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2703-purple.jpg", stock: 12 },
+      { offerId: "130137", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2703-blue.jpg", stock: 0 },
+      { offerId: "130896", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2703-raspberry.jpg", stock: 7 },
+      { offerId: "132604", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2703-white.jpg", stock: 1 },
+      { offerId: "132605", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2703-lilac.jpg", stock: 11 },
+      { offerId: "134253", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2703-pink.jpg", stock: 9 },
+      { offerId: "136826", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2703-peach.jpg", stock: 10 },
+      { offerId: "160864", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2703-orange.jpg", stock: 11 },
+      { offerId: "160863", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2703-pink-combo.jpg", stock: 9 },
+      { offerId: "113405", colorName: "сиренево-фиолетовый", colorHex: "#9b62bb", hexSource: "fallback", img: "images/rosa-bukety/141.2703-lilac-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2691",
@@ -2838,13 +3547,21 @@ const products = [
     type: "Тюльпан",
     quantity: 1,
     localQuantity: 1,
-    colors: ["оранжевый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 64 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «оранжевый комби».",
+    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 64 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступно 7 оттенков, включая «сиреневый» и «оранжевый комби».",
     image: "images/rosa-bukety/141.2691.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-7-golov-1010237-141.2691/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-7-golov-1010237-141.2691/",
+    variants: [
+      { offerId: "138098", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2691-lilac.jpg", stock: 0 },
+      { offerId: "138165", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2691-white.jpg", stock: 0 },
+      { offerId: "138164", colorName: "красный комби", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2691-red-combi.jpg", stock: 0 },
+      { offerId: "138247", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2691-burgundy.jpg", stock: 0 },
+      { offerId: "138336", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2691-lemon.jpg", stock: 0 },
+      { offerId: "138097", colorName: "красно-черный", colorHex: "#b52e2e", colorSwatch: "linear-gradient(135deg, #b52e2e, #1f1515)", hexSource: "fallback", img: "images/rosa-bukety/141.2691-red-black.jpg", stock: 0 },
+      { offerId: "138246", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2691-orange-combi.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2340",
@@ -2855,13 +3572,22 @@ const products = [
     type: "Бутон розы",
     quantity: 17,
     localQuantity: 17,
-    colors: ["белый", "сиреневый", "желтый", "малиновый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 88 см, материал «Нетканое полотно», в наличии в Волгограде 17 шт.; доступно 5 оттенков, включая «белый» и «светло-лимонный».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 88 см, материал «Нетканое полотно», в наличии в Волгограде 17 шт.; доступно 8 оттенков, включая «красный» и «светло-лимонный».",
     image: "images/rosa-bukety/141.2340.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-16-golov-1010237-141.2340/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-16-golov-1010237-141.2340/",
+    variants: [
+      { offerId: "135978", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2340-red.jpg", stock: 0 },
+      { offerId: "113371", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2340-white.jpg", stock: 4 },
+      { offerId: "127989", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2340-lilac.jpg", stock: 3 },
+      { offerId: "132585", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2340-yellow.jpg", stock: 3 },
+      { offerId: "134235", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2340-raspberry.jpg", stock: 1 },
+      { offerId: "127990", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2340-peach.jpg", stock: 0 },
+      { offerId: "129360", colorName: "ярко-розовый", colorHex: "#ff6666", hexSource: "source", img: "images/rosa-bukety/141.2340-bright-pink.jpg", stock: 0 },
+      { offerId: "130880", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2340-light-lemon.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.3127",
@@ -2872,13 +3598,21 @@ const products = [
     type: "Бутон розы",
     quantity: 7,
     localQuantity: 7,
-    colors: ["белый", "желтый", "фиолетовый", "фуксия"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 7 шт.; доступно 4 оттенка, включая «белый» и «фуксия».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 7 шт.; доступно 7 оттенков, включая «красный» и «красный с черным кантом».",
     image: "images/rosa-bukety/141.3127.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.3127/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.3127/",
+    variants: [
+      { offerId: "130099", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3127-red.jpg", stock: 0 },
+      { offerId: "128640", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3127-white.jpg", stock: 1 },
+      { offerId: "128641", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3127-yellow.jpg", stock: 3 },
+      { offerId: "133359", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.3127-blue.jpg", stock: 0 },
+      { offerId: "135051", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3127-purple.jpg", stock: 1 },
+      { offerId: "130100", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.3127-fuchsia.jpg", stock: 2 },
+      { offerId: "433998", colorName: "красный с черным кантом", colorHex: "#cc3333", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+    ]
   },
   {
     sku: "141.3139",
@@ -2889,13 +3623,22 @@ const products = [
     type: "Бутон розы",
     quantity: 2,
     localQuantity: 2,
-    colors: ["сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 66 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «сиреневый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 66 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступно 8 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.3139.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-24-golovy-1010237-141.3139/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-24-golovy-1010237-141.3139/",
+    variants: [
+      { offerId: "130097", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3139-red.jpg", stock: 0 },
+      { offerId: "113333", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3139-yellow.jpg", stock: 0 },
+      { offerId: "127316", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.3139-blue.jpg", stock: 0 },
+      { offerId: "135943", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3139-white.jpg", stock: 0 },
+      { offerId: "136778", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.3139-lilac.jpg", stock: 2 },
+      { offerId: "127961", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.3139-orange.jpg", stock: 0 },
+      { offerId: "129339", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.3139-raspberry-combi.jpg", stock: 0 },
+      { offerId: "130098", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.3139-soft-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.3138",
@@ -2906,13 +3649,15 @@ const products = [
     type: "Роза",
     quantity: 3,
     localQuantity: 3,
-    colors: ["красный с черным кантом"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Бархат», в наличии в Волгограде 3 шт.; доступен оттенок «красный с черным кантом».",
     image: "images/rosa-bukety/141.3138.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-barkhatnaya-7-golov-1010237-141.3138/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-barkhatnaya-7-golov-1010237-141.3138/",
+    variants: [
+      { offerId: "113329", colorName: "красный с черным кантом", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3138-red-black-trim.jpg", stock: 3 },
+    ]
   },
   {
     sku: "153.489",
@@ -2923,13 +3668,15 @@ const products = [
     type: "Роза",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/153.489.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-rozochka-melkaya-5-vetok-1010237-153.489/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-rozochka-melkaya-5-vetok-1010237-153.489/",
+    variants: [
+      { offerId: "113327", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/153.489-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2368",
@@ -2940,13 +3687,18 @@ const products = [
     type: "Роза",
     quantity: 6,
     localQuantity: 6,
-    colors: ["розовый", "персиковый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступно 2 оттенка, включая «розовый» и «персиковый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступно 4 оттенка, включая «синий» и «кремовый».",
     image: "images/rosa-bukety/141.2368.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.2368/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.2368/",
+    variants: [
+      { offerId: "113323", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "134158", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2368-pink.jpg", stock: 1 },
+      { offerId: "130093", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2368-peach.jpg", stock: 5 },
+      { offerId: "136774", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2368-cream.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.3144",
@@ -2957,13 +3709,21 @@ const products = [
     type: "Бутон розы",
     quantity: 42,
     localQuantity: 42,
-    colors: ["красный", "фиолетовый", "желтый", "розовый", "персиковый", "светло-лимонный", "бело-розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Нетканое полотно», в наличии в Волгограде 42 шт.; доступно 7 оттенков, включая «красный» и «бело-розовый».",
     image: "images/rosa-bukety/141.3144.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.3144/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.3144/",
+    variants: [
+      { offerId: "113305", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3144-red.jpg", stock: 6 },
+      { offerId: "131709", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3144-purple.jpg", stock: 4 },
+      { offerId: "137626", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3144-yellow.jpg", stock: 4 },
+      { offerId: "137628", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.3144-pink.jpg", stock: 5 },
+      { offerId: "127297", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.3144-peach.jpg", stock: 9 },
+      { offerId: "129311", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.3144-light-lemon.jpg", stock: 9 },
+      { offerId: "128619", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.3144-white-pink.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.2545",
@@ -2974,13 +3734,19 @@ const products = [
     type: "Гвоздика",
     quantity: 20,
     localQuantity: 20,
-    colors: ["белый", "желтый", "оранжевый", "ярко-розовый", "фиолетовый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступно 5 оттенков, включая «белый» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.2545.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-18-golov-1010237-141.2545/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-18-golov-1010237-141.2545/",
+    variants: [
+      { offerId: "113255", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2545-white.jpg", stock: 6 },
+      { offerId: "129284", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2545-yellow.jpg", stock: 2 },
+      { offerId: "130818", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2545-orange.jpg", stock: 3 },
+      { offerId: "135899", colorName: "ярко-розовый", colorHex: "#ff6666", hexSource: "source", img: "images/rosa-bukety/141.2545-bright-pink.jpg", stock: 5 },
+      { offerId: "136723", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2545-purple-combi.jpg", stock: 4 },
+    ]
   },
   {
     sku: "153.487",
@@ -2991,13 +3757,18 @@ const products = [
     type: "Одуванчик",
     quantity: 2,
     localQuantity: 2,
-    colors: ["красный комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Одуванчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «красный комби».",
+    description: "Готовая ветка «Одуванчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступно 4 оттенка, включая «красный» и «бело-розовый».",
     image: "images/rosa-bukety/153.487.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-oduvanchik-melkiy-5-vetok-1010237-153.487/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-oduvanchik-melkiy-5-vetok-1010237-153.487/",
+    variants: [
+      { offerId: "135843", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/153.487-red.jpg", stock: 0 },
+      { offerId: "133258", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/153.487-white.jpg", stock: 0 },
+      { offerId: "134937", colorName: "красный комби", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/153.487-red-combi.jpg", stock: 2 },
+      { offerId: "127879", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/153.487-white-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1845",
@@ -3008,13 +3779,15 @@ const products = [
     type: "Гвоздичный георгин",
     quantity: 96,
     localQuantity: 96,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздичный георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 64 см, материал «Нетканое полотно», в наличии в Волгограде 96 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1845.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdichnyy-georgin-7-golov-1010237-141.1845/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdichnyy-georgin-7-golov-1010237-141.1845/",
+    variants: [
+      { offerId: "113221", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1845-mix.jpg", stock: 96 },
+    ]
   },
   {
     sku: "141.2276",
@@ -3025,13 +3798,21 @@ const products = [
     type: "Георгин",
     quantity: 53,
     localQuantity: 53,
-    colors: ["красный", "белый", "желтый", "малиновый", "фиолетовый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 80 см, материал «Атлас», в наличии в Волгограде 53 шт.; доступно 6 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 80 см, материал «Атлас», в наличии в Волгограде 53 шт.; доступно 7 оттенков, включая «красный» и «голубой».",
     image: "images/rosa-bukety/141.2276.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-16-golov-1010237-141.2276/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-16-golov-1010237-141.2276/",
+    variants: [
+      { offerId: "113203", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2276-red.jpg", stock: 7 },
+      { offerId: "127217", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2276-white.jpg", stock: 8 },
+      { offerId: "127218", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2276-yellow.jpg", stock: 10 },
+      { offerId: "134909", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2276-raspberry.jpg", stock: 10 },
+      { offerId: "135817", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2276-purple.jpg", stock: 8 },
+      { offerId: "129982", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2276-orange.jpg", stock: 10 },
+      { offerId: "135818", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2276-light-blue.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1676",
@@ -3042,13 +3823,15 @@ const products = [
     type: "Роза",
     quantity: 40,
     localQuantity: 40,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 40 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1676.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.1676/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.1676/",
+    variants: [
+      { offerId: "113191", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1676-mix.jpg", stock: 40 },
+    ]
   },
   {
     sku: "141.1787",
@@ -3059,13 +3842,19 @@ const products = [
     type: "Гиацинт",
     quantity: 40,
     localQuantity: 40,
-    colors: ["фиолетовый", "сиреневый", "фиолетовый комби", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гиацинт» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 40 шт.; доступно 4 оттенка, включая «фиолетовый» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Гиацинт» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 40 шт.; доступно 5 оттенков, включая «фиолетовый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.1787.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsint-7-golov-1010237-141.1787/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsint-7-golov-1010237-141.1787/",
+    variants: [
+      { offerId: "113185", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1787-purple.jpg", stock: 6 },
+      { offerId: "132439", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1787-white.jpg", stock: 0 },
+      { offerId: "132440", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1787-lilac.jpg", stock: 20 },
+      { offerId: "134051", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1787-purple-combi.jpg", stock: 6 },
+      { offerId: "134900", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.1787-soft-purple.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.1019",
@@ -3076,13 +3865,15 @@ const products = [
     type: "Роза",
     quantity: 96,
     localQuantity: 96,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Шелк», в наличии в Волгограде 96 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1019.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roz-7-golov-1010237-141.1019/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roz-7-golov-1010237-141.1019/",
+    variants: [
+      { offerId: "113181", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1019-mix.jpg", stock: 96 },
+    ]
   },
   {
     sku: "141.1525",
@@ -3093,13 +3884,15 @@ const products = [
     type: "Гвоздичный георгин",
     quantity: 97,
     localQuantity: 97,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздичный георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Шелк», в наличии в Волгограде 97 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1525.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdichnyy-georgin-6-golov-1010237-141.1525/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdichnyy-georgin-6-golov-1010237-141.1525/",
+    variants: [
+      { offerId: "113113", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1525-mix.jpg", stock: 97 },
+    ]
   },
   {
     sku: "141.1199",
@@ -3110,13 +3903,21 @@ const products = [
     type: "Бутон розы",
     quantity: 31,
     localQuantity: 31,
-    colors: ["красный", "фиолетовый", "желтый", "розовый", "малиновый", "сиреневый", "оранжевый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 31 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1199.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-36-golov-1010237-141.1199/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-36-golov-1010237-141.1199/",
+    variants: [
+      { offerId: "133174", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1199-red.jpg", stock: 2 },
+      { offerId: "113109", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1199-purple.jpg", stock: 3 },
+      { offerId: "127810", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1199-yellow.jpg", stock: 7 },
+      { offerId: "130737", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1199-pink.jpg", stock: 4 },
+      { offerId: "132387", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1199-raspberry.jpg", stock: 3 },
+      { offerId: "135044", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1199-lilac.jpg", stock: 2 },
+      { offerId: "132388", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1199-orange.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1488",
@@ -3127,13 +3928,21 @@ const products = [
     type: "Георгин",
     quantity: 4,
     localQuantity: 4,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Атлас», в наличии в Волгограде 4 шт.; доступен оттенок «белый».",
+    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Атлас», в наличии в Волгограде 4 шт.; доступно 7 оттенков, включая «красный» и «фуксия».",
     image: "images/rosa-bukety/141.1488.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.1488/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.1488/",
+    variants: [
+      { offerId: "134836", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1488-red.jpg", stock: 0 },
+      { offerId: "133343", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1488-white.jpg", stock: 4 },
+      { offerId: "136589", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1488-blue.jpg", stock: 0 },
+      { offerId: "136590", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1488-lilac.jpg", stock: 0 },
+      { offerId: "136591", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1488-purple.jpg", stock: 0 },
+      { offerId: "113099", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1488-orange.jpg", stock: 0 },
+      { offerId: "133169", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.1488-fuchsia.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1554",
@@ -3144,13 +3953,21 @@ const products = [
     type: "Лотос",
     quantity: 166,
     localQuantity: 166,
-    colors: ["красный", "малиновый", "желтый", "синий", "сиреневый", "белый", "фуксия"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лотос» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Нетканое полотно», в наличии в Волгограде 166 шт.; доступно 7 оттенков, включая «красный» и «фуксия».",
     image: "images/rosa-bukety/141.1554.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lotos-7-golov-1010237-141.1554/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lotos-7-golov-1010237-141.1554/",
+    variants: [
+      { offerId: "133994", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1554-red.jpg", stock: 26 },
+      { offerId: "113093", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1554-raspberry.jpg", stock: 20 },
+      { offerId: "127800", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1554-yellow.jpg", stock: 26 },
+      { offerId: "128460", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1554-blue.jpg", stock: 22 },
+      { offerId: "128507", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1554-lilac.jpg", stock: 28 },
+      { offerId: "133159", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1554-white.jpg", stock: 24 },
+      { offerId: "137461", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.1554-fuchsia.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1383",
@@ -3161,13 +3978,15 @@ const products = [
     type: "Фиалка",
     quantity: 160,
     localQuantity: 160,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Фиалка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Атлас», в наличии в Волгограде 160 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1383.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-fialka-6-golov-1010237-141.1383/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-fialka-6-golov-1010237-141.1383/",
+    variants: [
+      { offerId: "129150", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1383-mix.jpg", stock: 160 },
+    ]
   },
   {
     sku: "141.1037",
@@ -3178,13 +3997,22 @@ const products = [
     type: "Хризантема",
     quantity: 90,
     localQuantity: 90,
-    colors: ["красный", "малиновый", "желтый", "фиолетовый", "белый", "сиреневый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 70 см, материал «Шелк», в наличии в Волгограде 90 шт.; доступно 7 оттенков, включая «красный» и «светло-лимонный».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 70 см, материал «Шелк», в наличии в Волгограде 90 шт.; доступно 8 оттенков, включая «красный» и «светло-лимонный».",
     image: "images/rosa-bukety/141.1037.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.1037/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.1037/",
+    variants: [
+      { offerId: "129137", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1037-red.jpg", stock: 10 },
+      { offerId: "113073", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1037-raspberry.jpg", stock: 15 },
+      { offerId: "126644", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1037-yellow.jpg", stock: 14 },
+      { offerId: "127166", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1037-blue.jpg", stock: 0 },
+      { offerId: "133133", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1037-purple.jpg", stock: 12 },
+      { offerId: "134797", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1037-white.jpg", stock: 14 },
+      { offerId: "137421", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1037-lilac.jpg", stock: 10 },
+      { offerId: "137431", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.1037-light-lemon.jpg", stock: 15 },
+    ]
   },
   {
     sku: "141.2701",
@@ -3195,13 +4023,20 @@ const products = [
     type: "Пион",
     quantity: 13,
     localQuantity: 13,
-    colors: ["малиновый", "белый", "желтый", "нежно-розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 4 оттенка, включая «малиновый» и «нежно-розовый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 6 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.2701.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-10-vetok-1010237-141.2701/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-10-vetok-1010237-141.2701/",
+    variants: [
+      { offerId: "130156", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2701-red.jpg", stock: 0 },
+      { offerId: "130909", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2701-raspberry.jpg", stock: 2 },
+      { offerId: "132615", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2701-white.jpg", stock: 4 },
+      { offerId: "132616", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2701-yellow.jpg", stock: 4 },
+      { offerId: "111901", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2701-light-blue.jpg", stock: 0 },
+      { offerId: "127359", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2701-soft-pink.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.2718",
@@ -3212,13 +4047,21 @@ const products = [
     type: "Гортензия",
     quantity: 17,
     localQuantity: 17,
-    colors: ["красный", "как на фото"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гортензия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 17 шт.; доступно 2 оттенка, включая «красный» и «как на фото».",
+    description: "Готовая ветка «Гортензия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 17 шт.; доступно 7 оттенков, включая «красный» и «как на фото».",
     image: "images/rosa-bukety/141.2718.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gortenziya-7-vetok-1010237-141.2718/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gortenziya-7-vetok-1010237-141.2718/",
+    variants: [
+      { offerId: "127354", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2718-red.jpg", stock: 15 },
+      { offerId: "111897", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2718-pink.jpg", stock: 0 },
+      { offerId: "126778", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2718-white.jpg", stock: 0 },
+      { offerId: "126779", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2718-light-blue.jpg", stock: 0 },
+      { offerId: "128695", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2718-soft-pink.jpg", stock: 0 },
+      { offerId: "131780", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2718-purple-combi.jpg", stock: 0 },
+      { offerId: "128013", colorName: "как на фото", colorHex: "#cccccc", hexSource: "source", img: "images/rosa-bukety/141.2718-as-photo.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2706",
@@ -3229,13 +4072,20 @@ const products = [
     type: "Гортензия",
     quantity: 14,
     localQuantity: 14,
-    colors: ["голубой", "зеленый", "розовый комбинированный", "нежно-сиреневый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гортензия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступно 4 оттенка, включая «голубой» и «нежно-сиреневый».",
+    description: "Готовая ветка «Гортензия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступно 6 оттенков, включая «белый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2706.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gortenziya-10-vetok-1010237-141.2706/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gortenziya-10-vetok-1010237-141.2706/",
+    variants: [
+      { offerId: "133404", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2706-white.jpg", stock: 0 },
+      { offerId: "111895", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2706-light-blue.jpg", stock: 1 },
+      { offerId: "128690", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-bukety/141.2706-green.jpg", stock: 4 },
+      { offerId: "128691", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2706-pink-combo.jpg", stock: 6 },
+      { offerId: "132611", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2706-soft-lilac.jpg", stock: 3 },
+      { offerId: "134262", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2706-soft-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2668",
@@ -3246,13 +4096,20 @@ const products = [
     type: "Орхидея",
     quantity: 128,
     localQuantity: 128,
-    colors: ["белый", "голубой", "бело-розовый", "белый комбинированный", "нежно-фиолетовый", "сиреневый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 42 см, материал «Латекс», в наличии в Волгограде 128 шт.; доступно 6 оттенков, включая «белый» и «сиреневый комби».",
     image: "images/rosa-bukety/141.2668.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-5-vetok-1010237-141.2668/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-5-vetok-1010237-141.2668/",
+    variants: [
+      { offerId: "129381", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2668-white.jpg", stock: 26 },
+      { offerId: "111893", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2668-light-blue.jpg", stock: 18 },
+      { offerId: "137693", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2668-white-pink.jpg", stock: 22 },
+      { offerId: "127350", colorName: "белый комбинированный", colorHex: "#f1ece8", hexSource: "fallback", img: "images/rosa-bukety/141.2668-white-combo.jpg", stock: 22 },
+      { offerId: "128689", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2668-soft-purple.jpg", stock: 20 },
+      { offerId: "136002", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.2668-lilac-combi.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.3149",
@@ -3263,13 +4120,21 @@ const products = [
     type: "Бутон розы",
     quantity: 20,
     localQuantity: 20,
-    colors: ["красный", "желтый", "розовый", "фиолетовый", "персиковый", "бело-розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Нетканое полотно», в наличии в Волгограде 20 шт.; доступно 6 оттенков, включая «красный» и «бело-розовый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Нетканое полотно», в наличии в Волгограде 20 шт.; доступно 7 оттенков, включая «красный» и «бело-розовый».",
     image: "images/rosa-bukety/141.3149.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.3149/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.3149/",
+    variants: [
+      { offerId: "136829", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3149-red.jpg", stock: 1 },
+      { offerId: "111891", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3149-yellow.jpg", stock: 4 },
+      { offerId: "129380", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.3149-pink.jpg", stock: 3 },
+      { offerId: "133402", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3149-purple.jpg", stock: 7 },
+      { offerId: "130141", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.3149-light-lemon.jpg", stock: 0 },
+      { offerId: "132609", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.3149-peach.jpg", stock: 3 },
+      { offerId: "130142", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.3149-white-pink.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2717",
@@ -3280,13 +4145,21 @@ const products = [
     type: "Фиалка",
     quantity: 4,
     localQuantity: 4,
-    colors: ["белый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Фиалка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступен оттенок «белый».",
+    description: "Готовая ветка «Фиалка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступно 7 оттенков, включая «красный» и «фиолетово-белый».",
     image: "images/rosa-bukety/141.2717.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-fialka-7-vetok-1010237-141.2717/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-fialka-7-vetok-1010237-141.2717/",
+    variants: [
+      { offerId: "111887", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2717-red.jpg", stock: 0 },
+      { offerId: "129377", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2717-purple.jpg", stock: 0 },
+      { offerId: "136000", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2717-white.jpg", stock: 4 },
+      { offerId: "130899", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2717-light-blue.jpg", stock: 0 },
+      { offerId: "132607", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2717-soft-pink.jpg", stock: 0 },
+      { offerId: "162977", colorName: "бело-голубой", colorHex: "#cfe2f7", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "156300", colorName: "фиолетово-белый", colorHex: "#ddd0ed", hexSource: "fallback", img: "images/rosa-bukety/141.2717-purple-white.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2720",
@@ -3297,13 +4170,20 @@ const products = [
     type: "Лютик",
     quantity: 5,
     localQuantity: 5,
-    colors: ["красный", "розовый", "сиреневый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Лютик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 5 шт.; доступно 3 оттенка, включая «красный» и «сиреневый комби».",
+    description: "Готовая ветка «Лютик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 5 шт.; доступно 6 оттенков, включая «красный» и «голубой комбинированный».",
     image: "images/rosa-bukety/141.2720.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyutik-5-vetok-1010237-141.2720/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyutik-5-vetok-1010237-141.2720/",
+    variants: [
+      { offerId: "135998", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2720-red.jpg", stock: 1 },
+      { offerId: "130140", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2720-pink.jpg", stock: 2 },
+      { offerId: "130897", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2720-yellow.jpg", stock: 0 },
+      { offerId: "137689", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2720-white.jpg", stock: 0 },
+      { offerId: "111885", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.2720-lilac-combi.jpg", stock: 2 },
+      { offerId: "133400", colorName: "голубой комбинированный", colorHex: "#6aaed6", hexSource: "fallback", img: "images/rosa-bukety/141.2720-light-blue-combo.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2674",
@@ -3314,13 +4194,18 @@ const products = [
     type: "Гвоздика",
     quantity: 5,
     localQuantity: 5,
-    colors: ["малиновый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 80 см, материал «Нетканое полотно», в наличии в Волгограде 5 шт.; доступен оттенок «малиновый комби».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 80 см, материал «Нетканое полотно», в наличии в Волгограде 5 шт.; доступно 4 оттенка, включая «красный» и «ярко-персиковый».",
     image: "images/rosa-bukety/141.2674.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-48-golov-1010237-141.2674/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-48-golov-1010237-141.2674/",
+    variants: [
+      { offerId: "137879", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2674-red.jpg", stock: 0 },
+      { offerId: "137845", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2674-white.jpg", stock: 0 },
+      { offerId: "137995", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.2674-raspberry-combi.jpg", stock: 5 },
+      { offerId: "137953", colorName: "ярко-персиковый", colorHex: "#ffab8a", hexSource: "fallback", img: "images/rosa-bukety/141.2674-bright-peach.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2656",
@@ -3331,13 +4216,19 @@ const products = [
     type: "Пион",
     quantity: 13,
     localQuantity: 13,
-    colors: ["белый", "желтый", "персиковый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 3 оттенка, включая «белый» и «персиковый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 5 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.2656.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-10-vetok-1010237-141.2656/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-10-vetok-1010237-141.2656/",
+    variants: [
+      { offerId: "128686", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2656-red.jpg", stock: 0 },
+      { offerId: "111869", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2656-pink.jpg", stock: 0 },
+      { offerId: "128687", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2656-white.jpg", stock: 1 },
+      { offerId: "130895", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2656-yellow.jpg", stock: 2 },
+      { offerId: "135995", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2656-peach.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.2653",
@@ -3348,13 +4239,20 @@ const products = [
     type: "Бутон розы",
     quantity: 3,
     localQuantity: 3,
-    colors: ["белый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступен оттенок «белый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступно 6 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2653.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-18-vetok-1010237-141.2653/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-18-vetok-1010237-141.2653/",
+    variants: [
+      { offerId: "131769", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2653-red.jpg", stock: 0 },
+      { offerId: "131770", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2653-yellow.jpg", stock: 0 },
+      { offerId: "135100", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2653-white.jpg", stock: 3 },
+      { offerId: "135994", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2653-pink.jpg", stock: 0 },
+      { offerId: "111867", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.2653-raspberry-combi.jpg", stock: 0 },
+      { offerId: "135993", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2653-soft-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2688",
@@ -3365,13 +4263,20 @@ const products = [
     type: "Георгин",
     quantity: 31,
     localQuantity: 31,
-    colors: ["красный", "сиреневый", "желтый", "оранжевый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Шелк», в наличии в Волгограде 31 шт.; доступно 4 оттенка, включая «красный» и «оранжевый комби».",
+    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Шелк», в наличии в Волгограде 31 шт.; доступно 6 оттенков, включая «красный» и «оранжевый комби».",
     image: "images/rosa-bukety/141.2688.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.2688/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.2688/",
+    variants: [
+      { offerId: "136817", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2688-red.jpg", stock: 10 },
+      { offerId: "126289", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2688-lilac.jpg", stock: 8 },
+      { offerId: "135096", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2688-white.jpg", stock: 0 },
+      { offerId: "136818", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2688-yellow.jpg", stock: 7 },
+      { offerId: "128002", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2688-pink-combo.jpg", stock: 0 },
+      { offerId: "111859", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2688-orange-combi.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2702",
@@ -3382,13 +4287,21 @@ const products = [
     type: "Бутон розы",
     quantity: 39,
     localQuantity: 39,
-    colors: ["желтый", "малиновый", "розовый комбинированный", "нежно-розовый", "как на фото"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 39 шт.; доступно 5 оттенков, включая «желтый» и «как на фото».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 39 шт.; доступно 7 оттенков, включая «красный» и «как на фото».",
     image: "images/rosa-bukety/141.2702.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.2702/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.2702/",
+    variants: [
+      { offerId: "138292", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2702-red.jpg", stock: 0 },
+      { offerId: "138105", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2702-yellow.jpg", stock: 12 },
+      { offerId: "138217", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2702-raspberry.jpg", stock: 6 },
+      { offerId: "138293", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2702-white.jpg", stock: 0 },
+      { offerId: "138255", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2702-pink-combo.jpg", stock: 13 },
+      { offerId: "138294", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2702-soft-pink.jpg", stock: 4 },
+      { offerId: "138133", colorName: "как на фото", colorHex: "#cccccc", hexSource: "source", img: "images/rosa-bukety/141.2702-as-photo.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.2599",
@@ -3399,13 +4312,15 @@ const products = [
     type: "Фрезия",
     quantity: 1,
     localQuantity: 1,
-    colors: ["бело-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Фрезия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «бело-розовый».",
     image: "images/rosa-bukety/141.2599.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-freziya-7-vetok-28-gol-1010237-141.2599/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-freziya-7-vetok-28-gol-1010237-141.2599/",
+    variants: [
+      { offerId: "111803", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2599-white-pink.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2552",
@@ -3416,13 +4331,21 @@ const products = [
     type: "Пион",
     quantity: 13,
     localQuantity: 13,
-    colors: ["красный", "розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 2 оттенка, включая «красный» и «розовый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 7 оттенков, включая «красный» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.2552.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-11-golov-1010237-141.2552/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-11-golov-1010237-141.2552/",
+    variants: [
+      { offerId: "134195", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2552-red.jpg", stock: 8 },
+      { offerId: "111775", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2552-pink.jpg", stock: 5 },
+      { offerId: "128637", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2552-blue.jpg", stock: 0 },
+      { offerId: "136772", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2552-yellow.jpg", stock: 0 },
+      { offerId: "137958", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2552-lilac.jpg", stock: 0 },
+      { offerId: "131730", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.2552-fuchsia.jpg", stock: 0 },
+      { offerId: "136773", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2552-purple-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "153.507",
@@ -3433,13 +4356,19 @@ const products = [
     type: "Орхидея",
     quantity: 76,
     localQuantity: 76,
-    colors: ["розовый", "желтый", "сиреневый", "бордовый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Пластик», в наличии в Волгограде 76 шт.; доступно 5 оттенков, включая «розовый» и «светло-лимонный».",
     image: "images/rosa-bukety/153.507.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-7-vetok-1010237-153.507/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-7-vetok-1010237-153.507/",
+    variants: [
+      { offerId: "111759", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/153.507-pink.jpg", stock: 20 },
+      { offerId: "126738", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/153.507-yellow.jpg", stock: 8 },
+      { offerId: "132541", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/153.507-lilac.jpg", stock: 8 },
+      { offerId: "135931", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/153.507-burgundy.jpg", stock: 20 },
+      { offerId: "137570", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/153.507-light-lemon.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.4142",
@@ -3450,13 +4379,15 @@ const products = [
     type: "Тюльпан",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Плотный шелк», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4142.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-9-golov-1010237-141.4142/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-9-golov-1010237-141.4142/",
+    variants: [
+      { offerId: "127304", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 1, photoMissing: true },
+    ]
   },
   {
     sku: "141.2292",
@@ -3467,13 +4398,20 @@ const products = [
     type: "Бутон розы",
     quantity: 8,
     localQuantity: 8,
-    colors: ["розовый", "желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 27 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 2 оттенка, включая «розовый» и «желтый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 27 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 6 оттенков, включая «красный» и «пудровый».",
     image: "images/rosa-bukety/141.2292.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2292/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2292/",
+    variants: [
+      { offerId: "131635", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2292-red.jpg", stock: 0 },
+      { offerId: "128583", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2292-pink.jpg", stock: 4 },
+      { offerId: "134112", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2292-yellow.jpg", stock: 4 },
+      { offerId: "136696", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2292-white.jpg", stock: 0 },
+      { offerId: "134963", colorName: "лососевый", colorHex: "#f39b8a", hexSource: "fallback", img: "images/rosa-bukety/141.2292-salmon.jpg", stock: 0 },
+      { offerId: "137573", colorName: "пудровый", colorHex: "#d9b4a6", hexSource: "fallback", img: "images/rosa-bukety/141.2292-powder.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1998",
@@ -3484,13 +4422,22 @@ const products = [
     type: "Бутон розы",
     quantity: 67,
     localQuantity: 67,
-    colors: ["красный", "белый", "желтый", "розовый", "фиолетовый", "голубой", "нежно-розовый", "кремовый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 67 шт.; доступно 8 оттенков, включая «красный» и «кремовый комби».",
     image: "images/rosa-bukety/141.1998.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-5-vetok-1010237-141.1998/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-5-vetok-1010237-141.1998/",
+    variants: [
+      { offerId: "126689", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1998-red.jpg", stock: 8 },
+      { offerId: "111681", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1998-white.jpg", stock: 2 },
+      { offerId: "127898", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1998-yellow.jpg", stock: 10 },
+      { offerId: "127923", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1998-pink.jpg", stock: 10 },
+      { offerId: "129261", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1998-purple.jpg", stock: 10 },
+      { offerId: "128571", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1998-light-blue.jpg", stock: 8 },
+      { offerId: "130023", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.1998-soft-pink.jpg", stock: 10 },
+      { offerId: "135873", colorName: "кремовый комби", colorHex: "#f3e1c0", hexSource: "fallback", img: "images/rosa-bukety/141.1998-cream-combi.jpg", stock: 9 },
+    ]
   },
   {
     sku: "153.400",
@@ -3501,13 +4448,19 @@ const products = [
     type: "Хризантема",
     quantity: 2,
     localQuantity: 2,
-    colors: ["голубой"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «голубой».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступно 5 оттенков, включая «фиолетовый» и «светло-коричневый».",
     image: "images/rosa-bukety/153.400.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-vetok-1010237-153.400/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-vetok-1010237-153.400/",
+    variants: [
+      { offerId: "128570", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/153.400-purple.jpg", stock: 0 },
+      { offerId: "134104", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/153.400-white.jpg", stock: 0 },
+      { offerId: "111679", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/153.400-light-blue.jpg", stock: 2 },
+      { offerId: "127243", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/153.400-white-pink.jpg", stock: 0 },
+      { offerId: "134105", colorName: "светло-коричневый", colorHex: "#c49a7a", hexSource: "fallback", img: "images/rosa-bukety/153.400-light-brown.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.3122",
@@ -3518,13 +4471,21 @@ const products = [
     type: "Бутон розы",
     quantity: 16,
     localQuantity: 16,
-    colors: ["красный", "сиреневый", "малиновый", "лимонный", "бордовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 43 см, материал «Шелк», в наличии в Волгограде 16 шт.; доступно 5 оттенков, включая «красный» и «бордовый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 43 см, материал «Шелк», в наличии в Волгограде 16 шт.; доступно 7 оттенков, включая «красный» и «бордовый».",
     image: "images/rosa-bukety/141.3122.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-18-golov-1010237-141.3122/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-18-golov-1010237-141.3122/",
+    variants: [
+      { offerId: "127894", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3122-red.jpg", stock: 5 },
+      { offerId: "128568", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.3122-lilac.jpg", stock: 3 },
+      { offerId: "128569", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.3122-raspberry.jpg", stock: 4 },
+      { offerId: "131621", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3122-white.jpg", stock: 0 },
+      { offerId: "111675", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.3122-lemon.jpg", stock: 2 },
+      { offerId: "134949", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.3122-peach.jpg", stock: 0 },
+      { offerId: "134950", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.3122-burgundy.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2594",
@@ -3535,13 +4496,20 @@ const products = [
     type: "Нарцисс",
     quantity: 8,
     localQuantity: 8,
-    colors: ["розовый", "фиолетовый", "желтый", "персиковый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 4 оттенка, включая «розовый» и «персиковый».",
+    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 6 оттенков, включая «розовый» и «желто-оранжевый».",
     image: "images/rosa-bukety/141.2594.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-9-vetok-1010237-141.2594/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-9-vetok-1010237-141.2594/",
+    variants: [
+      { offerId: "126755", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2594-pink.jpg", stock: 3 },
+      { offerId: "132569", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2594-purple.jpg", stock: 3 },
+      { offerId: "132572", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2594-yellow.jpg", stock: 1 },
+      { offerId: "133373", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2594-peach.jpg", stock: 1 },
+      { offerId: "130103", colorName: "бело-желтый", colorHex: "#fff1a8", hexSource: "fallback", img: "images/rosa-bukety/141.2594-white-yellow.jpg", stock: 0 },
+      { offerId: "126279", colorName: "желто-оранжевый", colorHex: "#ffc45c", hexSource: "fallback", img: "images/rosa-bukety/141.2594-yellow-orange.jpg", stock: 0 },
+    ]
   },
   {
     sku: "153.504",
@@ -3552,13 +4520,16 @@ const products = [
     type: "Гиацинт",
     quantity: 6,
     localQuantity: 6,
-    colors: ["фиолетовый", "желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гиацинт» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступно 2 оттенка, включая «фиолетовый» и «желтый».",
     image: "images/rosa-bukety/153.504.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsint-7-golov-1010237-153.504/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsint-7-golov-1010237-153.504/",
+    variants: [
+      { offerId: "128591", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/153.504-purple.jpg", stock: 2 },
+      { offerId: "137586", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/153.504-yellow.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.2229",
@@ -3569,13 +4540,21 @@ const products = [
     type: "Гербера",
     quantity: 30,
     localQuantity: 30,
-    colors: ["красный", "сиреневый", "розовый", "оранжевый", "лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 30 шт.; доступно 5 оттенков, включая «красный» и «лимонный».",
+    description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 30 шт.; доступно 7 оттенков, включая «красный» и «лимонный».",
     image: "images/rosa-bukety/141.2229.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-6-golov-1010237-141.2229/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-6-golov-1010237-141.2229/",
+    variants: [
+      { offerId: "128524", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2229-red.jpg", stock: 7 },
+      { offerId: "131577", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2229-lilac.jpg", stock: 5 },
+      { offerId: "133239", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2229-pink.jpg", stock: 10 },
+      { offerId: "135814", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2229-white.jpg", stock: 0 },
+      { offerId: "136648", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2229-yellow.jpg", stock: 0 },
+      { offerId: "111627", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2229-orange.jpg", stock: 4 },
+      { offerId: "129213", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2229-lemon.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.1784",
@@ -3586,13 +4565,20 @@ const products = [
     type: "Хризантема",
     quantity: 46,
     localQuantity: 46,
-    colors: ["красный", "белый", "синий", "бордовый", "сиреневый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 46 шт.; доступно 5 оттенков, включая «красный» и «сиреневый комби».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 46 шт.; доступно 6 оттенков, включая «красный» и «сиреневый комби».",
     image: "images/rosa-bukety/141.1784.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-s-listom-7-golov-1010237-141.1784/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-s-listom-7-golov-1010237-141.1784/",
+    variants: [
+      { offerId: "111611", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1784-red.jpg", stock: 8 },
+      { offerId: "131573", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1784-white.jpg", stock: 12 },
+      { offerId: "132524", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1784-blue.jpg", stock: 2 },
+      { offerId: "136638", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1784-yellow.jpg", stock: 0 },
+      { offerId: "130045", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.1784-burgundy.jpg", stock: 2 },
+      { offerId: "138453", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.1784-lilac-combi.jpg", stock: 22 },
+    ]
   },
   {
     sku: "153.342",
@@ -3603,13 +4589,17 @@ const products = [
     type: "Мелкоцвет",
     quantity: 24,
     localQuantity: 24,
-    colors: ["фиолетовый", "сиреневый", "желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Мелкоцвет» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Пластик», в наличии в Волгограде 24 шт.; доступно 3 оттенка, включая «фиолетовый» и «желтый».",
     image: "images/rosa-bukety/153.342.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-s-tsvetami-5-vetok-1010237-153.342/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-s-tsvetami-5-vetok-1010237-153.342/",
+    variants: [
+      { offerId: "111607", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/153.342-purple.jpg", stock: 10 },
+      { offerId: "126652", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/153.342-lilac.jpg", stock: 10 },
+      { offerId: "131567", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/153.342-yellow.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.1068",
@@ -3620,13 +4610,16 @@ const products = [
     type: "Гвоздика",
     quantity: 126,
     localQuantity: 126,
-    colors: ["красный", "микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 126 шт.; доступно 2 оттенка, включая «красный» и «микс».",
     image: "images/rosa-bukety/141.1068.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-6-golov-1010237-141.1068/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-6-golov-1010237-141.1068/",
+    variants: [
+      { offerId: "111597", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1068-red.jpg", stock: 56 },
+      { offerId: "133227", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1068-mix.jpg", stock: 70 },
+    ]
   },
   {
     sku: "141.2188",
@@ -3637,13 +4630,15 @@ const products = [
     type: "Роза",
     quantity: 99,
     localQuantity: 99,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Материал «Бархат», в наличии в Волгограде 99 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.2188.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-barkhatnaya-roza-7-golov-1010237-141.2188/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-barkhatnaya-roza-7-golov-1010237-141.2188/",
+    variants: [
+      { offerId: "111565", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2188-red.jpg", stock: 99 },
+    ]
   },
   {
     sku: "141.3038",
@@ -3654,13 +4649,15 @@ const products = [
     type: "Роза",
     quantity: 10,
     localQuantity: 10,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Бархат», в наличии в Волгограде 10 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.3038.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-barkhatnaya-7-golov-1010237-141.3038/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-barkhatnaya-7-golov-1010237-141.3038/",
+    variants: [
+      { offerId: "111533", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3038-red.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1200",
@@ -3671,13 +4668,21 @@ const products = [
     type: "Гвоздика",
     quantity: 116,
     localQuantity: 116,
-    colors: ["красный", "фиолетовый", "малиновый", "розовый", "сиреневый", "желтый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 116 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1200.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-36-golov-1010237-70-141.1200/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-36-golov-1010237-70-141.1200/",
+    variants: [
+      { offerId: "134828", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1200-red.jpg", stock: 20 },
+      { offerId: "127169", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1200-purple.jpg", stock: 5 },
+      { offerId: "127180", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1200-raspberry.jpg", stock: 20 },
+      { offerId: "130673", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1200-pink.jpg", stock: 9 },
+      { offerId: "135736", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1200-lilac.jpg", stock: 20 },
+      { offerId: "136576", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1200-yellow.jpg", stock: 22 },
+      { offerId: "133150", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1200-orange.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1080",
@@ -3688,13 +4693,15 @@ const products = [
     type: "Гербера",
     quantity: 42,
     localQuantity: 42,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 42 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1080.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-7-gol-1010237-141.1080/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-7-gol-1010237-141.1080/",
+    variants: [
+      { offerId: "127839", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1080-mix.jpg", stock: 42 },
+    ]
   },
   {
     sku: "141.1478",
@@ -3705,13 +4712,15 @@ const products = [
     type: "Георгин",
     quantity: 224,
     localQuantity: 224,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 224 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1478.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdichnyy-georgin-6-golov-1010237-141.1478/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdichnyy-georgin-6-golov-1010237-141.1478/",
+    variants: [
+      { offerId: "129921", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1478-mix.jpg", stock: 224 },
+    ]
   },
   {
     sku: "141.1093",
@@ -3722,13 +4731,22 @@ const products = [
     type: "Роза",
     quantity: 120,
     localQuantity: 120,
-    colors: ["красный", "фиолетовый", "белый", "синий", "сиреневый", "желтый", "светло-лимонный", "бело-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 63 см, материал «Плотный шелк», в наличии в Волгограде 120 шт.; доступно 8 оттенков, включая «красный» и «бело-розовый».",
     image: "images/rosa-bukety/141.1093.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-10-golov-1010237-141.1093/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-10-golov-1010237-141.1093/",
+    variants: [
+      { offerId: "127181", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1093-red.jpg", stock: 17 },
+      { offerId: "111493", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1093-purple.jpg", stock: 2 },
+      { offerId: "127259", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1093-white.jpg", stock: 15 },
+      { offerId: "130021", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1093-blue.jpg", stock: 15 },
+      { offerId: "131517", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1093-lilac.jpg", stock: 18 },
+      { offerId: "135866", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1093-yellow.jpg", stock: 17 },
+      { offerId: "130674", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.1093-light-lemon.jpg", stock: 18 },
+      { offerId: "136577", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.1093-white-pink.jpg", stock: 18 },
+    ]
   },
   {
     sku: "141.1377",
@@ -3739,13 +4757,15 @@ const products = [
     type: "Лилия",
     quantity: 400,
     localQuantity: 400,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 24 см, материал «Шелк», в наличии в Волгограде 400 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1377.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-lilii-12-gol-1010237-141.1377/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-lilii-12-gol-1010237-141.1377/",
+    variants: [
+      { offerId: "131504", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1377-mix.jpg", stock: 400 },
+    ]
   },
   {
     sku: "141.755",
@@ -3756,13 +4776,15 @@ const products = [
     type: "Лилия",
     quantity: 120,
     localQuantity: 120,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Шелк», в наличии в Волгограде 120 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.755.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-6-golov-1010237-141.755/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-6-golov-1010237-141.755/",
+    variants: [
+      { offerId: "128451", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.755-mix.jpg", stock: 120 },
+    ]
   },
   {
     sku: "141.731",
@@ -3773,13 +4795,20 @@ const products = [
     type: "Бутон розы",
     quantity: 16,
     localQuantity: 16,
-    colors: ["белый", "желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 16 шт.; доступно 2 оттенка, включая «белый» и «желтый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 16 шт.; доступно 6 оттенков, включая «красный» и «желтый».",
     image: "images/rosa-bukety/141.731.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-14-golov-1010237-141.731/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-14-golov-1010237-141.731/",
+    variants: [
+      { offerId: "127204", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.731-red.jpg", stock: 0 },
+      { offerId: "111455", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.731-white.jpg", stock: 10 },
+      { offerId: "126601", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.731-raspberry.jpg", stock: 0 },
+      { offerId: "127774", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.731-pink.jpg", stock: 0 },
+      { offerId: "127775", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.731-lilac.jpg", stock: 0 },
+      { offerId: "133125", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.731-yellow.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2534",
@@ -3790,13 +4819,16 @@ const products = [
     type: "Подсолнух",
     quantity: 4,
     localQuantity: 4,
-    colors: ["желтый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 43 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.2534.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-9-golov-1010237-141.2534/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-9-golov-1010237-141.2534/",
+    variants: [
+      { offerId: "110557", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2534-yellow-110557.jpg", stock: 0 },
+      { offerId: "143529", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/color-photo-pending.svg", stock: 4, photoMissing: true },
+    ]
   },
   {
     sku: "141.1236",
@@ -3807,13 +4839,15 @@ const products = [
     type: "Подсолнух",
     quantity: 20,
     localQuantity: 20,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.1236.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-11-golov-1010237-141.1236/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-11-golov-1010237-141.1236/",
+    variants: [
+      { offerId: "110484", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1236-yellow.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1212",
@@ -3824,13 +4858,15 @@ const products = [
     type: "Подсолнух",
     quantity: 20,
     localQuantity: 20,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.1212.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-7-golov-1010237-141.1212/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-7-golov-1010237-141.1212/",
+    variants: [
+      { offerId: "110482", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1212-yellow.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1104",
@@ -3841,13 +4877,15 @@ const products = [
     type: "Подсолнух",
     quantity: 2,
     localQuantity: 2,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.1104.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-7-golov-1010237-141.1104/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-7-golov-1010237-141.1104/",
+    variants: [
+      { offerId: "110480", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1104-yellow.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.1238",
@@ -3858,13 +4896,15 @@ const products = [
     type: "Подсолнух",
     quantity: 11,
     localQuantity: 11,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 11 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.1238.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-9-golov-1010237-141.1238/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-9-golov-1010237-141.1238/",
+    variants: [
+      { offerId: "110466", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1238-yellow.jpg", stock: 11 },
+    ]
   },
   {
     sku: "141.1534",
@@ -3875,13 +4915,15 @@ const products = [
     type: "Подсолнух",
     quantity: 10,
     localQuantity: 10,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.1534.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-6-golov-1010237-141.1534/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-6-golov-1010237-141.1534/",
+    variants: [
+      { offerId: "110464", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1534-yellow.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1105",
@@ -3892,13 +4934,15 @@ const products = [
     type: "Подсолнух",
     quantity: 20,
     localQuantity: 20,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.1105.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-22-gol-1010237-141.1105/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-22-gol-1010237-141.1105/",
+    variants: [
+      { offerId: "110460", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1105-yellow.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1838",
@@ -3909,13 +4953,15 @@ const products = [
     type: "Подсолнух",
     quantity: 1,
     localQuantity: 1,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.1838.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-7-golov-1010237-141.1838/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-7-golov-1010237-141.1838/",
+    variants: [
+      { offerId: "110457", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1838-yellow.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.997",
@@ -3926,13 +4972,15 @@ const products = [
     type: "Подсолнух",
     quantity: 8,
     localQuantity: 8,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Подсолнух» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.997.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-10-vetok-1010237-141.997/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-podsolnukh-10-vetok-1010237-141.997/",
+    variants: [
+      { offerId: "110455", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.997-yellow.jpg", stock: 8 },
+    ]
   },
   {
     sku: "153.540",
@@ -3941,15 +4989,18 @@ const products = [
     size: "31 см",
     material: "Пластик",
     type: "Пуансеттия",
-    quantity: 80,
-    localQuantity: 80,
-    colors: ["золото", "серебро"],
+    quantity: 81,
+    localQuantity: 81,
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пуансеттия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 31 см, материал «Пластик», в наличии в Волгограде 80 шт.; доступно 2 оттенка, включая «золото» и «серебро».",
+    description: "Готовая ветка «Пуансеттия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 31 см, материал «Пластик», в наличии в Волгограде 81 шт.; доступно 2 оттенка, включая «золото» и «серебро».",
     image: "images/rosa-bukety/153.540.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-puansettiya-mertsayushchaya-5-vetok-153.540/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-puansettiya-mertsayushchaya-5-vetok-153.540/",
+    variants: [
+      { offerId: "137290", colorName: "золото", colorHex: "#f8e6a6", colorSwatch: "linear-gradient(135deg, #f8e6a6, #d4aa4f, #8e6d2e)", hexSource: "fallback", img: "images/rosa-bukety/153.540-gold.jpg", stock: 32 },
+      { offerId: "137289", colorName: "серебро", colorHex: "#c0c0c0", hexSource: "source", img: "images/rosa-bukety/153.540-silver.jpg", stock: 49 },
+    ]
   },
   {
     sku: "142.9",
@@ -3960,13 +5011,18 @@ const products = [
     type: "Фиалка",
     quantity: 20,
     localQuantity: 20,
-    colors: ["белый", "сиреневый", "фиолетовый", "голубой"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Фиалка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступно 4 оттенка, включая «белый» и «голубой».",
     image: "images/rosa-bukety/142.9.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/venok-fialka-na-podstavke-1010237-142.9/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/venok-fialka-na-podstavke-1010237-142.9/",
+    variants: [
+      { offerId: "107818", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/142.9-white.jpg", stock: 5 },
+      { offerId: "107820", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/142.9-lilac.jpg", stock: 5 },
+      { offerId: "107821", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/142.9-purple.jpg", stock: 5 },
+      { offerId: "107819", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/142.9-light-blue.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.2670",
@@ -3977,13 +5033,19 @@ const products = [
     type: "Ромашка",
     quantity: 31,
     localQuantity: 31,
-    colors: ["белый", "розовый", "лимонный", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Латекс», в наличии в Волгограде 31 шт.; доступно 4 оттенка, включая «белый» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Латекс», в наличии в Волгограде 31 шт.; доступно 5 оттенков, включая «белый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2670.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-9-golov-1010237-141.2670/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-9-golov-1010237-141.2670/",
+    variants: [
+      { offerId: "107812", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2670-white.jpg", stock: 10 },
+      { offerId: "107816", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2670-pink.jpg", stock: 10 },
+      { offerId: "107813", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2670-lemon.jpg", stock: 10 },
+      { offerId: "107814", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2670-soft-lilac.jpg", stock: 0 },
+      { offerId: "107815", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2670-soft-purple.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2673",
@@ -3994,13 +5056,22 @@ const products = [
     type: "Тюльпан",
     quantity: 6,
     localQuantity: 6,
-    colors: ["желтый", "малиновый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 59 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступно 3 оттенка, включая «желтый» и «оранжевый».",
+    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 59 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступно 8 оттенков, включая «красный» и «бело-розовый».",
     image: "images/rosa-bukety/141.2673.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-kudryavyy-7-golov-1010237-141.2673/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-kudryavyy-7-golov-1010237-141.2673/",
+    variants: [
+      { offerId: "107798", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2673-red.jpg", stock: 0 },
+      { offerId: "107796", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2673-white.jpg", stock: 0 },
+      { offerId: "107797", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2673-yellow.jpg", stock: 2 },
+      { offerId: "107799", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2673-raspberry.jpg", stock: 3 },
+      { offerId: "107801", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2673-lilac.jpg", stock: 0 },
+      { offerId: "107802", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2673-purple.jpg", stock: 0 },
+      { offerId: "107800", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2673-orange.jpg", stock: 1 },
+      { offerId: "107795", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2673-white-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.4241",
@@ -4011,13 +5082,24 @@ const products = [
     type: "Хризантема",
     quantity: 8,
     localQuantity: 8,
-    colors: ["белый", "желтый", "розовый", "бордовый", "нежно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Нетканое полотно», в наличии в Волгограде 8 шт.; доступно 5 оттенков, включая «белый» и «нежно-розовый».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Нетканое полотно», в наличии в Волгограде 8 шт.; доступно 10 оттенков, включая «красный» и «оранжевый комби».",
     image: "images/rosa-bukety/141.4241.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.4241/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.4241/",
+    variants: [
+      { offerId: "107778", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4241-red.jpg", stock: 0 },
+      { offerId: "107775", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.4241-white.jpg", stock: 1 },
+      { offerId: "107777", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4241-yellow.jpg", stock: 2 },
+      { offerId: "107779", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.4241-raspberry.jpg", stock: 0 },
+      { offerId: "107783", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4241-pink.jpg", stock: 2 },
+      { offerId: "107784", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.4241-purple.jpg", stock: 0 },
+      { offerId: "107776", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.4241-burgundy.jpg", stock: 1 },
+      { offerId: "107780", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.4241-raspberry-combi.jpg", stock: 0 },
+      { offerId: "107781", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.4241-soft-pink.jpg", stock: 2 },
+      { offerId: "107782", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.4241-orange-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.4239",
@@ -4028,13 +5110,17 @@ const products = [
     type: "Хризантема",
     quantity: 7,
     localQuantity: 7,
-    colors: ["малиновый", "розовый", "нежно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Шелк», в наличии в Волгограде 7 шт.; доступно 3 оттенка, включая «малиновый» и «нежно-розовый».",
     image: "images/rosa-bukety/141.4239.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.4239/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.4239/",
+    variants: [
+      { offerId: "107746", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.4239-raspberry.jpg", stock: 1 },
+      { offerId: "107750", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4239-pink.jpg", stock: 3 },
+      { offerId: "107748", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.4239-soft-pink.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.2671",
@@ -4045,13 +5131,15 @@ const products = [
     type: "Тюльпан",
     quantity: 221,
     localQuantity: 221,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35.5 см, материал «Шелк», в наличии в Волгограде 221 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2671.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-7-golov-1010237-141.2671/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-7-golov-1010237-141.2671/",
+    variants: [
+      { offerId: "107723", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2671-mix.jpg", stock: 221 },
+    ]
   },
   {
     sku: "141.2665",
@@ -4062,13 +5150,15 @@ const products = [
     type: "Пуансеттия",
     quantity: 1,
     localQuantity: 1,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пуансеттия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Бархат», в наличии в Волгограде 1 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.2665.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-puansettiya-5-golov-1010237-141.2665/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-puansettiya-5-golov-1010237-141.2665/",
+    variants: [
+      { offerId: "107719", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2665-red.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1947",
@@ -4079,13 +5169,15 @@ const products = [
     type: "Роза",
     quantity: 300,
     localQuantity: 300,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Нетканое полотно», в наличии в Волгограде 300 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1947.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.1947/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.1947/",
+    variants: [
+      { offerId: "107715", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1947-mix.jpg", stock: 300 },
+    ]
   },
   {
     sku: "141.3078",
@@ -4096,13 +5188,15 @@ const products = [
     type: "Ромашка",
     quantity: 30,
     localQuantity: 30,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 30 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.3078.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-9-golov-razobrannyy-1010237-141.3078/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-9-golov-razobrannyy-1010237-141.3078/",
+    variants: [
+      { offerId: "107709", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3078-white.jpg", stock: 30 },
+    ]
   },
   {
     sku: "141.2280",
@@ -4113,13 +5207,15 @@ const products = [
     type: "Клематис",
     quantity: 11,
     localQuantity: 11,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Клематис» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 80 см, материал «Нетканое полотно», в наличии в Волгограде 11 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2280.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-klematis-11-golov-1010237-141.2280/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-klematis-11-golov-1010237-141.2280/",
+    variants: [
+      { offerId: "107707", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2280-mix.jpg", stock: 11 },
+    ]
   },
   {
     sku: "141.2644",
@@ -4130,13 +5226,19 @@ const products = [
     type: "Роза",
     quantity: 8,
     localQuantity: 8,
-    colors: ["белый", "светло-лимонный", "желтый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 41 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 3 оттенка, включая «белый» и «желтый комби».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 41 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 5 оттенков, включая «белый» и «персиковый комби».",
     image: "images/rosa-bukety/141.2644.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-gvozdika-1010237-141.2644/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-gvozdika-1010237-141.2644/",
+    variants: [
+      { offerId: "107701", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2644-white.jpg", stock: 2 },
+      { offerId: "107703", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2644-raspberry.jpg", stock: 0 },
+      { offerId: "107705", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2644-light-lemon.jpg", stock: 2 },
+      { offerId: "107702", colorName: "желтый комби", colorHex: "#f6a34c", hexSource: "source", img: "images/rosa-bukety/141.2644-yellow-combi.jpg", stock: 4 },
+      { offerId: "107704", colorName: "персиковый комби", colorHex: "#ff9999", hexSource: "fallback", img: "images/rosa-bukety/141.2644-peach-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2642",
@@ -4147,13 +5249,19 @@ const products = [
     type: "Пион",
     quantity: 7,
     localQuantity: 7,
-    colors: ["нежно-сиреневый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 7 шт.; доступно 2 оттенка, включая «нежно-сиреневый» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 7 шт.; доступно 5 оттенков, включая «белый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2642.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-gvozdika-1010237-141.2642/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-gvozdika-1010237-141.2642/",
+    variants: [
+      { offerId: "107691", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2642-white.jpg", stock: 0 },
+      { offerId: "107692", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2642-light-blue.jpg", stock: 0 },
+      { offerId: "107695", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2642-peach.jpg", stock: 0 },
+      { offerId: "107693", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2642-soft-lilac.jpg", stock: 4 },
+      { offerId: "107694", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2642-soft-purple.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.2643",
@@ -4164,13 +5272,19 @@ const products = [
     type: "Смешанный",
     quantity: 2,
     localQuantity: 2,
-    colors: ["желтый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка из букетной коллекции Rosa Santana — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «желтый комбинированный».",
+    description: "Готовая ветка из букетной коллекции Rosa Santana — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступно 5 оттенков, включая «светло-лимонный» и «сиренево-белый».",
     image: "images/rosa-bukety/141.2643.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-gvozdika-1010237-141.2643/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-gvozdika-1010237-141.2643/",
+    variants: [
+      { offerId: "107688", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2643-light-lemon.jpg", stock: 0 },
+      { offerId: "107685", colorName: "бело-кремовый", colorHex: "#f5ebda", hexSource: "fallback", img: "images/rosa-bukety/141.2643-white-cream.jpg", stock: 0 },
+      { offerId: "107686", colorName: "голубой комбинированный", colorHex: "#6aaed6", hexSource: "fallback", img: "images/rosa-bukety/141.2643-light-blue-combo.jpg", stock: 0 },
+      { offerId: "107687", colorName: "желтый комбинированный", colorHex: "#ffd43b", hexSource: "fallback", img: "images/rosa-bukety/141.2643-yellow-combined.jpg", stock: 2 },
+      { offerId: "107689", colorName: "сиренево-белый", colorHex: "#e7d9ef", hexSource: "fallback", img: "images/rosa-bukety/141.2643-lilac-white.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2645",
@@ -4181,13 +5295,18 @@ const products = [
     type: "Смешанный",
     quantity: 19,
     localQuantity: 19,
-    colors: ["красный комби", "белый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка из букетной коллекции Rosa Santana — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Шелк», в наличии в Волгограде 19 шт.; доступно 2 оттенка, включая «красный комби» и «белый комбинированный».",
+    description: "Готовая ветка из букетной коллекции Rosa Santana — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Шелк», в наличии в Волгограде 19 шт.; доступно 4 оттенка, включая «желтый» и «белый комбинированный».",
     image: "images/rosa-bukety/141.2645.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-khrizantema-1010237-141.2645/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-khrizantema-1010237-141.2645/",
+    variants: [
+      { offerId: "107681", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2645-yellow.jpg", stock: 0 },
+      { offerId: "107682", colorName: "красный комби", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2645-red-combi.jpg", stock: 13 },
+      { offerId: "107683", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2645-peach.jpg", stock: 0 },
+      { offerId: "107680", colorName: "белый комбинированный", colorHex: "#f1ece8", hexSource: "fallback", img: "images/rosa-bukety/141.2645-white-combo.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2543",
@@ -4198,13 +5317,21 @@ const products = [
     type: "Люпин",
     quantity: 54,
     localQuantity: 54,
-    colors: ["красный", "белый", "желтый", "малиновый", "розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Люпин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Шелк», в наличии в Волгограде 54 шт.; доступно 5 оттенков, включая «красный» и «розовый».",
+    description: "Готовая ветка «Люпин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Шелк», в наличии в Волгограде 54 шт.; доступно 7 оттенков, включая «красный» и «голубой».",
     image: "images/rosa-bukety/141.2543.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyupin-7-vetok-1010237-141.2543/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyupin-7-vetok-1010237-141.2543/",
+    variants: [
+      { offerId: "107675", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2543-red.jpg", stock: 14 },
+      { offerId: "107672", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2543-white.jpg", stock: 10 },
+      { offerId: "107674", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2543-yellow.jpg", stock: 2 },
+      { offerId: "107676", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2543-raspberry.jpg", stock: 18 },
+      { offerId: "107677", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2543-pink.jpg", stock: 10 },
+      { offerId: "107678", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2543-purple.jpg", stock: 0 },
+      { offerId: "107673", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2543-light-blue.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2638",
@@ -4215,13 +5342,19 @@ const products = [
     type: "Бутон розы",
     quantity: 18,
     localQuantity: 18,
-    colors: ["красный", "белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 18 шт.; доступно 2 оттенка, включая «красный» и «белый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 18 шт.; доступно 5 оттенков, включая «красный» и «бело-кремовый».",
     image: "images/rosa-bukety/141.2638.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-20-golov-1010237-141.2638/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-20-golov-1010237-141.2638/",
+    variants: [
+      { offerId: "107669", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2638-red.jpg", stock: 10 },
+      { offerId: "107668", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2638-white.jpg", stock: 8 },
+      { offerId: "127991", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2638-pink.jpg", stock: 0 },
+      { offerId: "107670", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2638-pink-combo.jpg", stock: 0 },
+      { offerId: "107667", colorName: "бело-кремовый", colorHex: "#f5ebda", hexSource: "fallback", img: "images/rosa-bukety/141.2638-white-cream.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2634",
@@ -4232,13 +5365,21 @@ const products = [
     type: "Бутон розы",
     quantity: 58,
     localQuantity: 58,
-    colors: ["красный", "белый", "розовый", "голубой", "кремовый", "нежно-розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Шелк», в наличии в Волгограде 58 шт.; доступно 6 оттенков, включая «красный» и «нежно-розовый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Шелк», в наличии в Волгограде 58 шт.; доступно 7 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.2634.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-10-golov-1010237-141.2634/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-10-golov-1010237-141.2634/",
+    variants: [
+      { offerId: "107663", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2634-red.jpg", stock: 20 },
+      { offerId: "107661", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2634-white.jpg", stock: 10 },
+      { offerId: "339472", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/color-photo-pending.svg", stock: 10, photoMissing: true },
+      { offerId: "107662", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2634-light-blue.jpg", stock: 4 },
+      { offerId: "126288", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2634-light-lemon.jpg", stock: 0 },
+      { offerId: "107664", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2634-cream.jpg", stock: 4 },
+      { offerId: "107665", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2634-soft-pink.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.2636",
@@ -4249,13 +5390,19 @@ const products = [
     type: "Роза",
     quantity: 32,
     localQuantity: 32,
-    colors: ["красный", "белый", "желтый", "голубой", "розовый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 31 см, материал «Шелк», в наличии в Волгограде 32 шт.; доступно 5 оттенков, включая «красный» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.2636.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-pionistaya-5-golov-1010237-141.2636/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-pionistaya-5-golov-1010237-141.2636/",
+    variants: [
+      { offerId: "126764", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2636-red.jpg", stock: 8 },
+      { offerId: "107658", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2636-white.jpg", stock: 2 },
+      { offerId: "135080", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2636-yellow.jpg", stock: 6 },
+      { offerId: "129363", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2636-light-blue.jpg", stock: 8 },
+      { offerId: "107659", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2636-pink-combo.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.2637",
@@ -4266,13 +5413,19 @@ const products = [
     type: "Бутон розы",
     quantity: 60,
     localQuantity: 60,
-    colors: ["желтый", "розовый", "оранжевый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 60 шт.; доступно 3 оттенка, включая «желтый» и «оранжевый комби».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 60 шт.; доступно 5 оттенков, включая «красный» и «оранжевый комби».",
     image: "images/rosa-bukety/141.2637.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-12-golov-1010237-141.2637/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-12-golov-1010237-141.2637/",
+    variants: [
+      { offerId: "107654", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2637-red.jpg", stock: 0 },
+      { offerId: "107652", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2637-white.jpg", stock: 0 },
+      { offerId: "107653", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2637-yellow.jpg", stock: 20 },
+      { offerId: "107656", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2637-pink.jpg", stock: 20 },
+      { offerId: "107655", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2637-orange-combi.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.2525",
@@ -4283,13 +5436,21 @@ const products = [
     type: "Роза",
     quantity: 6,
     localQuantity: 6,
-    colors: ["сиреневый", "фуксия"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Нетканое полотно», в наличии в Волгограде 6 шт.; доступно 2 оттенка, включая «сиреневый» и «фуксия».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Нетканое полотно», в наличии в Волгограде 6 шт.; доступно 7 оттенков, включая «красный» и «фуксия».",
     image: "images/rosa-bukety/141.2525.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-s-butonami-13-vetok-1010237-141.2525/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-s-butonami-13-vetok-1010237-141.2525/",
+    variants: [
+      { offerId: "107640", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2525-red.jpg", stock: 0 },
+      { offerId: "107638", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2525-white.jpg", stock: 0 },
+      { offerId: "107639", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2525-yellow.jpg", stock: 0 },
+      { offerId: "107641", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2525-blue.jpg", stock: 0 },
+      { offerId: "107642", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2525-lilac.jpg", stock: 5 },
+      { offerId: "107643", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2525-purple.jpg", stock: 0 },
+      { offerId: "107644", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.2525-fuchsia.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2520",
@@ -4300,13 +5461,19 @@ const products = [
     type: "Космея",
     quantity: 1,
     localQuantity: 1,
-    colors: ["оранжево-желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Космея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «оранжево-желтый».",
+    description: "Готовая ветка «Космея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступно 5 оттенков, включая «красно-белый» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.2520.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kosmeya-polevaya-18-vetok-1010237-141.2520/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kosmeya-polevaya-18-vetok-1010237-141.2520/",
+    variants: [
+      { offerId: "107633", colorName: "красно-белый", colorHex: "#f4c2bb", hexSource: "fallback", img: "images/rosa-bukety/141.2520-red-white.jpg", stock: 0 },
+      { offerId: "107632", colorName: "бело-зелёный", colorHex: "#cfe3c4", hexSource: "fallback", img: "images/rosa-bukety/141.2520-white-green.jpg", stock: 0 },
+      { offerId: "107634", colorName: "оранжево-желтый", colorHex: "#ffb238", hexSource: "fallback", img: "images/rosa-bukety/141.2520-orange-yellow.jpg", stock: 1 },
+      { offerId: "107635", colorName: "розово-белый", colorHex: "#f8d8df", hexSource: "fallback", img: "images/rosa-bukety/141.2520-pink-white.jpg", stock: 0 },
+      { offerId: "107636", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2520-purple-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2526",
@@ -4317,13 +5484,22 @@ const products = [
     type: "Роза",
     quantity: 30,
     localQuantity: 30,
-    colors: ["красный", "сиреневый", "фиолетовый", "желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Нетканое полотно», в наличии в Волгограде 30 шт.; доступно 4 оттенка, включая «красный» и «желтый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Нетканое полотно», в наличии в Волгограде 30 шт.; доступно 8 оттенков, включая «красный» и «фуксия».",
     image: "images/rosa-bukety/141.2526.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.2526/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.2526/",
+    variants: [
+      { offerId: "134239", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2526-red.jpg", stock: 2 },
+      { offerId: "129365", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2526-lilac.jpg", stock: 6 },
+      { offerId: "130122", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2526-purple.jpg", stock: 12 },
+      { offerId: "134240", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2526-blue.jpg", stock: 0 },
+      { offerId: "135081", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2526-yellow.jpg", stock: 10 },
+      { offerId: "135983", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2526-white.jpg", stock: 0 },
+      { offerId: "136809", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2526-orange.jpg", stock: 0 },
+      { offerId: "107621", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.2526-fuchsia.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2541",
@@ -4334,13 +5510,18 @@ const products = [
     type: "Хризантема",
     quantity: 24,
     localQuantity: 24,
-    colors: ["малиновый", "синий", "фиолетовый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Нетканое полотно», в наличии в Волгограде 24 шт.; доступно 4 оттенка, включая «малиновый» и «оранжевый».",
     image: "images/rosa-bukety/141.2541.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-9-golov-1010237-141.2541/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-9-golov-1010237-141.2541/",
+    variants: [
+      { offerId: "127340", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2541-raspberry.jpg", stock: 4 },
+      { offerId: "131761", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2541-blue.jpg", stock: 6 },
+      { offerId: "135982", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2541-purple.jpg", stock: 10 },
+      { offerId: "107619", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2541-orange.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.2338",
@@ -4351,13 +5532,21 @@ const products = [
     type: "Бутон розы",
     quantity: 9,
     localQuantity: 9,
-    colors: ["желтый", "малиновый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Нетканое полотно», в наличии в Волгограде 9 шт.; доступно 2 оттенка, включая «желтый» и «малиновый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Нетканое полотно», в наличии в Волгограде 9 шт.; доступно 7 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.2338.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2338/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2338/",
+    variants: [
+      { offerId: "107608", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2338-red.jpg", stock: 0 },
+      { offerId: "126285", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2338-yellow.jpg", stock: 1 },
+      { offerId: "133386", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2338-pink.jpg", stock: 0 },
+      { offerId: "134232", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2338-white.jpg", stock: 0 },
+      { offerId: "135077", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2338-lilac.jpg", stock: 0 },
+      { offerId: "136804", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2338-raspberry.jpg", stock: 8 },
+      { offerId: "127336", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2338-peach.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2337",
@@ -4368,13 +5557,21 @@ const products = [
     type: "Гвоздика",
     quantity: 20,
     localQuantity: 20,
-    colors: ["желтый", "бело-розовый", "нежно-розовый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступно 4 оттенка, включая «желтый» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступно 7 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2337.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-melkaya-gvozdichka-5-vetok-1010237-141.2337/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-melkaya-gvozdichka-5-vetok-1010237-141.2337/",
+    variants: [
+      { offerId: "107603", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2337-red.jpg", stock: 0 },
+      { offerId: "107602", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2337-yellow.jpg", stock: 4 },
+      { offerId: "107606", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2337-lilac.jpg", stock: 0 },
+      { offerId: "107600", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2337-white-pink.jpg", stock: 6 },
+      { offerId: "107604", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2337-soft-pink.jpg", stock: 8 },
+      { offerId: "107601", colorName: "голубой комбинированный", colorHex: "#6aaed6", hexSource: "fallback", img: "images/rosa-bukety/141.2337-light-blue-combo.jpg", stock: 0 },
+      { offerId: "107605", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2337-soft-purple.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2336",
@@ -4385,13 +5582,22 @@ const products = [
     type: "Бутон розы",
     quantity: 106,
     localQuantity: 106,
-    colors: ["красный", "белый", "желтый", "розовый", "фиолетовый", "бордовый", "зеленый", "персиковый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Шелк», в наличии в Волгограде 106 шт.; доступно 8 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.2336.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.2336/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-9-golov-1010237-141.2336/",
+    variants: [
+      { offerId: "107595", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2336-red.jpg", stock: 16 },
+      { offerId: "107591", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2336-white.jpg", stock: 20 },
+      { offerId: "107593", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2336-yellow.jpg", stock: 24 },
+      { offerId: "107597", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2336-pink.jpg", stock: 15 },
+      { offerId: "107598", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2336-purple.jpg", stock: 1 },
+      { offerId: "107592", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2336-burgundy.jpg", stock: 6 },
+      { offerId: "107594", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-bukety/141.2336-green.jpg", stock: 19 },
+      { offerId: "107596", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2336-peach.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.2517",
@@ -4402,13 +5608,19 @@ const products = [
     type: "Пион",
     quantity: 35,
     localQuantity: 35,
-    colors: ["красный", "белый", "малиновый", "розовый", "сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 35 шт.; доступно 5 оттенков, включая «красный» и «сиреневый».",
     image: "images/rosa-bukety/141.2517.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-veerom-12-vetok-1010237-141.2517/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-veerom-12-vetok-1010237-141.2517/",
+    variants: [
+      { offerId: "107584", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2517-red.jpg", stock: 8 },
+      { offerId: "107583", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2517-white.jpg", stock: 9 },
+      { offerId: "107585", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2517-raspberry.jpg", stock: 10 },
+      { offerId: "107586", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2517-pink.jpg", stock: 7 },
+      { offerId: "107587", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2517-lilac.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.3141",
@@ -4419,13 +5631,21 @@ const products = [
     type: "Бутон розы",
     quantity: 22,
     localQuantity: 22,
-    colors: ["красный", "малиновый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 58 см, материал «Атлас», в наличии в Волгограде 22 шт.; доступно 3 оттенка, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 58 см, материал «Атлас», в наличии в Волгограде 22 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.3141.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-12-golov-1010237-141.3141/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-12-golov-1010237-141.3141/",
+    variants: [
+      { offerId: "107568", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3141-red.jpg", stock: 1 },
+      { offerId: "107565", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3141-white.jpg", stock: 0 },
+      { offerId: "107567", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3141-yellow.jpg", stock: 0 },
+      { offerId: "107569", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.3141-raspberry.jpg", stock: 11 },
+      { offerId: "107571", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.3141-lilac.jpg", stock: 0 },
+      { offerId: "107566", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.3141-light-blue.jpg", stock: 0 },
+      { offerId: "107570", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.3141-orange.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.2512",
@@ -4436,13 +5656,19 @@ const products = [
     type: "Бутон розы",
     quantity: 25,
     localQuantity: 25,
-    colors: ["белый", "желтый", "малиновый", "розовый", "сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 25 шт.; доступно 5 оттенков, включая «белый» и «сиреневый».",
     image: "images/rosa-bukety/141.2512.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-veerom-1010237-141.2512/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-veerom-1010237-141.2512/",
+    variants: [
+      { offerId: "107553", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2512-white.jpg", stock: 7 },
+      { offerId: "107554", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2512-yellow.jpg", stock: 10 },
+      { offerId: "107556", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2512-raspberry.jpg", stock: 2 },
+      { offerId: "107557", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2512-pink.jpg", stock: 5 },
+      { offerId: "107558", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2512-lilac.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2518",
@@ -4453,13 +5679,17 @@ const products = [
     type: "Пион",
     quantity: 16,
     localQuantity: 16,
-    colors: ["розовый", "нежно-сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 16 шт.; доступно 2 оттенка, включая «розовый» и «нежно-сиреневый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 16 шт.; доступно 3 оттенка, включая «розовый» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.2518.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-15-vetok-1010237-141.2518/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-15-vetok-1010237-141.2518/",
+    variants: [
+      { offerId: "107548", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2518-pink.jpg", stock: 10 },
+      { offerId: "107549", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2518-lilac.jpg", stock: 0 },
+      { offerId: "107546", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2518-soft-lilac.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2514",
@@ -4470,13 +5700,20 @@ const products = [
     type: "Роза",
     quantity: 23,
     localQuantity: 23,
-    colors: ["красный", "малиновый", "сиреневый", "бело-розовый", "нежно-розовый", "пудровый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Шелк», в наличии в Волгограде 23 шт.; доступно 6 оттенков, включая «красный» и «пудровый».",
     image: "images/rosa-bukety/141.2514.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-11-vetok-1010237-141.2514/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-11-vetok-1010237-141.2514/",
+    variants: [
+      { offerId: "107539", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2514-red.jpg", stock: 5 },
+      { offerId: "107540", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2514-raspberry.jpg", stock: 6 },
+      { offerId: "107543", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2514-lilac.jpg", stock: 3 },
+      { offerId: "107538", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2514-white-pink.jpg", stock: 3 },
+      { offerId: "107541", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2514-soft-pink.jpg", stock: 4 },
+      { offerId: "107542", colorName: "пудровый", colorHex: "#d9b4a6", hexSource: "fallback", img: "images/rosa-bukety/141.2514-powder.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2606",
@@ -4487,13 +5724,16 @@ const products = [
     type: "Лотос",
     quantity: 2,
     localQuantity: 2,
-    colors: ["красный", "желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лотос» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 69 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступно 2 оттенка, включая «красный» и «желтый».",
     image: "images/rosa-bukety/141.2606.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lotos-4-golovy-1-buton-1010237-141.2606/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lotos-4-golovy-1-buton-1010237-141.2606/",
+    variants: [
+      { offerId: "107532", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2606-red.jpg", stock: 1 },
+      { offerId: "107531", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2606-yellow.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2598",
@@ -4504,13 +5744,22 @@ const products = [
     type: "Гиацинт",
     quantity: 58,
     localQuantity: 58,
-    colors: ["красный", "желтый", "белый", "голубой", "персиковый", "нежно-розовый", "Темно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гиацинт» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 58 шт.; доступно 7 оттенков, включая «красный» и «Темно-фиолетовый».",
+    description: "Готовая ветка «Гиацинт» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 58 шт.; доступно 8 оттенков, включая «красный» и «Темно-фиолетовый».",
     image: "images/rosa-bukety/141.2598.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsint-5-golov-1010237-141.2598/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsint-5-golov-1010237-141.2598/",
+    variants: [
+      { offerId: "127258", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2598-red.jpg", stock: 10 },
+      { offerId: "107524", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2598-yellow.jpg", stock: 10 },
+      { offerId: "107528", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2598-purple.jpg", stock: 0 },
+      { offerId: "131659", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2598-white.jpg", stock: 6 },
+      { offerId: "107523", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2598-light-blue.jpg", stock: 6 },
+      { offerId: "107526", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2598-peach.jpg", stock: 6 },
+      { offerId: "107525", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2598-soft-pink.jpg", stock: 10 },
+      { offerId: "107527", colorName: "Темно-фиолетовый", colorHex: "#5b3a8c", hexSource: "fallback", img: "images/rosa-bukety/141.2598-dark-purple.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.2628",
@@ -4521,13 +5770,23 @@ const products = [
     type: "Гиацинт",
     quantity: 29,
     localQuantity: 29,
-    colors: ["желтый", "розовый", "фиолетовый", "голубой", "нежно-фиолетовый", "темно-желтый", "нежно-сиреневый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гиацинт» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Шелк», в наличии в Волгограде 29 шт.; доступно 7 оттенков, включая «желтый» и «нежно-сиреневый».",
+    description: "Готовая ветка «Гиацинт» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Шелк», в наличии в Волгограде 29 шт.; доступно 9 оттенков, включая «белый» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.2628.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsint-7-golov-1010237-141.2628/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-giatsint-7-golov-1010237-141.2628/",
+    variants: [
+      { offerId: "107506", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2628-white.jpg", stock: 0 },
+      { offerId: "107508", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2628-yellow.jpg", stock: 9 },
+      { offerId: "107510", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2628-pink.jpg", stock: 5 },
+      { offerId: "107512", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2628-purple.jpg", stock: 1 },
+      { offerId: "134237", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2628-lilac.jpg", stock: 0 },
+      { offerId: "107507", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2628-light-blue.jpg", stock: 1 },
+      { offerId: "107509", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2628-soft-purple.jpg", stock: 1 },
+      { offerId: "107511", colorName: "темно-желтый", colorHex: "#c59a18", hexSource: "fallback", img: "images/rosa-bukety/141.2628-dark-yellow.jpg", stock: 7 },
+      { offerId: "221427", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 5, photoMissing: true },
+    ]
   },
   {
     sku: "141.2630",
@@ -4538,13 +5797,19 @@ const products = [
     type: "Лилия",
     quantity: 8,
     localQuantity: 8,
-    colors: ["красный", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 2 оттенка, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 5 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.2630.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-12-golov-1010237-141.2630/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-12-golov-1010237-141.2630/",
+    variants: [
+      { offerId: "127246", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2630-red.jpg", stock: 7 },
+      { offerId: "107502", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2630-white.jpg", stock: 0 },
+      { offerId: "133283", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2630-yellow.jpg", stock: 0 },
+      { offerId: "137560", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2630-lilac.jpg", stock: 0 },
+      { offerId: "126707", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2630-orange.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2614",
@@ -4555,13 +5820,19 @@ const products = [
     type: "Пион",
     quantity: 31,
     localQuantity: 31,
-    colors: ["красный", "розовый", "персиковый", "бело-розовый", "нежно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 31 шт.; доступно 5 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.2614.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-10-vetok-1010237-141.2614/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-10-vetok-1010237-141.2614/",
+    variants: [
+      { offerId: "107495", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2614-red.jpg", stock: 5 },
+      { offerId: "107498", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2614-pink.jpg", stock: 7 },
+      { offerId: "107497", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2614-peach.jpg", stock: 4 },
+      { offerId: "107493", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2614-white-pink.jpg", stock: 9 },
+      { offerId: "107496", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2614-soft-pink.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2616",
@@ -4572,13 +5843,21 @@ const products = [
     type: "Роза",
     quantity: 90,
     localQuantity: 90,
-    colors: ["красный", "белый", "желтый", "нежно-розовый", "розовый комбинированный", "лососевый", "нежно-сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Шелк», в наличии в Волгограде 90 шт.; доступно 7 оттенков, включая «красный» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.2616.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-pionistaya-10-vetok-1010237-141.2616/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-pionistaya-10-vetok-1010237-141.2616/",
+    variants: [
+      { offerId: "107487", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2616-red.jpg", stock: 9 },
+      { offerId: "107485", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2616-white.jpg", stock: 13 },
+      { offerId: "107486", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2616-yellow.jpg", stock: 12 },
+      { offerId: "107489", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2616-soft-pink.jpg", stock: 15 },
+      { offerId: "107491", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2616-pink-combo.jpg", stock: 15 },
+      { offerId: "107488", colorName: "лососевый", colorHex: "#f39b8a", hexSource: "fallback", img: "images/rosa-bukety/141.2616-salmon.jpg", stock: 12 },
+      { offerId: "107490", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2616-soft-lilac.jpg", stock: 14 },
+    ]
   },
   {
     sku: "141.2521",
@@ -4589,13 +5868,20 @@ const products = [
     type: "Орхидея",
     quantity: 7,
     localQuantity: 7,
-    colors: ["малиновый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 7 шт.; доступно 2 оттенка, включая «малиновый» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 7 шт.; доступно 6 оттенков, включая «белый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2521.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-10-vetok-1010237-141.2521/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-10-vetok-1010237-141.2521/",
+    variants: [
+      { offerId: "107459", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2521-white.jpg", stock: 0 },
+      { offerId: "107461", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2521-raspberry.jpg", stock: 5 },
+      { offerId: "107463", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2521-lilac.jpg", stock: 0 },
+      { offerId: "107464", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2521-purple.jpg", stock: 0 },
+      { offerId: "107460", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-bukety/141.2521-green.jpg", stock: 0 },
+      { offerId: "107462", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2521-soft-purple.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.4206",
@@ -4606,13 +5892,15 @@ const products = [
     type: "Калла",
     quantity: 100,
     localQuantity: 100,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Калла» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 22 см, материал «Бархат», в наличии в Волгограде 100 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.4206.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-kally-5-golov-1010237-141.4206/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-kally-5-golov-1010237-141.4206/",
+    variants: [
+      { offerId: "107444", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4206-red.jpg", stock: 100 },
+    ]
   },
   {
     sku: "141.2367",
@@ -4623,13 +5911,15 @@ const products = [
     type: "Роза",
     quantity: 12,
     localQuantity: 12,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Бархат», в наличии в Волгограде 12 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.2367.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.2367/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.2367/",
+    variants: [
+      { offerId: "107429", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2367-red.jpg", stock: 12 },
+    ]
   },
   {
     sku: "141.2516",
@@ -4640,13 +5930,19 @@ const products = [
     type: "Пион",
     quantity: 35,
     localQuantity: 35,
-    colors: ["красный", "белый", "малиновый", "сиреневый", "бело-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Шелк», в наличии в Волгограде 35 шт.; доступно 5 оттенков, включая «красный» и «бело-розовый».",
     image: "images/rosa-bukety/141.2516.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.2516/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.2516/",
+    variants: [
+      { offerId: "107418", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2516-red.jpg", stock: 10 },
+      { offerId: "107417", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2516-white.jpg", stock: 8 },
+      { offerId: "107419", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2516-raspberry.jpg", stock: 6 },
+      { offerId: "107420", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2516-lilac.jpg", stock: 4 },
+      { offerId: "107416", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2516-white-pink.jpg", stock: 7 },
+    ]
   },
   {
     sku: "141.4186",
@@ -4657,13 +5953,28 @@ const products = [
     type: "Хризантема",
     quantity: 44,
     localQuantity: 44,
-    colors: ["красный", "малиновый", "сиреневый", "желтый", "фиолетовый", "розовый", "оранжевый", "светло-лимонный", "бордовый", "розовый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 73 см, материал «Шелк», в наличии в Волгограде 44 шт.; доступно 10 оттенков, включая «красный» и «розовый комбинированный».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 73 см, материал «Шелк», в наличии в Волгограде 44 шт.; доступно 14 оттенков, включая «красный» и «фуксия с кантом».",
     image: "images/rosa-bukety/141.4186.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-ogromnaya-1010237-141.4186/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-ogromnaya-1010237-141.4186/",
+    variants: [
+      { offerId: "136741", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4186-red.jpg", stock: 3 },
+      { offerId: "107383", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.4186-raspberry.jpg", stock: 7 },
+      { offerId: "107386", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.4186-lilac.jpg", stock: 4 },
+      { offerId: "131686", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4186-yellow.jpg", stock: 2 },
+      { offerId: "135919", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.4186-purple.jpg", stock: 4 },
+      { offerId: "135920", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4186-pink.jpg", stock: 7 },
+      { offerId: "136806", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "107384", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.4186-orange.jpg", stock: 6 },
+      { offerId: "126723", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.4186-light-lemon.jpg", stock: 2 },
+      { offerId: "136820", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/color-photo-pending.svg", stock: 3, photoMissing: true },
+      { offerId: "107385", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4186-pink-combo.jpg", stock: 6 },
+      { offerId: "130883", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.4186-cream.jpg", stock: 0 },
+      { offerId: "127931", colorName: "чернильный", colorHex: "#86756f", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "130882", colorName: "фуксия с кантом", colorHex: "#cc5882", hexSource: "fallback", img: "images/rosa-bukety/141.4186-fuchsia-trim.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.4187",
@@ -4674,13 +5985,16 @@ const products = [
     type: "Роза",
     quantity: 3,
     localQuantity: 3,
-    colors: ["желтый", "нежно-сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Плотный шелк», в наличии в Волгограде 3 шт.; доступно 2 оттенка, включая «желтый» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.4187.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-vetok-1010237-141.4187/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-vetok-1010237-141.4187/",
+    variants: [
+      { offerId: "107372", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4187-yellow.jpg", stock: 2 },
+      { offerId: "107373", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.4187-soft-lilac.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.4167",
@@ -4691,13 +6005,16 @@ const products = [
     type: "Роза",
     quantity: 8,
     localQuantity: 8,
-    colors: ["белый", "белый с кантом"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Нетканое полотно», в наличии в Волгограде 8 шт.; доступно 2 оттенка, включая «белый» и «белый с кантом».",
     image: "images/rosa-bukety/141.4167.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-14-golov-1010237-141.4167/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-14-golov-1010237-141.4167/",
+    variants: [
+      { offerId: "127856", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.4167-white.jpg", stock: 2 },
+      { offerId: "107367", colorName: "белый с кантом", colorHex: "#f3e9e0", hexSource: "fallback", img: "images/rosa-bukety/141.4167-white-trim.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.4147",
@@ -4708,13 +6025,26 @@ const products = [
     type: "Хризантема",
     quantity: 11,
     localQuantity: 11,
-    colors: ["розовый", "нежно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Шелк», в наличии в Волгограде 11 шт.; доступно 2 оттенка, включая «розовый» и «нежно-розовый».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Шелк», в наличии в Волгограде 11 шт.; доступно 12 оттенков, включая «красный» и «оранжевый комби».",
     image: "images/rosa-bukety/141.4147.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.4147/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.4147/",
+    variants: [
+      { offerId: "107359", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4147-red.jpg", stock: 0 },
+      { offerId: "107356", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.4147-white.jpg", stock: 0 },
+      { offerId: "107358", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4147-yellow.jpg", stock: 0 },
+      { offerId: "107360", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.4147-raspberry.jpg", stock: 0 },
+      { offerId: "107364", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4147-pink.jpg", stock: 5 },
+      { offerId: "107365", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.4147-purple.jpg", stock: 0 },
+      { offerId: "135071", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.4147-lilac.jpg", stock: 0 },
+      { offerId: "107357", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.4147-burgundy.jpg", stock: 0 },
+      { offerId: "422583", colorName: "ярко-розовый", colorHex: "#ff6666", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "107361", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.4147-raspberry-combi.jpg", stock: 0 },
+      { offerId: "107362", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.4147-soft-pink.jpg", stock: 6 },
+      { offerId: "107363", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.4147-orange-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2569",
@@ -4725,13 +6055,17 @@ const products = [
     type: "Орхидея",
     quantity: 1,
     localQuantity: 1,
-    colors: ["нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 74 см, материал «Латекс», в наличии в Волгограде 1 шт.; доступен оттенок «нежно-фиолетовый».",
+    description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 74 см, материал «Латекс», в наличии в Волгограде 1 шт.; доступно 3 оттенка, включая «малиновый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2569.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-11-vetok-1010237-141.2569/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-11-vetok-1010237-141.2569/",
+    variants: [
+      { offerId: "107352", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2569-raspberry.jpg", stock: 0 },
+      { offerId: "107354", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2569-purple.jpg", stock: 0 },
+      { offerId: "107353", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2569-soft-purple.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.4170",
@@ -4742,13 +6076,21 @@ const products = [
     type: "Роза",
     quantity: 33,
     localQuantity: 33,
-    colors: ["красный", "желтый", "малиновый комби", "кремовый комби", "сиреневый комби", "светло-желтый", "как на фото"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 69 см, материал «Атлас», в наличии в Волгограде 33 шт.; доступно 7 оттенков, включая «красный» и «как на фото».",
     image: "images/rosa-bukety/141.4170.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-kustovaya-1010237-141.4170/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-kustovaya-1010237-141.4170/",
+    variants: [
+      { offerId: "107334", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4170-red.jpg", stock: 10 },
+      { offerId: "137661", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4170-yellow.jpg", stock: 1 },
+      { offerId: "141096", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 6, photoMissing: true },
+      { offerId: "141080", colorName: "кремовый комби", colorHex: "#f3e1c0", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 5, photoMissing: true },
+      { offerId: "141086", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 1, photoMissing: true },
+      { offerId: "141101", colorName: "светло-желтый", colorHex: "#ffe680", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 5, photoMissing: true },
+      { offerId: "141085", colorName: "как на фото", colorHex: "#cccccc", hexSource: "source", img: "images/color-photo-pending.svg", stock: 5, photoMissing: true },
+    ]
   },
   {
     sku: "141.4155",
@@ -4759,13 +6101,16 @@ const products = [
     type: "Пион",
     quantity: 1,
     localQuantity: 1,
-    colors: ["малиновый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Нетканое полотно», в наличии в Волгограде 1 шт.; доступен оттенок «малиновый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Нетканое полотно», в наличии в Волгограде 1 шт.; доступно 2 оттенка, включая «малиновый» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.4155.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.4155/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.4155/",
+    variants: [
+      { offerId: "127895", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.4155-raspberry.jpg", stock: 1 },
+      { offerId: "107331", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4155-pink-combo.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.4171",
@@ -4776,13 +6121,15 @@ const products = [
     type: "Гвоздика",
     quantity: 121,
     localQuantity: 121,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 41 см, материал «Шелк», в наличии в Волгограде 121 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.4171.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-7-golov-1010237-141.4171/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-7-golov-1010237-141.4171/",
+    variants: [
+      { offerId: "107326", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.4171-mix.jpg", stock: 121 },
+    ]
   },
   {
     sku: "141.2508",
@@ -4793,13 +6140,15 @@ const products = [
     type: "Роза",
     quantity: 2,
     localQuantity: 2,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.2508.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-10-golov-1010237-141.2508/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-10-golov-1010237-141.2508/",
+    variants: [
+      { offerId: "107310", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2508-yellow.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2622",
@@ -4810,13 +6159,20 @@ const products = [
     type: "Бутон розы",
     quantity: 8,
     localQuantity: 8,
-    colors: ["красный", "белый", "сиреневый", "малиновый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 4 оттенка, включая «красный» и «малиновый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 6 оттенков, включая «красный» и «малиновый».",
     image: "images/rosa-bukety/141.2622.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-vetok-1010237-141.2622/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-vetok-1010237-141.2622/",
+    variants: [
+      { offerId: "107292", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2622-red.jpg", stock: 1 },
+      { offerId: "107291", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2622-white.jpg", stock: 2 },
+      { offerId: "107293", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2622-pink.jpg", stock: 0 },
+      { offerId: "107294", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2622-lilac.jpg", stock: 3 },
+      { offerId: "137637", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2622-yellow.jpg", stock: 0 },
+      { offerId: "137641", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2622-raspberry.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2620",
@@ -4827,13 +6183,21 @@ const products = [
     type: "Ирис",
     quantity: 15,
     localQuantity: 15,
-    colors: ["желтый", "синий", "сиреневый", "фиолетовый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Ирис» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 74 см, материал «Шелк», в наличии в Волгограде 15 шт.; доступно 5 оттенков, включая «желтый» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Ирис» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 74 см, материал «Шелк», в наличии в Волгограде 15 шт.; доступно 7 оттенков, включая «желтый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2620.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-iris-ogromnyy-7-golov-1010237-141.2620/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-iris-ogromnyy-7-golov-1010237-141.2620/",
+    variants: [
+      { offerId: "107283", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2620-yellow.jpg", stock: 3 },
+      { offerId: "107286", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2620-blue.jpg", stock: 4 },
+      { offerId: "107287", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2620-lilac.jpg", stock: 5 },
+      { offerId: "126740", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2620-purple.jpg", stock: 1 },
+      { offerId: "107285", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2620-orange.jpg", stock: 0 },
+      { offerId: "107282", colorName: "бело-малиновый", colorHex: "#f1bdd3", hexSource: "fallback", img: "images/rosa-bukety/141.2620-white-raspberry.jpg", stock: 0 },
+      { offerId: "107284", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2620-soft-purple.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2610",
@@ -4844,13 +6208,15 @@ const products = [
     type: "Азалия",
     quantity: 2,
     localQuantity: 2,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Азалия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.2610.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-azaliya-1010237-141.2610/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-azaliya-1010237-141.2610/",
+    variants: [
+      { offerId: "134173", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2610-yellow.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2532",
@@ -4861,13 +6227,20 @@ const products = [
     type: "Магнолия",
     quantity: 13,
     localQuantity: 13,
-    colors: ["малиновый", "розовый", "светло-лимонный", "голубой комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Магнолия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 4 оттенка, включая «малиновый» и «голубой комбинированный».",
+    description: "Готовая ветка «Магнолия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 6 оттенков, включая «красный» и «голубой комбинированный».",
     image: "images/rosa-bukety/141.2532.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-magnoliya-9-vetok-1010237-141.2532/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-magnoliya-9-vetok-1010237-141.2532/",
+    variants: [
+      { offerId: "137531", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2532-red.jpg", stock: 0 },
+      { offerId: "107265", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2532-raspberry.jpg", stock: 8 },
+      { offerId: "107266", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2532-pink.jpg", stock: 2 },
+      { offerId: "107267", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2532-light-lemon.jpg", stock: 2 },
+      { offerId: "136663", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2532-light-blue.jpg", stock: 0 },
+      { offerId: "107264", colorName: "голубой комбинированный", colorHex: "#6aaed6", hexSource: "fallback", img: "images/rosa-bukety/141.2532-light-blue-combo.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2538",
@@ -4878,13 +6251,15 @@ const products = [
     type: "Гвоздика",
     quantity: 33,
     localQuantity: 33,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Нетканое полотно», в наличии в Волгограде 33 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2538.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-9-golov-1010237-141.2538/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-9-golov-1010237-141.2538/",
+    variants: [
+      { offerId: "107218", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2538-mix.jpg", stock: 33 },
+    ]
   },
   {
     sku: "141.2522",
@@ -4895,13 +6270,15 @@ const products = [
     type: "Роза",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Нетканое полотно», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2522.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.2522/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.2522/",
+    variants: [
+      { offerId: "107212", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2522-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2613",
@@ -4912,13 +6289,15 @@ const products = [
     type: "Роза",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 31.5 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2613.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2613/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2613/",
+    variants: [
+      { offerId: "107198", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2613-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2611",
@@ -4929,13 +6308,22 @@ const products = [
     type: "Ромашка",
     quantity: 140,
     localQuantity: 140,
-    colors: ["белый", "желтый", "сиреневый", "голубой", "светло-лимонный", "оранжевый", "бело-малиновый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 140 шт.; доступно 7 оттенков, включая «белый» и «бело-малиновый».",
+    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 140 шт.; доступно 8 оттенков, включая «белый» и «бело-малиновый».",
     image: "images/rosa-bukety/141.2611.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-7-vetok-1010237-141.2611/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-7-vetok-1010237-141.2611/",
+    variants: [
+      { offerId: "107185", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2611-white.jpg", stock: 30 },
+      { offerId: "107187", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2611-yellow.jpg", stock: 20 },
+      { offerId: "107189", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2611-lilac.jpg", stock: 10 },
+      { offerId: "129239", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2611-purple.jpg", stock: 0 },
+      { offerId: "107186", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2611-light-blue.jpg", stock: 19 },
+      { offerId: "134932", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2611-light-lemon.jpg", stock: 21 },
+      { offerId: "136672", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2611-orange.jpg", stock: 20 },
+      { offerId: "386066", colorName: "бело-малиновый", colorHex: "#f1bdd3", hexSource: "fallback", img: "images/rosa-bukety/141.2611-white-raspberry.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.2586",
@@ -4946,13 +6334,15 @@ const products = [
     type: "Орхидея",
     quantity: 100,
     localQuantity: 100,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 64 см, материал «Шелк», в наличии в Волгограде 100 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2586.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-10-vetok-1010237-141.2586/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-10-vetok-1010237-141.2586/",
+    variants: [
+      { offerId: "107183", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2586-mix.jpg", stock: 100 },
+    ]
   },
   {
     sku: "141.2567",
@@ -4963,13 +6353,15 @@ const products = [
     type: "Тюльпан",
     quantity: 80,
     localQuantity: 80,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 80 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2567.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-melkiy-12-golov-1010237-141.2567/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-melkiy-12-golov-1010237-141.2567/",
+    variants: [
+      { offerId: "107181", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2567-mix.jpg", stock: 80 },
+    ]
   },
   {
     sku: "141.2572",
@@ -4980,13 +6372,17 @@ const products = [
     type: "Лилия",
     quantity: 3,
     localQuantity: 3,
-    colors: ["оранжевый", "нежно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Латекс», в наличии в Волгограде 3 шт.; доступно 2 оттенка, включая «оранжевый» и «нежно-розовый».",
+    description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Латекс», в наличии в Волгограде 3 шт.; доступно 3 оттенка, включая «малиновый» и «нежно-розовый».",
     image: "images/rosa-bukety/141.2572.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-9-golov-1010237-141.2572/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-9-golov-1010237-141.2572/",
+    variants: [
+      { offerId: "107171", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2572-raspberry.jpg", stock: 0 },
+      { offerId: "107173", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2572-orange.jpg", stock: 2 },
+      { offerId: "107172", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2572-soft-pink.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2360",
@@ -4997,13 +6393,19 @@ const products = [
     type: "Бутон розы",
     quantity: 6,
     localQuantity: 6,
-    colors: ["белый", "желтый", "малиновый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Велюр», в наличии в Волгограде 6 шт.; доступно 4 оттенка, включая «белый» и «оранжевый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Велюр», в наличии в Волгограде 6 шт.; доступно 5 оттенков, включая «белый» и «бело-розовый».",
     image: "images/rosa-bukety/141.2360.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-6-golov-1010237-141.2360/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-6-golov-1010237-141.2360/",
+    variants: [
+      { offerId: "107154", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2360-white.jpg", stock: 1 },
+      { offerId: "107155", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2360-yellow.jpg", stock: 2 },
+      { offerId: "107156", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2360-raspberry.jpg", stock: 2 },
+      { offerId: "135875", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2360-orange.jpg", stock: 1 },
+      { offerId: "107153", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2360-white-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1997",
@@ -5014,13 +6416,20 @@ const products = [
     type: "Роза",
     quantity: 20,
     localQuantity: 20,
-    colors: ["красный", "белый", "желтый", "розовый", "фиолетовый", "голубой"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступно 6 оттенков, включая «красный» и «голубой».",
     image: "images/rosa-bukety/141.1997.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-5-vetok-1010237-141.1997/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-5-vetok-1010237-141.1997/",
+    variants: [
+      { offerId: "107147", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1997-red.jpg", stock: 2 },
+      { offerId: "107144", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1997-white.jpg", stock: 2 },
+      { offerId: "107146", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1997-yellow.jpg", stock: 4 },
+      { offerId: "107150", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1997-pink.jpg", stock: 4 },
+      { offerId: "107151", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1997-purple.jpg", stock: 4 },
+      { offerId: "107145", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1997-light-blue.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.4143",
@@ -5031,13 +6440,23 @@ const products = [
     type: "Тюльпан",
     quantity: 30,
     localQuantity: 30,
-    colors: ["красный", "желтый", "сиреневый", "малиновый", "белый", "оранжевый", "розовый комбинированный", "ярко-лимонный", "темно-малиновый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Плотный шелк», в наличии в Волгограде 30 шт.; доступно 9 оттенков, включая «красный» и «темно-малиновый».",
     image: "images/rosa-bukety/141.4143.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-7-golov-1010237-141.4143/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-7-golov-1010237-141.4143/",
+    variants: [
+      { offerId: "132488", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4143-red.jpg", stock: 3 },
+      { offerId: "130795", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4143-yellow.jpg", stock: 4 },
+      { offerId: "132487", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.4143-lilac.jpg", stock: 3 },
+      { offerId: "134108", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.4143-raspberry.jpg", stock: 3 },
+      { offerId: "137561", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.4143-white.jpg", stock: 1 },
+      { offerId: "107141", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.4143-orange.jpg", stock: 4 },
+      { offerId: "107142", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4143-pink-combo.jpg", stock: 3 },
+      { offerId: "130026", colorName: "ярко-лимонный", colorHex: "#e7f255", hexSource: "fallback", img: "images/rosa-bukety/141.4143-bright-lemon.jpg", stock: 6 },
+      { offerId: "133279", colorName: "темно-малиновый", colorHex: "#9c244d", hexSource: "fallback", img: "images/rosa-bukety/141.4143-dark-raspberry.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.2501",
@@ -5048,13 +6467,19 @@ const products = [
     type: "Хризантема",
     quantity: 12,
     localQuantity: 12,
-    colors: ["белый", "красный комби", "желтый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 31 см, материал «Шелк», в наличии в Волгограде 12 шт.; доступно 3 оттенка, включая «белый» и «желтый комбинированный».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 31 см, материал «Шелк», в наличии в Волгограде 12 шт.; доступно 5 оттенков, включая «белый» и «желтый комбинированный».",
     image: "images/rosa-bukety/141.2501.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-10-golov-1010237-141.2501/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-10-golov-1010237-141.2501/",
+    variants: [
+      { offerId: "107136", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2501-white.jpg", stock: 8 },
+      { offerId: "107139", colorName: "красный комби", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2501-red-combi.jpg", stock: 2 },
+      { offerId: "107135", colorName: "бело-зелёный", colorHex: "#cfe3c4", hexSource: "fallback", img: "images/rosa-bukety/141.2501-white-green.jpg", stock: 0 },
+      { offerId: "107137", colorName: "голубой комбинированный", colorHex: "#6aaed6", hexSource: "fallback", img: "images/rosa-bukety/141.2501-light-blue-combo.jpg", stock: 0 },
+      { offerId: "107138", colorName: "желтый комбинированный", colorHex: "#ffd43b", hexSource: "fallback", img: "images/rosa-bukety/141.2501-yellow-combined.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2502",
@@ -5065,13 +6490,20 @@ const products = [
     type: "Камелия",
     quantity: 14,
     localQuantity: 14,
-    colors: ["красный", "белый", "розовый", "оранжевый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступно 4 оттенка, включая «красный» и «оранжевый комби».",
+    description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступно 6 оттенков, включая «красный» и «оранжевый комби».",
     image: "images/rosa-bukety/141.2502.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-5-vetok-1010237-141.2502/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-5-vetok-1010237-141.2502/",
+    variants: [
+      { offerId: "107131", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2502-red.jpg", stock: 6 },
+      { offerId: "107129", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2502-white.jpg", stock: 2 },
+      { offerId: "107130", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2502-yellow.jpg", stock: 0 },
+      { offerId: "107133", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2502-pink.jpg", stock: 4 },
+      { offerId: "130803", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2502-lilac.jpg", stock: 0 },
+      { offerId: "107132", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2502-orange-combi.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.1935",
@@ -5082,13 +6514,20 @@ const products = [
     type: "Бутон розы",
     quantity: 38,
     localQuantity: 38,
-    colors: ["красный", "белый", "желтый", "розовый", "сиреневый", "фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 42 см, материал «Шелк», в наличии в Волгограде 38 шт.; доступно 6 оттенков, включая «красный» и «фиолетовый».",
     image: "images/rosa-bukety/141.1935.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-s-gipyurom-24-golovy-1010237-141.1935/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-s-gipyurom-24-golovy-1010237-141.1935/",
+    variants: [
+      { offerId: "107124", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1935-red.jpg", stock: 15 },
+      { offerId: "107122", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1935-white.jpg", stock: 3 },
+      { offerId: "107123", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1935-yellow.jpg", stock: 6 },
+      { offerId: "107125", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1935-pink.jpg", stock: 6 },
+      { offerId: "107126", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1935-lilac.jpg", stock: 7 },
+      { offerId: "107127", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1935-purple.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1996",
@@ -5099,13 +6538,19 @@ const products = [
     type: "Бутон розы",
     quantity: 70,
     localQuantity: 70,
-    colors: ["красный", "белый", "желтый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 70 шт.; доступно 4 оттенка, включая «красный» и «светло-лимонный».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 70 шт.; доступно 5 оттенков, включая «красный» и «светло-лимонный».",
     image: "images/rosa-bukety/141.1996.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-5-vetok-1010237-141.1996/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-5-vetok-1010237-141.1996/",
+    variants: [
+      { offerId: "107116", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1996-red.jpg", stock: 20 },
+      { offerId: "107113", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1996-white.jpg", stock: 20 },
+      { offerId: "107115", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1996-yellow.jpg", stock: 10 },
+      { offerId: "107117", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1996-peach.jpg", stock: 0 },
+      { offerId: "107119", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.1996-light-lemon.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.2500",
@@ -5116,13 +6561,18 @@ const products = [
     type: "Гвоздика",
     quantity: 62,
     localQuantity: 62,
-    colors: ["красный", "белый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 62 шт.; доступно 3 оттенка, включая «красный» и «светло-лимонный».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 62 шт.; доступно 4 оттенка, включая «красный» и «светло-лимонный».",
     image: "images/rosa-bukety/141.2500.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-5-golov-1010237-141.2500/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-5-golov-1010237-141.2500/",
+    variants: [
+      { offerId: "107104", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2500-red.jpg", stock: 30 },
+      { offerId: "107103", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2500-white.jpg", stock: 30 },
+      { offerId: "107105", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2500-orange.jpg", stock: 0 },
+      { offerId: "107106", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2500-light-lemon.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2334",
@@ -5133,13 +6583,19 @@ const products = [
     type: "Цвет калины",
     quantity: 50,
     localQuantity: 50,
-    colors: ["красный", "желтый", "сиреневый", "белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Цвет калины» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 33 см, материал «Шелк», в наличии в Волгограде 50 шт.; доступно 4 оттенка, включая «красный» и «белый».",
+    description: "Готовая ветка «Цвет калины» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 33 см, материал «Шелк», в наличии в Волгограде 50 шт.; доступно 5 оттенков, включая «красный» и «голубой».",
     image: "images/rosa-bukety/141.2334.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-zeleni-kalina-6-golov-1010237-141.2334/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-zeleni-kalina-6-golov-1010237-141.2334/",
+    variants: [
+      { offerId: "107095", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2334-red.jpg", stock: 16 },
+      { offerId: "126743", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2334-yellow.jpg", stock: 18 },
+      { offerId: "127952", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2334-lilac.jpg", stock: 12 },
+      { offerId: "133350", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2334-white.jpg", stock: 4 },
+      { offerId: "133351", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2334-light-blue.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2333",
@@ -5150,13 +6606,20 @@ const products = [
     type: "Мелкоцвет",
     quantity: 64,
     localQuantity: 64,
-    colors: ["желтый", "малиновый", "сиреневый", "фиолетовый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Мелкоцвет» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 64 шт.; доступно 5 оттенков, включая «желтый» и «оранжевый».",
+    description: "Готовая ветка «Мелкоцвет» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 64 шт.; доступно 6 оттенков, включая «белый» и «оранжевый».",
     image: "images/rosa-bukety/141.2333.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-zeleni-melkotsvet-7-golov-1010237-141.2333/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-zeleni-melkotsvet-7-golov-1010237-141.2333/",
+    variants: [
+      { offerId: "107088", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2333-white.jpg", stock: 0 },
+      { offerId: "107089", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2333-yellow.jpg", stock: 20 },
+      { offerId: "107090", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2333-raspberry.jpg", stock: 20 },
+      { offerId: "107092", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2333-lilac.jpg", stock: 6 },
+      { offerId: "107093", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2333-purple.jpg", stock: 4 },
+      { offerId: "107091", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2333-orange.jpg", stock: 14 },
+    ]
   },
   {
     sku: "141.2329",
@@ -5167,13 +6630,24 @@ const products = [
     type: "Бутон розы",
     quantity: 75,
     localQuantity: 75,
-    colors: ["желтый", "сиреневый", "малиновый", "белый", "красно-черный", "нежно-сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Шелк», в наличии в Волгограде 75 шт.; доступно 6 оттенков, включая «желтый» и «нежно-сиреневый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Шелк», в наличии в Волгограде 75 шт.; доступно 10 оттенков, включая «красный» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.2329.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2329/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2329/",
+    variants: [
+      { offerId: "107073", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2329-red.jpg", stock: 0 },
+      { offerId: "107072", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2329-yellow.jpg", stock: 20 },
+      { offerId: "107076", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2329-lilac.jpg", stock: 7 },
+      { offerId: "127301", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2329-raspberry.jpg", stock: 6 },
+      { offerId: "133338", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2329-white.jpg", stock: 1 },
+      { offerId: "107074", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2329-peach.jpg", stock: 0 },
+      { offerId: "126739", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "107075", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2329-pink-combo.jpg", stock: 0 },
+      { offerId: "128594", colorName: "красно-черный", colorHex: "#b52e2e", colorSwatch: "linear-gradient(135deg, #b52e2e, #1f1515)", hexSource: "fallback", img: "images/rosa-bukety/141.2329-red-black.jpg", stock: 20 },
+      { offerId: "135022", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2329-soft-lilac.jpg", stock: 21 },
+    ]
   },
   {
     sku: "141.1873",
@@ -5184,13 +6658,20 @@ const products = [
     type: "Роза",
     quantity: 62,
     localQuantity: 62,
-    colors: ["белый", "желтый", "фиолетовый", "малиновый", "голубой", "розовый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 62 шт.; доступно 6 оттенков, включая «белый» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.1873.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.1873/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.1873/",
+    variants: [
+      { offerId: "107066", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1873-white.jpg", stock: 4 },
+      { offerId: "107068", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1873-yellow.jpg", stock: 20 },
+      { offerId: "107070", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1873-purple.jpg", stock: 4 },
+      { offerId: "135033", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1873-raspberry.jpg", stock: 20 },
+      { offerId: "107067", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1873-light-blue.jpg", stock: 4 },
+      { offerId: "107069", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1873-pink-combo.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.2328",
@@ -5201,13 +6682,15 @@ const products = [
     type: "Ромашка",
     quantity: 20,
     localQuantity: 20,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 33 см, материал «Пластик», в наличии в Волгограде 20 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.2328.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-6-golov-1010237-141.2328/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-6-golov-1010237-141.2328/",
+    variants: [
+      { offerId: "107058", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2328-white.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.2327",
@@ -5218,13 +6701,20 @@ const products = [
     type: "Бутон розы",
     quantity: 22,
     localQuantity: 22,
-    colors: ["красный", "розовый", "желтый", "бордовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Плотный шелк», в наличии в Волгограде 22 шт.; доступно 4 оттенка, включая «красный» и «бордовый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Плотный шелк», в наличии в Волгограде 22 шт.; доступно 6 оттенков, включая «красный» и «бордовый».",
     image: "images/rosa-bukety/141.2327.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-16-golov-1010237-141.2327/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-16-golov-1010237-141.2327/",
+    variants: [
+      { offerId: "107054", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2327-red.jpg", stock: 4 },
+      { offerId: "107055", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2327-pink.jpg", stock: 4 },
+      { offerId: "107056", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2327-blue.jpg", stock: 0 },
+      { offerId: "131611", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2327-yellow.jpg", stock: 9 },
+      { offerId: "132476", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2327-white.jpg", stock: 0 },
+      { offerId: "107053", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2327-burgundy.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.2322",
@@ -5235,13 +6725,21 @@ const products = [
     type: "Бутон розы",
     quantity: 42,
     localQuantity: 42,
-    colors: ["красный", "фиолетовый", "малиновый", "желтый", "оранжевый", "персиковый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 42 шт.; доступно 6 оттенков, включая «красный» и «персиковый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 42 шт.; доступно 7 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.2322.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.2322/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.2322/",
+    variants: [
+      { offerId: "131738", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2322-red.jpg", stock: 5 },
+      { offerId: "107051", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2322-purple.jpg", stock: 10 },
+      { offerId: "128644", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2322-raspberry.jpg", stock: 4 },
+      { offerId: "131739", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2322-yellow.jpg", stock: 15 },
+      { offerId: "135944", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2322-white.jpg", stock: 0 },
+      { offerId: "136782", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2322-orange.jpg", stock: 3 },
+      { offerId: "136784", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2322-peach.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.2359",
@@ -5252,13 +6750,22 @@ const products = [
     type: "Пион",
     quantity: 6,
     localQuantity: 6,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступен оттенок «красный».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступно 8 оттенков, включая «красный» и «темно-малиновый».",
     image: "images/rosa-bukety/141.2359.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-golov-1010237-141.2359/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-golov-1010237-141.2359/",
+    variants: [
+      { offerId: "107047", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2359-red.jpg", stock: 6 },
+      { offerId: "107045", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2359-white.jpg", stock: 0 },
+      { offerId: "107046", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2359-yellow.jpg", stock: 0 },
+      { offerId: "137517", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2359-pink.jpg", stock: 0 },
+      { offerId: "107049", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2359-peach.jpg", stock: 0 },
+      { offerId: "134136", colorName: "ярко-розовый", colorHex: "#ff6666", hexSource: "source", img: "images/rosa-bukety/141.2359-bright-pink.jpg", stock: 0 },
+      { offerId: "107048", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2359-soft-purple.jpg", stock: 0 },
+      { offerId: "127221", colorName: "темно-малиновый", colorHex: "#9c244d", hexSource: "fallback", img: "images/rosa-bukety/141.2359-dark-raspberry.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1922",
@@ -5269,13 +6776,18 @@ const products = [
     type: "Ирис",
     quantity: 34,
     localQuantity: 34,
-    colors: ["желтый", "синий", "сиреневый", "фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ирис» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Атлас», в наличии в Волгограде 34 шт.; доступно 4 оттенка, включая «желтый» и «фиолетовый».",
     image: "images/rosa-bukety/141.1922.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-iris-7-golov-1010237-141.1922/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-iris-7-golov-1010237-141.1922/",
+    variants: [
+      { offerId: "107040", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1922-yellow.jpg", stock: 4 },
+      { offerId: "107041", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1922-blue.jpg", stock: 10 },
+      { offerId: "107042", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1922-lilac.jpg", stock: 10 },
+      { offerId: "107043", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1922-purple.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.2255",
@@ -5286,13 +6798,22 @@ const products = [
     type: "Бутон розы",
     quantity: 45,
     localQuantity: 45,
-    colors: ["красный", "желтый", "фиолетовый", "белый", "бордовый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 45 шт.; доступно 6 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 45 шт.; доступно 8 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.2255.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.2255/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.2255/",
+    variants: [
+      { offerId: "131581", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2255-red.jpg", stock: 8 },
+      { offerId: "107016", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2255-yellow.jpg", stock: 8 },
+      { offerId: "107017", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2255-purple.jpg", stock: 1 },
+      { offerId: "129979", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2255-pink.jpg", stock: 0 },
+      { offerId: "130750", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/color-photo-pending.svg", stock: 10, photoMissing: true },
+      { offerId: "107014", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2255-burgundy.jpg", stock: 8 },
+      { offerId: "107015", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2255-light-blue.jpg", stock: 0 },
+      { offerId: "129980", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2255-orange.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1992",
@@ -5303,13 +6824,19 @@ const products = [
     type: "Георгин",
     quantity: 10,
     localQuantity: 10,
-    colors: ["красный", "малиновый", "розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступно 3 оттенка, включая «красный» и «розовый».",
+    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступно 5 оттенков, включая «красный» и «лимонный».",
     image: "images/rosa-bukety/141.1992.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-5-golov-1010237-141.1992/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-5-golov-1010237-141.1992/",
+    variants: [
+      { offerId: "107008", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1992-red.jpg", stock: 2 },
+      { offerId: "107007", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1992-white.jpg", stock: 0 },
+      { offerId: "107009", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1992-raspberry.jpg", stock: 2 },
+      { offerId: "107010", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1992-pink.jpg", stock: 6 },
+      { offerId: "130032", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.1992-lemon.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1881",
@@ -5320,13 +6847,17 @@ const products = [
     type: "Бутон розы",
     quantity: 14,
     localQuantity: 14,
-    colors: ["белый", "желтый", "красно-белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 44 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступно 3 оттенка, включая «белый» и «красно-белый».",
     image: "images/rosa-bukety/141.1881.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-smeshannaya-buton-rozy-kally-36-golov-1010237-141.1881/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-smeshannaya-buton-rozy-kally-36-golov-1010237-141.1881/",
+    variants: [
+      { offerId: "106994", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1881-white.jpg", stock: 8 },
+      { offerId: "106995", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1881-yellow.jpg", stock: 5 },
+      { offerId: "106996", colorName: "красно-белый", colorHex: "#f4c2bb", hexSource: "fallback", img: "images/rosa-bukety/141.1881-red-white.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1875",
@@ -5337,13 +6868,17 @@ const products = [
     type: "Роза",
     quantity: 6,
     localQuantity: 6,
-    colors: ["красный", "сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 75 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступно 2 оттенка, включая «красный» и «сиреневый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 75 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступно 3 оттенка, включая «красный» и «сиреневый».",
     image: "images/rosa-bukety/141.1875.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-kust-13-vetok-1010237-141.1875/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-kust-13-vetok-1010237-141.1875/",
+    variants: [
+      { offerId: "106991", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1875-red.jpg", stock: 4 },
+      { offerId: "106990", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1875-white.jpg", stock: 0 },
+      { offerId: "106992", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1875-lilac.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.1872",
@@ -5354,13 +6889,15 @@ const products = [
     type: "Пион",
     quantity: 5,
     localQuantity: 5,
-    colors: ["темно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 58 см, материал «Шелк», в наличии в Волгограде 5 шт.; доступен оттенок «темно-розовый».",
     image: "images/rosa-bukety/141.1872.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-15-vetok-1010237-141.1872/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-15-vetok-1010237-141.1872/",
+    variants: [
+      { offerId: "106988", colorName: "темно-розовый", colorHex: "#b14d6d", hexSource: "fallback", img: "images/rosa-bukety/141.1872-dark-pink.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.1871",
@@ -5371,13 +6908,16 @@ const products = [
     type: "Ромашка",
     quantity: 12,
     localQuantity: 12,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 12 шт.; доступен оттенок «белый».",
+    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 12 шт.; доступно 2 оттенка, включая «белый» и «желтый».",
     image: "images/rosa-bukety/141.1871.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-veer-5-golov-3-vetki-1010237-141.1871/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-veer-5-golov-3-vetki-1010237-141.1871/",
+    variants: [
+      { offerId: "106981", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1871-white.jpg", stock: 12 },
+      { offerId: "106982", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1871-yellow.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1869",
@@ -5388,13 +6928,20 @@ const products = [
     type: "Роза",
     quantity: 24,
     localQuantity: 24,
-    colors: ["красный", "белый", "фиолетовый", "желтый", "оранжевый", "голубой"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Шелк», в наличии в Волгограде 24 шт.; доступно 6 оттенков, включая «красный» и «голубой».",
     image: "images/rosa-bukety/141.1869.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-10-golov-1010237-141.1869/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-10-golov-1010237-141.1869/",
+    variants: [
+      { offerId: "106978", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1869-red.jpg", stock: 8 },
+      { offerId: "106977", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1869-white.jpg", stock: 2 },
+      { offerId: "130050", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1869-purple.jpg", stock: 2 },
+      { offerId: "133308", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1869-yellow.jpg", stock: 6 },
+      { offerId: "106979", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1869-orange.jpg", stock: 2 },
+      { offerId: "127270", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1869-light-blue.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.1868",
@@ -5405,13 +6952,15 @@ const products = [
     type: "Роза",
     quantity: 3,
     localQuantity: 3,
-    colors: ["розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 43 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступен оттенок «розовый».",
     image: "images/rosa-bukety/141.1868.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-13-vetok-1010237-141.1868/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-13-vetok-1010237-141.1868/",
+    variants: [
+      { offerId: "106974", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1868-pink.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.1979",
@@ -5422,13 +6971,21 @@ const products = [
     type: "Ирис",
     quantity: 18,
     localQuantity: 18,
-    colors: ["красный", "сиреневый", "фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Ирис» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Плотный шелк», в наличии в Волгограде 18 шт.; доступно 3 оттенка, включая «красный» и «фиолетовый».",
+    description: "Готовая ветка «Ирис» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Плотный шелк», в наличии в Волгограде 18 шт.; доступно 7 оттенков, включая «красный» и «бордовый».",
     image: "images/rosa-bukety/141.1979.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-iris-7-golov-1010237-141.1979/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-iris-7-golov-1010237-141.1979/",
+    variants: [
+      { offerId: "127893", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1979-red.jpg", stock: 4 },
+      { offerId: "106962", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1979-yellow.jpg", stock: 0 },
+      { offerId: "106963", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1979-lilac.jpg", stock: 4 },
+      { offerId: "106964", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1979-purple.jpg", stock: 10 },
+      { offerId: "131619", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1979-blue.jpg", stock: 0 },
+      { offerId: "136685", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1979-white.jpg", stock: 0 },
+      { offerId: "135857", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.1979-burgundy.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1991",
@@ -5439,13 +6996,16 @@ const products = [
     type: "Бутон розы",
     quantity: 12,
     localQuantity: 12,
-    colors: ["красный", "фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 28 см, материал «Шелк», в наличии в Волгограде 12 шт.; доступно 2 оттенка, включая «красный» и «фиолетовый».",
     image: "images/rosa-bukety/141.1991.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-5-vetok-1010237-141.1991/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-5-vetok-1010237-141.1991/",
+    variants: [
+      { offerId: "136700", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1991-red.jpg", stock: 4 },
+      { offerId: "136701", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1991-purple.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.1862",
@@ -5456,13 +7016,21 @@ const products = [
     type: "Хризантема",
     quantity: 36,
     localQuantity: 36,
-    colors: ["красный", "белый", "сиреневый", "розовый", "малиновый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Шелк», в наличии в Волгограде 36 шт.; доступно 6 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Шелк», в наличии в Волгограде 36 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1862.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-kudryavaya-7-golov-1010237-141.1862/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-kudryavaya-7-golov-1010237-141.1862/",
+    variants: [
+      { offerId: "126708", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1862-red.jpg", stock: 6 },
+      { offerId: "106950", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1862-white.jpg", stock: 8 },
+      { offerId: "129287", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1862-yellow.jpg", stock: 0 },
+      { offerId: "130808", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1862-lilac.jpg", stock: 6 },
+      { offerId: "132493", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1862-pink.jpg", stock: 4 },
+      { offerId: "132512", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1862-raspberry.jpg", stock: 4 },
+      { offerId: "135882", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1862-orange.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.1882",
@@ -5473,13 +7041,19 @@ const products = [
     type: "Роза",
     quantity: 21,
     localQuantity: 21,
-    colors: ["желтый", "розовый комбинированный", "темно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 21 шт.; доступно 3 оттенка, включая «желтый» и «темно-розовый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 21 шт.; доступно 5 оттенков, включая «красный» и «темно-розовый».",
     image: "images/rosa-bukety/141.1882.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-15-vetok-1010237-141.1882/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-15-vetok-1010237-141.1882/",
+    variants: [
+      { offerId: "127987", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1882-red.jpg", stock: 0 },
+      { offerId: "106941", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1882-yellow.jpg", stock: 10 },
+      { offerId: "106942", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1882-pink-combo.jpg", stock: 6 },
+      { offerId: "106943", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.1882-lilac-combi.jpg", stock: 0 },
+      { offerId: "106944", colorName: "темно-розовый", colorHex: "#b14d6d", hexSource: "fallback", img: "images/rosa-bukety/141.1882-dark-pink.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.1867",
@@ -5490,13 +7064,19 @@ const products = [
     type: "Роза",
     quantity: 34,
     localQuantity: 34,
-    colors: ["красный", "белый", "желтый", "малиновый", "розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 5 оттенков, включая «красный» и «розовый».",
     image: "images/rosa-bukety/141.1867.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-22-vetki-1010237-141.1867/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-22-vetki-1010237-141.1867/",
+    variants: [
+      { offerId: "106937", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1867-red.jpg", stock: 4 },
+      { offerId: "106935", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1867-white.jpg", stock: 6 },
+      { offerId: "106936", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1867-yellow.jpg", stock: 8 },
+      { offerId: "106938", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1867-raspberry.jpg", stock: 8 },
+      { offerId: "106939", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1867-pink.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.2249",
@@ -5507,13 +7087,17 @@ const products = [
     type: "Астра",
     quantity: 2,
     localQuantity: 2,
-    colors: ["фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Астра» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «фиолетовый».",
+    description: "Готовая ветка «Астра» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступно 3 оттенка, включая «малиновый» и «оранжевый».",
     image: "images/rosa-bukety/141.2249.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-7-golov-1010237-141.2249/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-7-golov-1010237-141.2249/",
+    variants: [
+      { offerId: "106931", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2249-raspberry.jpg", stock: 0 },
+      { offerId: "128542", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2249-purple.jpg", stock: 2 },
+      { offerId: "134073", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2249-orange.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2247",
@@ -5524,13 +7108,19 @@ const products = [
     type: "Роза",
     quantity: 12,
     localQuantity: 12,
-    colors: ["желтый", "сиреневый", "бордовый", "оранжевый", "бело-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 12 шт.; доступно 5 оттенков, включая «желтый» и «бело-розовый».",
     image: "images/rosa-bukety/141.2247.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-ostrokonechnaya-11-golov-1010237-141.2247/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-ostrokonechnaya-11-golov-1010237-141.2247/",
+    variants: [
+      { offerId: "106926", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2247-yellow.jpg", stock: 5 },
+      { offerId: "106928", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2247-lilac.jpg", stock: 2 },
+      { offerId: "106925", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2247-burgundy.jpg", stock: 2 },
+      { offerId: "106927", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2247-orange.jpg", stock: 2 },
+      { offerId: "106924", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2247-white-pink.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2243",
@@ -5541,13 +7131,21 @@ const products = [
     type: "Роза",
     quantity: 22,
     localQuantity: 22,
-    colors: ["красный", "желтый", "малиновый", "розовый", "белый", "нежно-фиолетовый", "нежно-сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 64 см, материал «Велюр», в наличии в Волгограде 22 шт.; доступно 7 оттенков, включая «красный» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.2243.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-s-butonom-9-golov-1010237-141.2243/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-s-butonom-9-golov-1010237-141.2243/",
+    variants: [
+      { offerId: "106919", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2243-red.jpg", stock: 1 },
+      { offerId: "106918", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2243-yellow.jpg", stock: 1 },
+      { offerId: "106920", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2243-raspberry.jpg", stock: 10 },
+      { offerId: "106922", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2243-pink.jpg", stock: 1 },
+      { offerId: "126203", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2243-white.jpg", stock: 2 },
+      { offerId: "106921", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2243-soft-purple.jpg", stock: 6 },
+      { offerId: "126204", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2243-soft-lilac.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2242",
@@ -5558,13 +7156,21 @@ const products = [
     type: "Нарцисс",
     quantity: 41,
     localQuantity: 41,
-    colors: ["красный", "белый", "желтый", "синий", "сиреневый", "фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Атлас», в наличии в Волгограде 41 шт.; доступно 6 оттенков, включая «красный» и «фиолетовый».",
+    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Атлас», в наличии в Волгограде 41 шт.; доступно 7 оттенков, включая «красный» и «малиновый».",
     image: "images/rosa-bukety/141.2242.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-11-golov-1010237-141.2242/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-11-golov-1010237-141.2242/",
+    variants: [
+      { offerId: "106914", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2242-red.jpg", stock: 6 },
+      { offerId: "106912", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2242-white.jpg", stock: 10 },
+      { offerId: "106913", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2242-yellow.jpg", stock: 2 },
+      { offerId: "106915", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2242-blue.jpg", stock: 11 },
+      { offerId: "106916", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2242-lilac.jpg", stock: 4 },
+      { offerId: "129229", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2242-purple.jpg", stock: 8 },
+      { offerId: "131590", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2242-raspberry.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2241",
@@ -5575,13 +7181,20 @@ const products = [
     type: "Хризантема",
     quantity: 160,
     localQuantity: 160,
-    colors: ["красный", "белый", "желтый", "фиолетовый", "бордовый", "чернильный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Шелк», в наличии в Волгограде 160 шт.; доступно 6 оттенков, включая «красный» и «чернильный».",
     image: "images/rosa-bukety/141.2241.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.2241/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-7-golov-1010237-141.2241/",
+    variants: [
+      { offerId: "106908", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2241-red.jpg", stock: 20 },
+      { offerId: "106905", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2241-white.jpg", stock: 24 },
+      { offerId: "106907", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2241-yellow.jpg", stock: 27 },
+      { offerId: "106909", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2241-purple.jpg", stock: 31 },
+      { offerId: "106906", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2241-burgundy.jpg", stock: 27 },
+      { offerId: "106910", colorName: "чернильный", colorHex: "#86756f", hexSource: "source", img: "images/rosa-bukety/141.2241-ink.jpg", stock: 31 },
+    ]
   },
   {
     sku: "141.2240",
@@ -5592,13 +7205,15 @@ const products = [
     type: "Тюльпан",
     quantity: 31,
     localQuantity: 31,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 31 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2240.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-10-golov-1010237-141.2240/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-10-golov-1010237-141.2240/",
+    variants: [
+      { offerId: "106903", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2240-mix.jpg", stock: 31 },
+    ]
   },
   {
     sku: "141.2239",
@@ -5609,13 +7224,17 @@ const products = [
     type: "Орхидея",
     quantity: 100,
     localQuantity: 100,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Пластик», в наличии в Волгограде 100 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Орхидея» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Пластик», в наличии в Волгограде 100 шт.; доступно 3 оттенка, включая «красный» и «бело-кремовый».",
     image: "images/rosa-bukety/141.2239.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-5-golov-1010237-141.2239/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-orkhideya-5-golov-1010237-141.2239/",
+    variants: [
+      { offerId: "138708", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2239-red.jpg", stock: 0 },
+      { offerId: "106901", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2239-mix.jpg", stock: 100 },
+      { offerId: "138590", colorName: "бело-кремовый", colorHex: "#f5ebda", hexSource: "fallback", img: "images/rosa-bukety/141.2239-white-cream.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2316",
@@ -5626,13 +7245,21 @@ const products = [
     type: "Хризантема",
     quantity: 9,
     localQuantity: 9,
-    colors: ["красный", "белый", "сиреневый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 9 шт.; доступно 4 оттенка, включая «красный» и «светло-лимонный».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 9 шт.; доступно 7 оттенков, включая «красный» и «светло-лимонный».",
     image: "images/rosa-bukety/141.2316.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-11-golov-1010237-141.2316/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-11-golov-1010237-141.2316/",
+    variants: [
+      { offerId: "106895", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2316-red.jpg", stock: 2 },
+      { offerId: "106893", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2316-white.jpg", stock: 3 },
+      { offerId: "106894", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2316-yellow.jpg", stock: 0 },
+      { offerId: "106898", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2316-lilac.jpg", stock: 3 },
+      { offerId: "106899", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2316-purple.jpg", stock: 0 },
+      { offerId: "106896", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2316-orange.jpg", stock: 0 },
+      { offerId: "106897", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2316-light-lemon.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2313",
@@ -5643,13 +7270,21 @@ const products = [
     type: "Астра",
     quantity: 32,
     localQuantity: 32,
-    colors: ["сиреневый", "фиолетовый", "красный комби", "лимонный", "оранжевый", "ярко-розовый", "фуксия"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Астра» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 65 см, материал «Атлас», в наличии в Волгограде 32 шт.; доступно 7 оттенков, включая «сиреневый» и «фуксия».",
     image: "images/rosa-bukety/141.2313.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-11-golov-1010237-141.2313/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-astra-11-golov-1010237-141.2313/",
+    variants: [
+      { offerId: "106888", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2313-lilac.jpg", stock: 5 },
+      { offerId: "106889", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2313-purple.jpg", stock: 1 },
+      { offerId: "106885", colorName: "красный комби", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2313-red-combi.jpg", stock: 6 },
+      { offerId: "106886", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2313-lemon.jpg", stock: 5 },
+      { offerId: "106887", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2313-orange.jpg", stock: 5 },
+      { offerId: "106891", colorName: "ярко-розовый", colorHex: "#ff6666", hexSource: "source", img: "images/rosa-bukety/141.2313-bright-pink.jpg", stock: 5 },
+      { offerId: "106890", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.2313-fuchsia.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.2315",
@@ -5660,13 +7295,24 @@ const products = [
     type: "Пион",
     quantity: 3,
     localQuantity: 3,
-    colors: ["лососевый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 77 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступен оттенок «лососевый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 77 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступно 10 оттенков, включая «розовый» и «белый комбинированный».",
     image: "images/rosa-bukety/141.2315.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-11-golov-1010237-141.2315/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-11-golov-1010237-141.2315/",
+    variants: [
+      { offerId: "127294", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2315-pink.jpg", stock: 0 },
+      { offerId: "130843", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2315-lilac.jpg", stock: 0 },
+      { offerId: "132533", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2315-raspberry.jpg", stock: 0 },
+      { offerId: "137619", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2315-yellow.jpg", stock: 0 },
+      { offerId: "390604", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2315-white.jpg", stock: 0 },
+      { offerId: "126730", colorName: "красный комби", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2315-red-combi.jpg", stock: 0 },
+      { offerId: "133364", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2315-light-lemon.jpg", stock: 0 },
+      { offerId: "129308", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.2315-raspberry-combi.jpg", stock: 0 },
+      { offerId: "106880", colorName: "лососевый", colorHex: "#f39b8a", hexSource: "fallback", img: "images/rosa-bukety/141.2315-salmon.jpg", stock: 3 },
+      { offerId: "129303", colorName: "белый комбинированный", colorHex: "#f1ece8", hexSource: "fallback", img: "images/rosa-bukety/141.2315-white-combo.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1963",
@@ -5677,13 +7323,19 @@ const products = [
     type: "Георгин",
     quantity: 4,
     localQuantity: 4,
-    colors: ["малиновый комби", "сиреневый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступно 2 оттенка, включая «малиновый комби» и «сиреневый комби».",
+    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступно 5 оттенков, включая «розовый» и «сиреневый комби».",
     image: "images/rosa-bukety/141.1963.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kustovaya-georgin-5-golov-1010237-141.1963/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kustovaya-georgin-5-golov-1010237-141.1963/",
+    variants: [
+      { offerId: "136807", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1963-pink.jpg", stock: 0 },
+      { offerId: "106877", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1963-peach.jpg", stock: 0 },
+      { offerId: "106875", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.1963-cream.jpg", stock: 0 },
+      { offerId: "106876", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.1963-raspberry-combi.jpg", stock: 2 },
+      { offerId: "106878", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.1963-lilac-combi.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2312",
@@ -5694,13 +7346,21 @@ const products = [
     type: "Бутон розы",
     quantity: 10,
     localQuantity: 10,
-    colors: ["красный", "розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 41 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступно 2 оттенка, включая «красный» и «розовый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 41 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступно 7 оттенков, включая «красный» и «сиреневый».",
     image: "images/rosa-bukety/141.2312.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2312/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2312/",
+    variants: [
+      { offerId: "106865", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2312-red.jpg", stock: 8 },
+      { offerId: "106863", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2312-white.jpg", stock: 0 },
+      { offerId: "106864", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2312-yellow.jpg", stock: 0 },
+      { offerId: "106866", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2312-raspberry.jpg", stock: 0 },
+      { offerId: "106867", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2312-pink.jpg", stock: 2 },
+      { offerId: "106868", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2312-blue.jpg", stock: 0 },
+      { offerId: "106869", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2312-lilac.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.3142",
@@ -5711,13 +7371,21 @@ const products = [
     type: "Крокус",
     quantity: 121,
     localQuantity: 121,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 121 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 121 шт.; доступно 7 оттенков, включая «красный» и «фуксия».",
     image: "images/rosa-bukety/141.3142.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-7-golov-1010237-141.3142/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-7-golov-1010237-141.3142/",
+    variants: [
+      { offerId: "142830", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "142814", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "142825", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "142858", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "142844", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "106861", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.3142-mix.jpg", stock: 121 },
+      { offerId: "142838", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+    ]
   },
   {
     sku: "141.2307",
@@ -5728,13 +7396,21 @@ const products = [
     type: "Роза",
     quantity: 25,
     localQuantity: 25,
-    colors: ["розовый", "персиковый", "бордовый", "кремовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 25 шт.; доступно 4 оттенка, включая «розовый» и «кремовый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 25 шт.; доступно 7 оттенков, включая «белый» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.2307.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2307/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2307/",
+    variants: [
+      { offerId: "132472", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2307-white.jpg", stock: 0 },
+      { offerId: "135854", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2307-pink.jpg", stock: 2 },
+      { offerId: "106859", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2307-peach.jpg", stock: 12 },
+      { offerId: "128564", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2307-burgundy.jpg", stock: 3 },
+      { offerId: "136678", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2307-light-blue.jpg", stock: 0 },
+      { offerId: "133268", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2307-cream.jpg", stock: 8 },
+      { offerId: "106858", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2307-soft-lilac.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2308",
@@ -5745,13 +7421,20 @@ const products = [
     type: "Роза",
     quantity: 26,
     localQuantity: 26,
-    colors: ["красный", "белый", "желтый", "розовый", "синий", "бордовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 58 см, материал «Велюр», в наличии в Волгограде 26 шт.; доступно 6 оттенков, включая «красный» и «бордовый».",
     image: "images/rosa-bukety/141.2308.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.2308/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.2308/",
+    variants: [
+      { offerId: "106854", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2308-red.jpg", stock: 1 },
+      { offerId: "106851", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2308-white.jpg", stock: 4 },
+      { offerId: "106853", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2308-yellow.jpg", stock: 6 },
+      { offerId: "106855", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2308-pink.jpg", stock: 5 },
+      { offerId: "106856", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2308-blue.jpg", stock: 5 },
+      { offerId: "106852", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2308-burgundy.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.1880",
@@ -5762,13 +7445,20 @@ const products = [
     type: "Хризантема",
     quantity: 37,
     localQuantity: 37,
-    colors: ["малиновый", "желтый", "фиолетовый", "оранжевый", "светло-лимонный", "бордовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 37 шт.; доступно 6 оттенков, включая «малиновый» и «бордовый».",
     image: "images/rosa-bukety/141.1880.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-9-vetok-1010237-141.1880/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-9-vetok-1010237-141.1880/",
+    variants: [
+      { offerId: "126261", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1880-raspberry.jpg", stock: 4 },
+      { offerId: "126728", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1880-yellow.jpg", stock: 8 },
+      { offerId: "136749", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1880-purple.jpg", stock: 5 },
+      { offerId: "106847", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1880-orange.jpg", stock: 4 },
+      { offerId: "133328", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.1880-light-lemon.jpg", stock: 10 },
+      { offerId: "135925", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.1880-burgundy.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.1870",
@@ -5779,13 +7469,18 @@ const products = [
     type: "Роза",
     quantity: 34,
     localQuantity: 34,
-    colors: ["желтый", "сиреневый", "фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 3 оттенка, включая «желтый» и «фиолетовый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 4 оттенка, включая «красный» и «фиолетовый».",
     image: "images/rosa-bukety/141.1870.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-veer-5-golov-3-vetki-1010237-141.1870/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-veer-5-golov-3-vetki-1010237-141.1870/",
+    variants: [
+      { offerId: "106843", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1870-red.jpg", stock: 0 },
+      { offerId: "106842", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1870-yellow.jpg", stock: 12 },
+      { offerId: "106844", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1870-lilac.jpg", stock: 12 },
+      { offerId: "106845", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1870-purple.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1866",
@@ -5796,13 +7491,20 @@ const products = [
     type: "Роза",
     quantity: 23,
     localQuantity: 23,
-    colors: ["красный", "желтый", "малиновый", "розовый", "белый", "розовый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 23 шт.; доступно 6 оттенков, включая «красный» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.1866.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-15-vetok-1010237-141.1866/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-15-vetok-1010237-141.1866/",
+    variants: [
+      { offerId: "127971", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1866-red.jpg", stock: 3 },
+      { offerId: "106836", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1866-yellow.jpg", stock: 7 },
+      { offerId: "106837", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1866-raspberry.jpg", stock: 3 },
+      { offerId: "106838", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1866-pink.jpg", stock: 3 },
+      { offerId: "131748", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1866-white.jpg", stock: 5 },
+      { offerId: "106839", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1866-pink-combo.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.1969",
@@ -5813,13 +7515,15 @@ const products = [
     type: "Лютик",
     quantity: 22,
     localQuantity: 22,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лютик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 22 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.1969.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyutik-5-vetok-1010237-141.1969/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyutik-5-vetok-1010237-141.1969/",
+    variants: [
+      { offerId: "106830", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1969-red.jpg", stock: 22 },
+    ]
   },
   {
     sku: "141.1900",
@@ -5830,13 +7534,19 @@ const products = [
     type: "Лилия",
     quantity: 11,
     localQuantity: 11,
-    colors: ["красный", "розовый", "оранжевый", "кремовый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 65 см, материал «Шелк», в наличии в Волгограде 11 шт.; доступно 5 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.1900.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-smeshannaya-liliya-veerom-1010237-141.1900/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-smeshannaya-liliya-veerom-1010237-141.1900/",
+    variants: [
+      { offerId: "106826", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1900-red.jpg", stock: 1 },
+      { offerId: "133370", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1900-pink.jpg", stock: 2 },
+      { offerId: "133369", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1900-orange.jpg", stock: 3 },
+      { offerId: "106827", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.1900-cream.jpg", stock: 3 },
+      { offerId: "136789", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.1900-soft-purple.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.1883",
@@ -5847,13 +7557,18 @@ const products = [
     type: "Анютины глазки",
     quantity: 2,
     localQuantity: 2,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Анютины глазки» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «желтый».",
+    description: "Готовая ветка «Анютины глазки» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступно 4 оттенка, включая «желтый» и «фиолетовый».",
     image: "images/rosa-bukety/141.1883.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-anyutiny-glazki-1010237-141.1883/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-anyutiny-glazki-1010237-141.1883/",
+    variants: [
+      { offerId: "106821", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1883-yellow.jpg", stock: 2 },
+      { offerId: "106822", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1883-raspberry.jpg", stock: 0 },
+      { offerId: "106823", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1883-lilac.jpg", stock: 0 },
+      { offerId: "106824", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1883-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2302",
@@ -5864,13 +7579,16 @@ const products = [
     type: "Гвоздика",
     quantity: 60,
     localQuantity: 60,
-    colors: ["красный", "красный с черным кантом"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Бархат», в наличии в Волгограде 60 шт.; доступно 2 оттенка, включая «красный» и «красный с черным кантом».",
     image: "images/rosa-bukety/141.2302.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-5-golov-1010237-141.2302/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-5-golov-1010237-141.2302/",
+    variants: [
+      { offerId: "106815", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2302-red.jpg", stock: 30 },
+      { offerId: "130112", colorName: "красный с черным кантом", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2302-red-black-trim.jpg", stock: 30 },
+    ]
   },
   {
     sku: "141.2303",
@@ -5881,13 +7599,16 @@ const products = [
     type: "Нарцисс",
     quantity: 10,
     localQuantity: 10,
-    colors: ["желто-оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступен оттенок «желто-оранжевый».",
+    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступно 2 оттенка, включая «желтый» и «желто-оранжевый».",
     image: "images/rosa-bukety/141.2303.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-5-golov-1010237-141.2303/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-5-golov-1010237-141.2303/",
+    variants: [
+      { offerId: "106813", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2303-yellow.jpg", stock: 0 },
+      { offerId: "106812", colorName: "желто-оранжевый", colorHex: "#ffc45c", hexSource: "fallback", img: "images/rosa-bukety/141.2303-yellow-orange.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.2301",
@@ -5898,13 +7619,23 @@ const products = [
     type: "Хризантема",
     quantity: 32,
     localQuantity: 32,
-    colors: ["сиреневый", "желтый", "малиновый", "белый", "оранжевый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 85 см, материал «Шелк», в наличии в Волгограде 32 шт.; доступно 5 оттенков, включая «сиреневый» и «оранжевый».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 85 см, материал «Шелк», в наличии в Волгограде 32 шт.; доступно 9 оттенков, включая «красный» и «бордовый».",
     image: "images/rosa-bukety/141.2301.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-16-golov-1010237-141.2301/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-16-golov-1010237-141.2301/",
+    variants: [
+      { offerId: "106807", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2301-red.jpg", stock: 0 },
+      { offerId: "106808", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2301-blue.jpg", stock: 0 },
+      { offerId: "106809", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2301-lilac.jpg", stock: 13 },
+      { offerId: "130110", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2301-yellow.jpg", stock: 1 },
+      { offerId: "130111", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2301-raspberry.jpg", stock: 5 },
+      { offerId: "136799", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2301-white.jpg", stock: 11 },
+      { offerId: "424484", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "134220", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2301-orange.jpg", stock: 2 },
+      { offerId: "424475", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+    ]
   },
   {
     sku: "141.2299",
@@ -5915,13 +7646,17 @@ const products = [
     type: "Одуванчик",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Одуванчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Одуванчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступно 3 оттенка, включая «красный» и «микс».",
     image: "images/rosa-bukety/141.2299.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-oduvanchik-6-golov-1010237-141.2299/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-oduvanchik-6-golov-1010237-141.2299/",
+    variants: [
+      { offerId: "138459", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2299-red.jpg", stock: 0 },
+      { offerId: "138591", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2299-yellow.jpg", stock: 0 },
+      { offerId: "106804", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2299-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1971",
@@ -5932,13 +7667,19 @@ const products = [
     type: "Бутон розы",
     quantity: 66,
     localQuantity: 66,
-    colors: ["красный", "желтый", "белый", "персиковый", "нежно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 66 шт.; доступно 5 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.1971.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-18-golov-1010237-141.1971/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-18-golov-1010237-141.1971/",
+    variants: [
+      { offerId: "128549", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1971-red.jpg", stock: 16 },
+      { offerId: "106802", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1971-yellow.jpg", stock: 7 },
+      { offerId: "126677", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1971-white.jpg", stock: 20 },
+      { offerId: "135842", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1971-peach.jpg", stock: 5 },
+      { offerId: "129998", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.1971-soft-pink.jpg", stock: 18 },
+    ]
   },
   {
     sku: "141.2298",
@@ -5949,13 +7690,18 @@ const products = [
     type: "Лотос",
     quantity: 20,
     localQuantity: 20,
-    colors: ["микс"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Лотос» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Пластик», в наличии в Волгограде 20 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Лотос» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Пластик», в наличии в Волгограде 20 шт.; доступно 3 оттенка, включая «розовый» и «микс».",
     image: "images/rosa-bukety/141.2298.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lotos-6-golov-1010237-141.2298/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lotos-6-golov-1010237-141.2298/",
+    variants: [
+      { offerId: "427462", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "427464", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "106800", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2298-mix-106800.jpg", stock: 20 },
+      { offerId: "427011", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+    ]
   },
   {
     sku: "141.2296",
@@ -5966,13 +7712,19 @@ const products = [
     type: "Лютик",
     quantity: 10,
     localQuantity: 10,
-    colors: ["красный", "розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Лютик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступно 2 оттенка, включая «красный» и «розовый».",
+    description: "Готовая ветка «Лютик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступно 5 оттенков, включая «красный» и «голубой».",
     image: "images/rosa-bukety/141.2296.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyutik-5-vetok-1010237-141.2296/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-lyutik-5-vetok-1010237-141.2296/",
+    variants: [
+      { offerId: "106797", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2296-red.jpg", stock: 2 },
+      { offerId: "106795", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2296-white.jpg", stock: 0 },
+      { offerId: "106798", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2296-pink.jpg", stock: 8 },
+      { offerId: "134913", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2296-lilac.jpg", stock: 0 },
+      { offerId: "106796", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2296-light-blue.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2291",
@@ -5983,13 +7735,21 @@ const products = [
     type: "Бутон розы",
     quantity: 3,
     localQuantity: 3,
-    colors: ["малиновый", "сиреневый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступно 3 оттенка, включая «малиновый» и «оранжевый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.2291.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2291/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2291/",
+    variants: [
+      { offerId: "106791", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2291-red.jpg", stock: 0 },
+      { offerId: "106790", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2291-yellow.jpg", stock: 0 },
+      { offerId: "106792", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2291-raspberry.jpg", stock: 1 },
+      { offerId: "129263", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2291-white.jpg", stock: 0 },
+      { offerId: "131629", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2291-lilac.jpg", stock: 1 },
+      { offerId: "134107", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2291-pink.jpg", stock: 0 },
+      { offerId: "106793", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2291-orange.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2290",
@@ -6000,13 +7760,21 @@ const products = [
     type: "Бутон розы",
     quantity: 1,
     localQuantity: 1,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «желтый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступно 7 оттенков, включая «красный» и «чернильный».",
     image: "images/rosa-bukety/141.2290.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-16-golov-1010237-141.2290/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-16-golov-1010237-141.2290/",
+    variants: [
+      { offerId: "106785", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2290-red.jpg", stock: 0 },
+      { offerId: "106782", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2290-white.jpg", stock: 0 },
+      { offerId: "106783", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2290-yellow.jpg", stock: 1 },
+      { offerId: "106786", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2290-raspberry.jpg", stock: 0 },
+      { offerId: "106787", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2290-pink.jpg", stock: 0 },
+      { offerId: "106784", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-bukety/141.2290-green.jpg", stock: 0 },
+      { offerId: "106788", colorName: "чернильный", colorHex: "#86756f", hexSource: "source", img: "images/rosa-bukety/141.2290-ink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2286",
@@ -6017,13 +7785,20 @@ const products = [
     type: "Роза",
     quantity: 19,
     localQuantity: 19,
-    colors: ["красный", "желтый", "синий", "персиковый", "розовый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 19 шт.; доступно 5 оттенков, включая «красный» и «розовый комбинированный».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 19 шт.; доступно 6 оттенков, включая «красный» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.2286.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-ostrokonechnaya-11-golov-1010237-141.2286/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-ostrokonechnaya-11-golov-1010237-141.2286/",
+    variants: [
+      { offerId: "106777", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2286-red.jpg", stock: 1 },
+      { offerId: "106775", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2286-white.jpg", stock: 0 },
+      { offerId: "106776", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2286-yellow.jpg", stock: 2 },
+      { offerId: "106780", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2286-blue.jpg", stock: 2 },
+      { offerId: "106778", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2286-peach.jpg", stock: 13 },
+      { offerId: "106779", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2286-pink-combo.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.3137",
@@ -6034,13 +7809,19 @@ const products = [
     type: "Гвоздика",
     quantity: 4,
     localQuantity: 4,
-    colors: ["желтый", "малиновый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступно 2 оттенка, включая «желтый» и «малиновый».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступно 5 оттенков, включая «белый» и «фиолетовый».",
     image: "images/rosa-bukety/141.3137.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-18-golov-1010237-141.3137/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-18-golov-1010237-141.3137/",
+    variants: [
+      { offerId: "106771", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3137-white.jpg", stock: 0 },
+      { offerId: "106773", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.3137-lilac.jpg", stock: 0 },
+      { offerId: "131653", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3137-yellow.jpg", stock: 2 },
+      { offerId: "131662", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.3137-raspberry.jpg", stock: 2 },
+      { offerId: "132505", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3137-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.3134",
@@ -6051,13 +7832,21 @@ const products = [
     type: "Бутон розы",
     quantity: 6,
     localQuantity: 6,
-    colors: ["желтый", "розовый", "сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступно 3 оттенка, включая «желтый» и «сиреневый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 6 шт.; доступно 7 оттенков, включая «красный» и «сиреневый».",
     image: "images/rosa-bukety/141.3134.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-10-golov-1010237-141.3134/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-10-golov-1010237-141.3134/",
+    variants: [
+      { offerId: "106765", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3134-red.jpg", stock: 0 },
+      { offerId: "106763", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3134-white.jpg", stock: 0 },
+      { offerId: "106764", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3134-yellow.jpg", stock: 2 },
+      { offerId: "106766", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.3134-raspberry.jpg", stock: 0 },
+      { offerId: "106767", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.3134-pink.jpg", stock: 3 },
+      { offerId: "106768", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.3134-blue.jpg", stock: 0 },
+      { offerId: "106769", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.3134-lilac.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2283",
@@ -6068,13 +7857,21 @@ const products = [
     type: "Роза",
     quantity: 24,
     localQuantity: 24,
-    colors: ["белый", "желтый", "розовый", "синий", "фиолетовый", "персиковый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 80 см, материал «Атлас», в наличии в Волгограде 24 шт.; доступно 6 оттенков, включая «белый» и «персиковый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 80 см, материал «Атлас», в наличии в Волгограде 24 шт.; доступно 7 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.2283.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-11-golov-1010237-141.2283/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-11-golov-1010237-141.2283/",
+    variants: [
+      { offerId: "106757", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2283-red.jpg", stock: 0 },
+      { offerId: "106755", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2283-white.jpg", stock: 1 },
+      { offerId: "106756", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2283-yellow.jpg", stock: 2 },
+      { offerId: "106759", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2283-pink.jpg", stock: 4 },
+      { offerId: "106760", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2283-blue.jpg", stock: 6 },
+      { offerId: "106761", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2283-purple.jpg", stock: 7 },
+      { offerId: "106758", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2283-peach.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.2282",
@@ -6085,13 +7882,22 @@ const products = [
     type: "Гвоздика",
     quantity: 48,
     localQuantity: 48,
-    colors: ["красный", "желтый", "малиновый", "сиреневый", "белый", "персиковый", "лимонный", "кремовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 58 см, материал «Нетканое полотно», в наличии в Волгограде 48 шт.; доступно 8 оттенков, включая «красный» и «кремовый».",
     image: "images/rosa-bukety/141.2282.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-pervomayskaya-9-golov-1010237-141.2282/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-pervomayskaya-9-golov-1010237-141.2282/",
+    variants: [
+      { offerId: "132542", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2282-red.jpg", stock: 2 },
+      { offerId: "106753", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2282-yellow.jpg", stock: 10 },
+      { offerId: "126265", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2282-raspberry.jpg", stock: 4 },
+      { offerId: "135932", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2282-lilac.jpg", stock: 10 },
+      { offerId: "137633", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2282-white.jpg", stock: 5 },
+      { offerId: "133321", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2282-peach.jpg", stock: 5 },
+      { offerId: "133355", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2282-lemon.jpg", stock: 9 },
+      { offerId: "132520", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2282-cream.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.3129",
@@ -6102,13 +7908,21 @@ const products = [
     type: "Бутон розы",
     quantity: 21,
     localQuantity: 21,
-    colors: ["красный", "желтый", "пудровый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Велюр», в наличии в Волгограде 21 шт.; доступно 3 оттенка, включая «красный» и «пудровый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Велюр», в наличии в Волгограде 21 шт.; доступно 7 оттенков, включая «красный» и «пудровый».",
     image: "images/rosa-bukety/141.3129.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-10-golov-1010237-141.3129/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-10-golov-1010237-141.3129/",
+    variants: [
+      { offerId: "106743", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3129-red.jpg", stock: 7 },
+      { offerId: "106740", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3129-white.jpg", stock: 0 },
+      { offerId: "106742", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3129-yellow.jpg", stock: 11 },
+      { offerId: "128611", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.3129-blue.jpg", stock: 0 },
+      { offerId: "106739", colorName: "бело-малиновый", colorHex: "#f1bdd3", hexSource: "fallback", img: "images/rosa-bukety/141.3129-white-raspberry.jpg", stock: 0 },
+      { offerId: "131691", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.3129-cream.jpg", stock: 0 },
+      { offerId: "106744", colorName: "пудровый", colorHex: "#d9b4a6", hexSource: "fallback", img: "images/rosa-bukety/141.3129-powder.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.1893",
@@ -6119,13 +7933,16 @@ const products = [
     type: "Бутон розы",
     quantity: 4,
     localQuantity: 4,
-    colors: ["желтый", "голубой"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступно 2 оттенка, включая «желтый» и «голубой».",
     image: "images/rosa-bukety/141.1893.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-12-vetok-1010237-141.1893/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-12-vetok-1010237-141.1893/",
+    variants: [
+      { offerId: "106734", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1893-yellow.jpg", stock: 3 },
+      { offerId: "106733", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1893-light-blue.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1886",
@@ -6136,13 +7953,21 @@ const products = [
     type: "Роза",
     quantity: 139,
     localQuantity: 139,
-    colors: ["красный", "желтый", "малиновый", "белый", "голубой", "розовый комбинированный", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 139 шт.; доступно 7 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.1886.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-10-vetok-1010237-141.1886/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-10-vetok-1010237-141.1886/",
+    variants: [
+      { offerId: "106728", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1886-red.jpg", stock: 19 },
+      { offerId: "106727", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1886-yellow.jpg", stock: 20 },
+      { offerId: "106729", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1886-raspberry.jpg", stock: 20 },
+      { offerId: "221401", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1886-white.jpg", stock: 20 },
+      { offerId: "106726", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1886-light-blue.jpg", stock: 20 },
+      { offerId: "106731", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1886-pink-combo.jpg", stock: 20 },
+      { offerId: "106730", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.1886-soft-purple.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1896",
@@ -6153,13 +7978,15 @@ const products = [
     type: "Бутон розы",
     quantity: 1,
     localQuantity: 1,
-    colors: ["голубой"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «голубой».",
     image: "images/rosa-bukety/141.1896.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-18-golov-1010237-141.1896/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-18-golov-1010237-141.1896/",
+    variants: [
+      { offerId: "106719", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1896-light-blue.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1974",
@@ -6170,13 +7997,18 @@ const products = [
     type: "Пион",
     quantity: 10,
     localQuantity: 10,
-    colors: ["красный", "розовый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 31 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступно 3 оттенка, включая «красный» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 31 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступно 4 оттенка, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.1974.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-vetok-1010237-141.1974/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-vetok-1010237-141.1974/",
+    variants: [
+      { offerId: "134161", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1974-red.jpg", stock: 2 },
+      { offerId: "127953", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1974-pink.jpg", stock: 2 },
+      { offerId: "137646", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1974-raspberry.jpg", stock: 0 },
+      { offerId: "134192", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.1974-soft-purple.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.3131",
@@ -6187,13 +8019,21 @@ const products = [
     type: "Бутон розы",
     quantity: 21,
     localQuantity: 21,
-    colors: ["желтый", "фиолетовый", "розовый", "персиковый", "светло-лимонный", "бело-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Нетканое полотно», в наличии в Волгограде 21 шт.; доступно 6 оттенков, включая «желтый» и «бело-розовый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Нетканое полотно», в наличии в Волгограде 21 шт.; доступно 7 оттенков, включая «красный» и «бело-розовый».",
     image: "images/rosa-bukety/141.3131.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-18-golov-1010237-141.3131/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-18-golov-1010237-141.3131/",
+    variants: [
+      { offerId: "127877", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3131-red.jpg", stock: 0 },
+      { offerId: "106715", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3131-yellow.jpg", stock: 5 },
+      { offerId: "129236", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3131-purple.jpg", stock: 4 },
+      { offerId: "134154", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.3131-pink.jpg", stock: 2 },
+      { offerId: "130774", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.3131-peach.jpg", stock: 2 },
+      { offerId: "134083", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.3131-light-lemon.jpg", stock: 1 },
+      { offerId: "132458", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.3131-white-pink.jpg", stock: 7 },
+    ]
   },
   {
     sku: "141.2279",
@@ -6204,13 +8044,20 @@ const products = [
     type: "Ромашка",
     quantity: 26,
     localQuantity: 26,
-    colors: ["красный", "белый", "желтый", "розовый", "сиреневый", "голубой"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Пластик», в наличии в Волгограде 26 шт.; доступно 6 оттенков, включая «красный» и «голубой».",
     image: "images/rosa-bukety/141.2279.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-7-golov-razobrannyy-1010237-141.2279/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-7-golov-razobrannyy-1010237-141.2279/",
+    variants: [
+      { offerId: "106711", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2279-red.jpg", stock: 6 },
+      { offerId: "106708", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2279-white.jpg", stock: 2 },
+      { offerId: "106710", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2279-yellow.jpg", stock: 6 },
+      { offerId: "106712", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2279-pink.jpg", stock: 2 },
+      { offerId: "106713", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2279-lilac.jpg", stock: 8 },
+      { offerId: "106709", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2279-light-blue.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2278",
@@ -6221,13 +8068,23 @@ const products = [
     type: "Бутон розы",
     quantity: 30,
     localQuantity: 30,
-    colors: ["сиреневый", "белый", "бордовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Бархат», в наличии в Волгограде 30 шт.; доступно 3 оттенка, включая «сиреневый» и «бордовый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Бархат», в наличии в Волгограде 30 шт.; доступно 9 оттенков, включая «красный» и «темно-сиреневый».",
     image: "images/rosa-bukety/141.2278.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.2278/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-6-golov-1010237-141.2278/",
+    variants: [
+      { offerId: "134910", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2278-red.jpg", stock: 0 },
+      { offerId: "129220", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2278-lilac.jpg", stock: 10 },
+      { offerId: "133242", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2278-white.jpg", stock: 10 },
+      { offerId: "415156", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "106705", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2278-burgundy.jpg", stock: 10 },
+      { offerId: "415167", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "106706", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2278-soft-pink.jpg", stock: 0 },
+      { offerId: "137516", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2278-cream.jpg", stock: 0 },
+      { offerId: "415163", colorName: "темно-сиреневый", colorHex: "#6b4b88", hexSource: "fallback", img: "images/rosa-bukety/141.2278-dark-lilac.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.3124",
@@ -6238,13 +8095,22 @@ const products = [
     type: "Ромашка",
     quantity: 11,
     localQuantity: 11,
-    colors: ["красный", "малиновый", "розовый", "сиреневый", "фиолетовый", "белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 42 см, материал «Шелк», в наличии в Волгограде 11 шт.; доступно 6 оттенков, включая «красный» и «белый».",
+    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 42 см, материал «Шелк», в наличии в Волгограде 11 шт.; доступно 8 оттенков, включая «красный» и «синий».",
     image: "images/rosa-bukety/141.3124.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-24-golovy-1010237-141.3124/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-24-golovy-1010237-141.3124/",
+    variants: [
+      { offerId: "106683", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3124-red.jpg", stock: 1 },
+      { offerId: "106682", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3124-yellow.jpg", stock: 0 },
+      { offerId: "106684", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.3124-raspberry.jpg", stock: 1 },
+      { offerId: "106685", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.3124-pink.jpg", stock: 2 },
+      { offerId: "106686", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.3124-lilac.jpg", stock: 2 },
+      { offerId: "106687", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3124-purple.jpg", stock: 4 },
+      { offerId: "133348", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3124-white.jpg", stock: 1 },
+      { offerId: "134926", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.3124-blue.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1887",
@@ -6255,13 +8121,21 @@ const products = [
     type: "Роза",
     quantity: 27,
     localQuantity: 27,
-    colors: ["белый", "желтый", "розовый", "сиреневый", "зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 27 шт.; доступно 5 оттенков, включая «белый» и «зеленый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 27 шт.; доступно 7 оттенков, включая «красный» и «зеленый».",
     image: "images/rosa-bukety/141.1887.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.1887/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.1887/",
+    variants: [
+      { offerId: "106677", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1887-red.jpg", stock: 0 },
+      { offerId: "106674", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1887-white.jpg", stock: 1 },
+      { offerId: "106675", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1887-yellow.jpg", stock: 8 },
+      { offerId: "106678", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1887-raspberry.jpg", stock: 0 },
+      { offerId: "106679", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1887-pink.jpg", stock: 4 },
+      { offerId: "106680", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1887-lilac.jpg", stock: 9 },
+      { offerId: "106676", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-bukety/141.1887-green.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.1888",
@@ -6272,13 +8146,20 @@ const products = [
     type: "Роза",
     quantity: 65,
     localQuantity: 65,
-    colors: ["красный", "желтый", "розовый", "фиолетовый", "оранжевый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 65 шт.; доступно 6 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.1888.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.1888/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.1888/",
+    variants: [
+      { offerId: "106668", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1888-red.jpg", stock: 6 },
+      { offerId: "106667", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1888-yellow.jpg", stock: 20 },
+      { offerId: "106671", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1888-pink.jpg", stock: 20 },
+      { offerId: "106672", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1888-purple.jpg", stock: 4 },
+      { offerId: "106670", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1888-orange.jpg", stock: 10 },
+      { offerId: "106669", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.1888-soft-purple.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.1891",
@@ -6289,13 +8170,20 @@ const products = [
     type: "Роза",
     quantity: 11,
     localQuantity: 11,
-    colors: ["красный", "белый", "малиновый", "розовый", "фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 42 см, материал «Шелк», в наличии в Волгограде 11 шт.; доступно 5 оттенков, включая «красный» и «фиолетовый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 42 см, материал «Шелк», в наличии в Волгограде 11 шт.; доступно 6 оттенков, включая «красный» и «фиолетовый».",
     image: "images/rosa-bukety/141.1891.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-smeshannaya-roza-s-kalloy-1010237-141.1891/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-smeshannaya-roza-s-kalloy-1010237-141.1891/",
+    variants: [
+      { offerId: "106661", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1891-red.jpg", stock: 3 },
+      { offerId: "106659", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1891-white.jpg", stock: 2 },
+      { offerId: "106660", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1891-yellow.jpg", stock: 0 },
+      { offerId: "106662", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1891-raspberry.jpg", stock: 1 },
+      { offerId: "106663", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1891-pink.jpg", stock: 2 },
+      { offerId: "106664", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1891-purple.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.1982",
@@ -6306,13 +8194,19 @@ const products = [
     type: "Камелия",
     quantity: 76,
     localQuantity: 76,
-    colors: ["красный", "белый", "желтый", "розовый", "сиреневый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 76 шт.; доступно 5 оттенков, включая «красный» и «сиреневый».",
     image: "images/rosa-bukety/141.1982.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-5-vetok-15-golov-1010237-141.1982/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-5-vetok-15-golov-1010237-141.1982/",
+    variants: [
+      { offerId: "106646", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1982-red.jpg", stock: 16 },
+      { offerId: "106644", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1982-white.jpg", stock: 8 },
+      { offerId: "106645", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1982-yellow.jpg", stock: 6 },
+      { offerId: "106647", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1982-pink.jpg", stock: 26 },
+      { offerId: "106648", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1982-lilac.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1978",
@@ -6323,13 +8217,20 @@ const products = [
     type: "Пион",
     quantity: 32,
     localQuantity: 32,
-    colors: ["красный", "белый", "сиреневый", "персиковый", "нежно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 41 см, материал «Шелк», в наличии в Волгограде 32 шт.; доступно 5 оттенков, включая «красный» и «нежно-розовый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 41 см, материал «Шелк», в наличии в Волгограде 32 шт.; доступно 6 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.1978.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-8-golov-1010237-141.1978/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-8-golov-1010237-141.1978/",
+    variants: [
+      { offerId: "106638", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1978-red.jpg", stock: 3 },
+      { offerId: "106637", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1978-white.jpg", stock: 9 },
+      { offerId: "106641", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1978-lilac.jpg", stock: 4 },
+      { offerId: "106642", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1978-purple.jpg", stock: 0 },
+      { offerId: "106640", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1978-peach.jpg", stock: 10 },
+      { offerId: "106639", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.1978-soft-pink.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.1977",
@@ -6340,13 +8241,19 @@ const products = [
     type: "Пион",
     quantity: 37,
     localQuantity: 37,
-    colors: ["белый", "персиковый", "кремовый", "темно-сиреневый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 37 шт.; доступно 4 оттенка, включая «белый» и «темно-сиреневый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 37 шт.; доступно 5 оттенков, включая «розовый» и «темно-сиреневый».",
     image: "images/rosa-bukety/141.1977.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-smeshannyy-1010237-141.1977/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-smeshannyy-1010237-141.1977/",
+    variants: [
+      { offerId: "106635", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1977-pink.jpg", stock: 0 },
+      { offerId: "127329", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1977-white.jpg", stock: 10 },
+      { offerId: "141671", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1977-peach.jpg", stock: 7 },
+      { offerId: "127330", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.1977-cream.jpg", stock: 10 },
+      { offerId: "127331", colorName: "темно-сиреневый", colorHex: "#6b4b88", hexSource: "fallback", img: "images/rosa-bukety/141.1977-dark-lilac.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1976",
@@ -6357,13 +8264,19 @@ const products = [
     type: "Бутон розы",
     quantity: 29,
     localQuantity: 29,
-    colors: ["красный", "белый", "малиновый", "желтый", "оранжевый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Плотный шелк», в наличии в Волгограде 29 шт.; доступно 5 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1976.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-s-rosoy-14-golov-1010237-141.1976/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-s-rosoy-14-golov-1010237-141.1976/",
+    variants: [
+      { offerId: "106632", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1976-red.jpg", stock: 5 },
+      { offerId: "106631", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1976-white.jpg", stock: 8 },
+      { offerId: "106633", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1976-raspberry.jpg", stock: 6 },
+      { offerId: "132581", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1976-yellow.jpg", stock: 5 },
+      { offerId: "126761", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1976-orange.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.1980",
@@ -6374,13 +8287,22 @@ const products = [
     type: "Гладиолус",
     quantity: 60,
     localQuantity: 60,
-    colors: ["розовый", "белый", "фуксия", "кремовый", "Темно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гладиолус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Шелк», в наличии в Волгограде 60 шт.; доступно 5 оттенков, включая «розовый» и «Темно-фиолетовый».",
+    description: "Готовая ветка «Гладиолус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Шелк», в наличии в Волгограде 60 шт.; доступно 8 оттенков, включая «красный» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.1980.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gladiolus-5-vetok-1010237-141.1980/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gladiolus-5-vetok-1010237-141.1980/",
+    variants: [
+      { offerId: "127328", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1980-red.jpg", stock: 0 },
+      { offerId: "132473", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1980-pink.jpg", stock: 18 },
+      { offerId: "135975", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1980-white.jpg", stock: 8 },
+      { offerId: "135981", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1980-light-blue.jpg", stock: 0 },
+      { offerId: "106629", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.1980-fuchsia.jpg", stock: 14 },
+      { offerId: "133269", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.1980-cream.jpg", stock: 16 },
+      { offerId: "128673", colorName: "Темно-фиолетовый", colorHex: "#5b3a8c", hexSource: "fallback", img: "images/rosa-bukety/141.1980-dark-purple.jpg", stock: 4 },
+      { offerId: "130036", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1980-purple-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1972",
@@ -6391,13 +8313,15 @@ const products = [
     type: "Сакура",
     quantity: 1,
     localQuantity: 1,
-    colors: ["малиновый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Сакура» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 102 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «малиновый».",
     image: "images/rosa-bukety/141.1972.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sakura-30-vetok-1010237-141.1972/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sakura-30-vetok-1010237-141.1972/",
+    variants: [
+      { offerId: "132529", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1972-raspberry.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2275",
@@ -6408,13 +8332,20 @@ const products = [
     type: "Гербера",
     quantity: 35,
     localQuantity: 35,
-    colors: ["красный", "белый", "желтый", "сиреневый", "фиолетовый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 35 шт.; доступно 6 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.2275.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-7-golov-1010237-141.2275/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-7-golov-1010237-141.2275/",
+    variants: [
+      { offerId: "106621", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2275-red.jpg", stock: 8 },
+      { offerId: "106619", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2275-white.jpg", stock: 4 },
+      { offerId: "106620", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2275-yellow.jpg", stock: 4 },
+      { offerId: "106623", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2275-lilac.jpg", stock: 9 },
+      { offerId: "106624", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2275-purple.jpg", stock: 5 },
+      { offerId: "106622", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2275-orange.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.1968",
@@ -6425,13 +8356,20 @@ const products = [
     type: "Калла",
     quantity: 2,
     localQuantity: 2,
-    colors: ["оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Калла» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Латекс», в наличии в Волгограде 2 шт.; доступен оттенок «оранжевый».",
+    description: "Готовая ветка «Калла» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Латекс», в наличии в Волгограде 2 шт.; доступно 6 оттенков, включая «белый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.1968.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-lateks-9-golov-1010237-141.1968/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-lateks-9-golov-1010237-141.1968/",
+    variants: [
+      { offerId: "106611", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1968-white.jpg", stock: 0 },
+      { offerId: "106612", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1968-yellow.jpg", stock: 0 },
+      { offerId: "106616", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1968-purple.jpg", stock: 0 },
+      { offerId: "106615", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1968-orange.jpg", stock: 2 },
+      { offerId: "126674", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1968-mix.jpg", stock: 0 },
+      { offerId: "130116", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.1968-soft-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1967",
@@ -6442,13 +8380,15 @@ const products = [
     type: "Антуриум",
     quantity: 20,
     localQuantity: 20,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Антуриум» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Латекс», в наличии в Волгограде 20 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1967.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-anturium-9-golov-1010237-141.1967/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-anturium-9-golov-1010237-141.1967/",
+    variants: [
+      { offerId: "106609", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1967-mix.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1955",
@@ -6459,13 +8399,16 @@ const products = [
     type: "Ромашка",
     quantity: 40,
     localQuantity: 40,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 44 см, материал «Нетканое полотно», в наличии в Волгограде 40 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.1955.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-18-vetok-1010237-141.1955/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-18-vetok-1010237-141.1955/",
+    variants: [
+      { offerId: "106597", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1955-white-106597.jpg", stock: 0 },
+      { offerId: "133314", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1955-white-133314.jpg", stock: 40 },
+    ]
   },
   {
     sku: "141.1945",
@@ -6476,13 +8419,15 @@ const products = [
     type: "Василек",
     quantity: 200,
     localQuantity: 200,
-    colors: ["синий"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Василек» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 44 см, материал «Шелк», в наличии в Волгограде 200 шт.; доступен оттенок «синий».",
     image: "images/rosa-bukety/141.1945.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-vasilek-7-golov-1010237-141.1945/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-vasilek-7-golov-1010237-141.1945/",
+    variants: [
+      { offerId: "106593", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1945-blue.jpg", stock: 200 },
+    ]
   },
   {
     sku: "141.1940",
@@ -6493,13 +8438,15 @@ const products = [
     type: "Бубенчик",
     quantity: 161,
     localQuantity: 161,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бубенчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Нетканое полотно», в наличии в Волгограде 161 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1940.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bubenchik-6-golov-1010237-141.1940/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bubenchik-6-golov-1010237-141.1940/",
+    variants: [
+      { offerId: "106589", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1940-mix.jpg", stock: 161 },
+    ]
   },
   {
     sku: "141.1939",
@@ -6510,13 +8457,15 @@ const products = [
     type: "Клематис",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Клематис» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Нетканое полотно», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1939.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-klematis-5-golov-1010237-141.1939/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-klematis-5-golov-1010237-141.1939/",
+    variants: [
+      { offerId: "106587", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1939-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1932",
@@ -6527,13 +8476,15 @@ const products = [
     type: "Бутон розы",
     quantity: 15,
     localQuantity: 15,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Нетканое полотно», в наличии в Волгограде 15 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1932.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-12-golov-1010237-141.1932/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-12-golov-1010237-141.1932/",
+    variants: [
+      { offerId: "106577", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1932-mix.jpg", stock: 15 },
+    ]
   },
   {
     sku: "141.1931",
@@ -6544,13 +8495,15 @@ const products = [
     type: "Бутон розы",
     quantity: 282,
     localQuantity: 282,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Шелк», в наличии в Волгограде 282 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1931.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-vetok-1010237-141.1931/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-vetok-1010237-141.1931/",
+    variants: [
+      { offerId: "106575", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1931-mix.jpg", stock: 282 },
+    ]
   },
   {
     sku: "141.1930",
@@ -6561,13 +8514,15 @@ const products = [
     type: "Хризантема",
     quantity: 28,
     localQuantity: 28,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Нетканое полотно», в наличии в Волгограде 28 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1930.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-13-vetok-1010237-141.1930/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-13-vetok-1010237-141.1930/",
+    variants: [
+      { offerId: "106573", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1930-mix.jpg", stock: 28 },
+    ]
   },
   {
     sku: "141.1929",
@@ -6578,13 +8533,15 @@ const products = [
     type: "Роза",
     quantity: 70,
     localQuantity: 70,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37.5 см, материал «Нетканое полотно», в наличии в Волгограде 70 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1929.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-13-vetok-1010237-141.1929/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-13-vetok-1010237-141.1929/",
+    variants: [
+      { offerId: "106571", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1929-mix.jpg", stock: 70 },
+    ]
   },
   {
     sku: "141.1925",
@@ -6595,13 +8552,15 @@ const products = [
     type: "Нарцисс",
     quantity: 441,
     localQuantity: 441,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 441 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1925.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-6-golov-1010237-141.1925/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-6-golov-1010237-141.1925/",
+    variants: [
+      { offerId: "106569", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1925-mix.jpg", stock: 441 },
+    ]
   },
   {
     sku: "141.1924",
@@ -6612,13 +8571,15 @@ const products = [
     type: "Гвоздика",
     quantity: 96,
     localQuantity: 96,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Шелк», в наличии в Волгограде 96 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1924.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-s-visyulkami-9-vetok-1010237-141.1924/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-s-visyulkami-9-vetok-1010237-141.1924/",
+    variants: [
+      { offerId: "106567", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1924-mix.jpg", stock: 96 },
+    ]
   },
   {
     sku: "141.1876",
@@ -6629,13 +8590,15 @@ const products = [
     type: "Ромашка",
     quantity: 81,
     localQuantity: 81,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 81 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1876.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-6-golov-1010237-141.1876/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-6-golov-1010237-141.1876/",
+    variants: [
+      { offerId: "106557", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1876-mix.jpg", stock: 81 },
+    ]
   },
   {
     sku: "141.1853",
@@ -6646,13 +8609,15 @@ const products = [
     type: "Бубенчик",
     quantity: 220,
     localQuantity: 220,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бубенчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Бархат», в наличии в Волгограде 220 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.1853.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bubenchik-barkhatnyy-7-golov-1010237-141.1853/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bubenchik-barkhatnyy-7-golov-1010237-141.1853/",
+    variants: [
+      { offerId: "106552", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1853-red.jpg", stock: 220 },
+    ]
   },
   {
     sku: "141.3650",
@@ -6663,13 +8628,15 @@ const products = [
     type: "Бутон розы",
     quantity: 1,
     localQuantity: 1,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 25 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.3650.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-butony-roz-18-golov-svyazka-1010237-141.3650/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-butony-roz-18-golov-svyazka-1010237-141.3650/",
+    variants: [
+      { offerId: "106542", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3650-white.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2256",
@@ -6680,13 +8647,16 @@ const products = [
     type: "Ромашка",
     quantity: 169,
     localQuantity: 169,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Пластик», в наличии в Волгограде 169 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Пластик», в наличии в Волгограде 169 шт.; доступно 2 оттенка, включая «белый» и «микс».",
     image: "images/rosa-bukety/141.2256.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-6-golov-1010237-141.2256/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-6-golov-1010237-141.2256/",
+    variants: [
+      { offerId: "106538", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2256-white.jpg", stock: 0 },
+      { offerId: "106537", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2256-mix.jpg", stock: 169 },
+    ]
   },
   {
     sku: "141.1793",
@@ -6697,13 +8667,19 @@ const products = [
     type: "Роза",
     quantity: 8,
     localQuantity: 8,
-    colors: ["розовый", "персиковый", "желтый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 3 оттенка, включая «розовый» и «желтый комбинированный».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 8 шт.; доступно 5 оттенков, включая «красный» и «желтый комбинированный».",
     image: "images/rosa-bukety/141.1793.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-5-vetok-1010237-141.1793/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-5-vetok-1010237-141.1793/",
+    variants: [
+      { offerId: "106533", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1793-red.jpg", stock: 0 },
+      { offerId: "106535", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1793-lilac.jpg", stock: 0 },
+      { offerId: "133236", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1793-pink.jpg", stock: 4 },
+      { offerId: "106534", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1793-peach.jpg", stock: 1 },
+      { offerId: "106532", colorName: "желтый комбинированный", colorHex: "#ffd43b", hexSource: "fallback", img: "images/rosa-bukety/141.1793-yellow-combined.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.3094",
@@ -6714,13 +8690,15 @@ const products = [
     type: "Георгин",
     quantity: 1,
     localQuantity: 1,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.3094.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.3094/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.3094/",
+    variants: [
+      { offerId: "106528", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.3094-mix.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1660",
@@ -6731,13 +8709,21 @@ const products = [
     type: "Пион",
     quantity: 54,
     localQuantity: 54,
-    colors: ["красный", "желтый", "белый", "сиреневый", "малиновый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 54 шт.; доступно 6 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 54 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1660.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.1660/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.1660/",
+    variants: [
+      { offerId: "131560", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1660-red.jpg", stock: 10 },
+      { offerId: "106526", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1660-pink.jpg", stock: 0 },
+      { offerId: "126190", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1660-yellow.jpg", stock: 6 },
+      { offerId: "126643", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1660-white.jpg", stock: 17 },
+      { offerId: "127202", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1660-lilac.jpg", stock: 4 },
+      { offerId: "134876", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1660-raspberry.jpg", stock: 11 },
+      { offerId: "132419", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1660-orange.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2169",
@@ -6748,13 +8734,15 @@ const products = [
     type: "Хризантема",
     quantity: 315,
     localQuantity: 315,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 315 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2169.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-na-liste-5-golov-razobrannyy-1010237-141.2169/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-na-liste-5-golov-razobrannyy-1010237-141.2169/",
+    variants: [
+      { offerId: "106503", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2169-mix.jpg", stock: 315 },
+    ]
   },
   {
     sku: "141.1556",
@@ -6765,13 +8753,21 @@ const products = [
     type: "Георгин",
     quantity: 110,
     localQuantity: 110,
-    colors: ["красный", "малиновый", "желтый", "белый", "фиолетовый", "синий", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Атлас», в наличии в Волгограде 110 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1556.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-9-golov-1010237-141.1556/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-9-golov-1010237-141.1556/",
+    variants: [
+      { offerId: "137440", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1556-red.jpg", stock: 20 },
+      { offerId: "106501", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1556-raspberry.jpg", stock: 14 },
+      { offerId: "128461", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1556-yellow.jpg", stock: 16 },
+      { offerId: "129905", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1556-white.jpg", stock: 16 },
+      { offerId: "131512", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1556-purple.jpg", stock: 18 },
+      { offerId: "133995", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1556-blue.jpg", stock: 14 },
+      { offerId: "128462", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1556-orange.jpg", stock: 12 },
+    ]
   },
   {
     sku: "141.1523",
@@ -6782,13 +8778,15 @@ const products = [
     type: "Бубенчик",
     quantity: 33,
     localQuantity: 33,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бубенчик» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 33 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1523.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bubenchik-5-golov-1010237-141.1523/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-bubenchik-5-golov-1010237-141.1523/",
+    variants: [
+      { offerId: "106499", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1523-mix.jpg", stock: 33 },
+    ]
   },
   {
     sku: "141.1461",
@@ -6799,13 +8797,15 @@ const products = [
     type: "Фиалка",
     quantity: 480,
     localQuantity: 480,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Фиалка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 25 см, материал «Атлас», в наличии в Волгограде 480 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1461.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-fialki-atlasnoy-12-golov-1010237-141.1461/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-fialki-atlasnoy-12-golov-1010237-141.1461/",
+    variants: [
+      { offerId: "106487", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1461-mix.jpg", stock: 480 },
+    ]
   },
   {
     sku: "141.1329",
@@ -6816,13 +8816,15 @@ const products = [
     type: "Гербера",
     quantity: 141,
     localQuantity: 141,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Атлас», в наличии в Волгограде 141 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1329.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-s-serebryanoy-tychinkoy-10-golov-1010237-141.1329/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-s-serebryanoy-tychinkoy-10-golov-1010237-141.1329/",
+    variants: [
+      { offerId: "106477", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1329-mix.jpg", stock: 141 },
+    ]
   },
   {
     sku: "141.1314",
@@ -6833,13 +8835,15 @@ const products = [
     type: "Смешанный",
     quantity: 1,
     localQuantity: 1,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка из букетной коллекции Rosa Santana — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Атлас», в наличии в Волгограде 1 шт.; доступен оттенок «желтый».",
     image: "images/rosa-bukety/141.1314.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-36-golov-1010237-141.1314/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-36-golov-1010237-141.1314/",
+    variants: [
+      { offerId: "106475", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1314-yellow.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1095",
@@ -6850,13 +8854,15 @@ const products = [
     type: "Роза",
     quantity: 120,
     localQuantity: 120,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 24 см, материал «Пластик», в наличии в Волгограде 120 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1095.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-malaya-roza-5-golov-1010237-141.1095/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-malaya-roza-5-golov-1010237-141.1095/",
+    variants: [
+      { offerId: "106459", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1095-mix.jpg", stock: 120 },
+    ]
   },
   {
     sku: "141.854",
@@ -6867,13 +8873,15 @@ const products = [
     type: "Мак",
     quantity: 3,
     localQuantity: 3,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Мак» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.854.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-mak-13-vetok-1010237-141.854/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-mak-13-vetok-1010237-141.854/",
+    variants: [
+      { offerId: "106457", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.854-red.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.2258",
@@ -6884,13 +8892,15 @@ const products = [
     type: "Ромашка",
     quantity: 44,
     localQuantity: 44,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 44 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2258.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-6-golov-s-melkotsvetom-1010237-141.2258/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-6-golov-s-melkotsvetom-1010237-141.2258/",
+    variants: [
+      { offerId: "106432", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2258-mix.jpg", stock: 44 },
+    ]
   },
   {
     sku: "141.2234",
@@ -6901,13 +8911,20 @@ const products = [
     type: "Хризантема",
     quantity: 34,
     localQuantity: 34,
-    colors: ["белый", "желтый", "синий", "сиреневый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 5 оттенков, включая «белый» и «светло-лимонный».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 6 оттенков, включая «белый» и «светло-лимонный».",
     image: "images/rosa-bukety/141.2234.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-9-golov-1010237-141.2234/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-9-golov-1010237-141.2234/",
+    variants: [
+      { offerId: "106424", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2234-white.jpg", stock: 1 },
+      { offerId: "106425", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2234-yellow.jpg", stock: 1 },
+      { offerId: "106427", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2234-raspberry.jpg", stock: 0 },
+      { offerId: "106429", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2234-blue.jpg", stock: 17 },
+      { offerId: "106430", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2234-lilac.jpg", stock: 1 },
+      { offerId: "106428", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2234-light-lemon.jpg", stock: 14 },
+    ]
   },
   {
     sku: "141.3443",
@@ -6918,13 +8935,27 @@ const products = [
     type: "Гладиолус",
     quantity: 27,
     localQuantity: 27,
-    colors: ["красный", "сиреневый", "фиолетовый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гладиолус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 70 см, материал «Шелк», в наличии в Волгограде 27 шт.; доступно 4 оттенка, включая «красный» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Гладиолус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 70 см, материал «Шелк», в наличии в Волгограде 27 шт.; доступно 13 оттенков, включая «красный» и «лососевый».",
     image: "images/rosa-bukety/141.3443.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gladiolus-5-vetok-1010237-141.3443/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gladiolus-5-vetok-1010237-141.3443/",
+    variants: [
+      { offerId: "106414", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3443-red.jpg", stock: 10 },
+      { offerId: "106413", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3443-yellow.jpg", stock: 0 },
+      { offerId: "106415", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.3443-raspberry.jpg", stock: 0 },
+      { offerId: "106419", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.3443-pink.jpg", stock: 0 },
+      { offerId: "106421", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.3443-lilac.jpg", stock: 2 },
+      { offerId: "106422", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3443-purple.jpg", stock: 7 },
+      { offerId: "106418", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.3443-peach.jpg", stock: 0 },
+      { offerId: "106420", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.3443-light-lemon.jpg", stock: 0 },
+      { offerId: "134014", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.3443-soft-pink.jpg", stock: 0 },
+      { offerId: "135784", colorName: "бело-малиновый", colorHex: "#f1bdd3", hexSource: "fallback", img: "images/rosa-bukety/141.3443-white-raspberry.jpg", stock: 0 },
+      { offerId: "106416", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.3443-soft-purple.jpg", stock: 8 },
+      { offerId: "106417", colorName: "оранжевый комби", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.3443-orange-combi.jpg", stock: 0 },
+      { offerId: "138286", colorName: "лососевый", colorHex: "#f39b8a", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+    ]
   },
   {
     sku: "141.1467",
@@ -6935,13 +8966,15 @@ const products = [
     type: "Фиалка",
     quantity: 500,
     localQuantity: 500,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Фиалка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 25 см, материал «Шелк», в наличии в Волгограде 500 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1467.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-fialki-5-golov-na-provoloke-1010237-141.1467/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-fialki-5-golov-na-provoloke-1010237-141.1467/",
+    variants: [
+      { offerId: "106409", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1467-mix.jpg", stock: 500 },
+    ]
   },
   {
     sku: "141.2208",
@@ -6952,13 +8985,20 @@ const products = [
     type: "Бутон розы",
     quantity: 2,
     localQuantity: 2,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Бархат», в наличии в Волгограде 2 шт.; доступен оттенок «желтый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Бархат», в наличии в Волгограде 2 шт.; доступно 6 оттенков, включая «красный» и «темно-малиновый».",
     image: "images/rosa-bukety/141.2208.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2208/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2208/",
+    variants: [
+      { offerId: "106400", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2208-red.jpg", stock: 0 },
+      { offerId: "106399", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2208-yellow.jpg", stock: 2 },
+      { offerId: "106403", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2208-purple.jpg", stock: 0 },
+      { offerId: "106401", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2208-light-lemon.jpg", stock: 0 },
+      { offerId: "136634", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2208-burgundy.jpg", stock: 0 },
+      { offerId: "106402", colorName: "темно-малиновый", colorHex: "#9c244d", hexSource: "fallback", img: "images/rosa-bukety/141.2208-dark-raspberry.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1631",
@@ -6969,13 +9009,16 @@ const products = [
     type: "Роза",
     quantity: 3,
     localQuantity: 3,
-    colors: ["оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступен оттенок «оранжевый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 3 шт.; доступно 2 оттенка, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1631.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-18-vetok-1010237-141.1631/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-18-vetok-1010237-141.1631/",
+    variants: [
+      { offerId: "106394", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1631-red.jpg", stock: 0 },
+      { offerId: "106396", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1631-orange.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.3019",
@@ -6986,13 +9029,15 @@ const products = [
     type: "Хризантема",
     quantity: 210,
     localQuantity: 210,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 210 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.3019.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-6-golov-razobrannyy-1010237-141.3019/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-6-golov-razobrannyy-1010237-141.3019/",
+    variants: [
+      { offerId: "106391", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.3019-mix.jpg", stock: 210 },
+    ]
   },
   {
     sku: "141.749",
@@ -7003,13 +9048,15 @@ const products = [
     type: "Фиалка",
     quantity: 300,
     localQuantity: 300,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Фиалка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 25 см, материал «Атлас», в наличии в Волгограде 300 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.749.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-fialki-7-golov-1010237-141.749/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-fialki-7-golov-1010237-141.749/",
+    variants: [
+      { offerId: "106377", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.749-mix.jpg", stock: 300 },
+    ]
   },
   {
     sku: "141.4006",
@@ -7020,13 +9067,27 @@ const products = [
     type: "Пион",
     quantity: 7,
     localQuantity: 7,
-    colors: ["красный", "малиновый", "розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Шелк», в наличии в Волгограде 7 шт.; доступно 3 оттенка, включая «красный» и «розовый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 68 см, материал «Шелк», в наличии в Волгограде 7 шт.; доступно 13 оттенков, включая «красный» и «сиреневый комби».",
     image: "images/rosa-bukety/141.4006.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-8-golov-1010237-141.4006/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-8-golov-1010237-141.4006/",
+    variants: [
+      { offerId: "106369", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4006-red.jpg", stock: 4 },
+      { offerId: "106368", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.4006-yellow.jpg", stock: 0 },
+      { offerId: "106370", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.4006-raspberry.jpg", stock: 1 },
+      { offerId: "106371", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.4006-pink.jpg", stock: 2 },
+      { offerId: "106372", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.4006-lilac.jpg", stock: 0 },
+      { offerId: "132404", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.4006-white.jpg", stock: 0 },
+      { offerId: "133195", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.4006-purple.jpg", stock: 0 },
+      { offerId: "135769", colorName: "красный комби", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.4006-red-combi.jpg", stock: 0 },
+      { offerId: "130120", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "137649", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "106373", colorName: "чернильный", colorHex: "#86756f", hexSource: "source", img: "images/rosa-bukety/141.4006-ink.jpg", stock: 0 },
+      { offerId: "129361", colorName: "темно-малиновый", colorHex: "#9c244d", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "137468", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.4006-lilac-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2116",
@@ -7035,15 +9096,17 @@ const products = [
     size: "80 см",
     material: "Атлас",
     type: "Роза",
-    quantity: 78,
-    localQuantity: 78,
-    colors: ["микс"],
+    quantity: 66,
+    localQuantity: 66,
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 80 см, материал «Атлас», в наличии в Волгограде 78 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 80 см, материал «Атлас», в наличии в Волгограде 66 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2116.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2116/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2116/",
+    variants: [
+      { offerId: "106366", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2116-mix.jpg", stock: 66 },
+    ]
   },
   {
     sku: "141.2085",
@@ -7054,13 +9117,15 @@ const products = [
     type: "Бутон розы",
     quantity: 108,
     localQuantity: 108,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 108 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2085.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2085/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2085/",
+    variants: [
+      { offerId: "106364", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2085-mix.jpg", stock: 108 },
+    ]
   },
   {
     sku: "141.3621",
@@ -7071,13 +9136,15 @@ const products = [
     type: "Камелия",
     quantity: 1,
     localQuantity: 1,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.3621.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-1010237-141.3621/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-1010237-141.3621/",
+    variants: [
+      { offerId: "127848", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3621-white.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.2098",
@@ -7088,13 +9155,15 @@ const products = [
     type: "Бутон розы",
     quantity: 32,
     localQuantity: 32,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 32 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2098.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-5-golov-s-melkotsvetom-1010237-141.2098/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-5-golov-s-melkotsvetom-1010237-141.2098/",
+    variants: [
+      { offerId: "106340", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2098-mix.jpg", stock: 32 },
+    ]
   },
   {
     sku: "141.1325",
@@ -7105,13 +9174,21 @@ const products = [
     type: "Камелия",
     quantity: 101,
     localQuantity: 101,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 28 см, материал «Шелк», в наличии в Волгограде 101 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 28 см, материал «Шелк», в наличии в Волгограде 101 шт.; доступно 7 оттенков, включая «красный» и «микс».",
     image: "images/rosa-bukety/141.1325.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-7-golov-1010237-141.1325/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-7-golov-1010237-141.1325/",
+    variants: [
+      { offerId: "127174", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1325-red.jpg", stock: 0 },
+      { offerId: "126162", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1325-white.jpg", stock: 0 },
+      { offerId: "127790", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1325-raspberry.jpg", stock: 0 },
+      { offerId: "130669", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1325-yellow.jpg", stock: 0 },
+      { offerId: "134818", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1325-pink.jpg", stock: 0 },
+      { offerId: "136626", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1325-lilac.jpg", stock: 0 },
+      { offerId: "106338", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1325-mix.jpg", stock: 101 },
+    ]
   },
   {
     sku: "141.1304",
@@ -7122,13 +9199,21 @@ const products = [
     type: "Маргаритка",
     quantity: 14,
     localQuantity: 14,
-    colors: ["красный", "оранжевый", "малиновый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Маргаритка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступно 3 оттенка, включая «красный» и «малиновый комби».",
+    description: "Готовая ветка «Маргаритка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступно 7 оттенков, включая «красный» и «желтый комби».",
     image: "images/rosa-bukety/141.1304.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-margaritka-12-vetok-1010237-141.1304/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-margaritka-12-vetok-1010237-141.1304/",
+    variants: [
+      { offerId: "106333", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1304-red.jpg", stock: 6 },
+      { offerId: "106331", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1304-white.jpg", stock: 0 },
+      { offerId: "106332", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1304-yellow.jpg", stock: 0 },
+      { offerId: "106336", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1304-purple.jpg", stock: 0 },
+      { offerId: "106335", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1304-orange.jpg", stock: 2 },
+      { offerId: "106334", colorName: "малиновый комби", colorHex: "#cc3366", hexSource: "fallback", img: "images/rosa-bukety/141.1304-raspberry-combi.jpg", stock: 6 },
+      { offerId: "131502", colorName: "желтый комби", colorHex: "#f6a34c", hexSource: "source", img: "images/rosa-bukety/141.1304-yellow-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1182",
@@ -7139,13 +9224,15 @@ const products = [
     type: "Крокус",
     quantity: 16,
     localQuantity: 16,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 21 см, материал «Шелк», в наличии в Волгограде 16 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1182.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-krokusa-7-golov-1010237-141.1182/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sadilka-krokusa-7-golov-1010237-141.1182/",
+    variants: [
+      { offerId: "106329", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1182-mix.jpg", stock: 16 },
+    ]
   },
   {
     sku: "141.458",
@@ -7156,13 +9243,15 @@ const products = [
     type: "Бутон розы",
     quantity: 321,
     localQuantity: 321,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Шелк», в наличии в Волгограде 321 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.458.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-butony-roz-s-listom-7-golov-1010237-141.458/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-butony-roz-s-listom-7-golov-1010237-141.458/",
+    variants: [
+      { offerId: "106321", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.458-mix.jpg", stock: 321 },
+    ]
   },
   {
     sku: "141.533",
@@ -7173,13 +9262,15 @@ const products = [
     type: "Ромашка",
     quantity: 81,
     localQuantity: 81,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Пластик», в наличии в Волгограде 81 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.533.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-s-listom-7-golov-1010237-141.533/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-s-listom-7-golov-1010237-141.533/",
+    variants: [
+      { offerId: "106319", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.533-mix.jpg", stock: 81 },
+    ]
   },
   {
     sku: "141.147",
@@ -7190,13 +9281,18 @@ const products = [
     type: "Маргаритка",
     quantity: 13,
     localQuantity: 13,
-    colors: ["розовый", "сиреневый", "красно-белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Маргаритка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 3 оттенка, включая «розовый» и «красно-белый».",
+    description: "Готовая ветка «Маргаритка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступно 4 оттенка, включая «розовый» и «красно-желтый».",
     image: "images/rosa-bukety/141.147.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-polevaya-s-margaritkami-14-vetok-1010237-141.147/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-polevaya-s-margaritkami-14-vetok-1010237-141.147/",
+    variants: [
+      { offerId: "106316", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.147-pink.jpg", stock: 5 },
+      { offerId: "106317", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.147-lilac.jpg", stock: 5 },
+      { offerId: "106314", colorName: "красно-белый", colorHex: "#f4c2bb", hexSource: "fallback", img: "images/rosa-bukety/141.147-red-white.jpg", stock: 3 },
+      { offerId: "106315", colorName: "красно-желтый", colorHex: "#fb824e", hexSource: "source", img: "images/rosa-bukety/141.147-red-yellow.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2206",
@@ -7207,13 +9303,21 @@ const products = [
     type: "Нарцисс",
     quantity: 144,
     localQuantity: 144,
-    colors: ["белый", "бело-синий", "микс", "бело-розовый", "желто-белый", "красно-желтый", "сиренево-белый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Пластик», в наличии в Волгограде 144 шт.; доступно 7 оттенков, включая «белый» и «сиренево-белый».",
     image: "images/rosa-bukety/141.2206.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-6-golov-1010237-141.2206/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-6-golov-1010237-141.2206/",
+    variants: [
+      { offerId: "138550", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2206-white.jpg", stock: 8 },
+      { offerId: "401608", colorName: "бело-синий", colorHex: "#d7e2f6", hexSource: "fallback", img: "images/rosa-bukety/141.2206-white-navy.jpg", stock: 8 },
+      { offerId: "106312", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2206-mix.jpg", stock: 96 },
+      { offerId: "138668", colorName: "бело-розовый", colorHex: "#ffb6c1", hexSource: "source", img: "images/rosa-bukety/141.2206-white-pink.jpg", stock: 8 },
+      { offerId: "138705", colorName: "желто-белый", colorHex: "#fff2b8", hexSource: "fallback", img: "images/rosa-bukety/141.2206-yellow-white.jpg", stock: 8 },
+      { offerId: "401606", colorName: "красно-желтый", colorHex: "#fb824e", hexSource: "source", img: "images/color-photo-pending.svg", stock: 8, photoMissing: true },
+      { offerId: "401610", colorName: "сиренево-белый", colorHex: "#e7d9ef", hexSource: "fallback", img: "images/rosa-bukety/141.2206-lilac-white.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.1090",
@@ -7224,13 +9328,15 @@ const products = [
     type: "Роза",
     quantity: 72,
     localQuantity: 72,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Пластик», в наличии в Волгограде 72 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1090.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-melkie-rozy-7-golov-1010237-141.1090/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-melkie-rozy-7-golov-1010237-141.1090/",
+    variants: [
+      { offerId: "106302", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1090-mix.jpg", stock: 72 },
+    ]
   },
   {
     sku: "141.3031",
@@ -7241,13 +9347,15 @@ const products = [
     type: "Крокус",
     quantity: 84,
     localQuantity: 84,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 84 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.3031.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-6-golov-1010237-141.3031/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-6-golov-1010237-141.3031/",
+    variants: [
+      { offerId: "106300", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.3031-mix.jpg", stock: 84 },
+    ]
   },
   {
     sku: "141.1611",
@@ -7258,13 +9366,21 @@ const products = [
     type: "Пион",
     quantity: 34,
     localQuantity: 34,
-    colors: ["желтый", "розовый", "сиреневый", "голубой", "персиковый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 5 оттенков, включая «желтый» и «персиковый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 7 оттенков, включая «желтый» и «нежно-розовый».",
     image: "images/rosa-bukety/141.1611.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-vetok-1010237-141.1611/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-vetok-1010237-141.1611/",
+    variants: [
+      { offerId: "106297", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1611-yellow.jpg", stock: 12 },
+      { offerId: "129362", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1611-pink.jpg", stock: 12 },
+      { offerId: "134862", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1611-white.jpg", stock: 0 },
+      { offerId: "135766", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1611-lilac.jpg", stock: 2 },
+      { offerId: "132399", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1611-light-blue.jpg", stock: 2 },
+      { offerId: "134019", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1611-peach.jpg", stock: 6 },
+      { offerId: "106298", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.1611-soft-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2123",
@@ -7275,13 +9391,15 @@ const products = [
     type: "Нарцисс",
     quantity: 57,
     localQuantity: 57,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 62 см, материал «Атлас», в наличии в Волгограде 57 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2123.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-7-vetok-1010237-141.2123/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-7-vetok-1010237-141.2123/",
+    variants: [
+      { offerId: "106295", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2123-mix.jpg", stock: 57 },
+    ]
   },
   {
     sku: "141.3056",
@@ -7292,13 +9410,15 @@ const products = [
     type: "Крокус",
     quantity: 81,
     localQuantity: 81,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 81 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.3056.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-6-golov-1010237-141.3056/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-6-golov-1010237-141.3056/",
+    variants: [
+      { offerId: "106293", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.3056-mix.jpg", stock: 81 },
+    ]
   },
   {
     sku: "141.2040",
@@ -7309,13 +9429,15 @@ const products = [
     type: "Хризантема",
     quantity: 140,
     localQuantity: 140,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 140 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2040.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-na-liste-7gol-1010237-141.2040/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-na-liste-7gol-1010237-141.2040/",
+    variants: [
+      { offerId: "106291", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2040-mix.jpg", stock: 140 },
+    ]
   },
   {
     sku: "141.3120",
@@ -7326,13 +9448,15 @@ const products = [
     type: "Ромашка",
     quantity: 1,
     localQuantity: 1,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/141.3120.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-11-golov-1010237-141.3120/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-11-golov-1010237-141.3120/",
+    variants: [
+      { offerId: "106289", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3120-white.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1894",
@@ -7343,13 +9467,15 @@ const products = [
     type: "Бутон розы",
     quantity: 15,
     localQuantity: 15,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Бархат», в наличии в Волгограде 15 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.1894.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-barkhatnyy-buton-rozy-s-liliey-1010237-141.1894/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-barkhatnyy-buton-rozy-s-liliey-1010237-141.1894/",
+    variants: [
+      { offerId: "106287", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1894-red.jpg", stock: 15 },
+    ]
   },
   {
     sku: "141.3037",
@@ -7360,13 +9486,15 @@ const products = [
     type: "Георгин",
     quantity: 32,
     localQuantity: 32,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Бархат», в наличии в Волгограде 32 шт.; доступен оттенок «красный».",
     image: "images/rosa-bukety/141.3037.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-barkhatnyy-7-golov-1010237-141.3037/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-barkhatnyy-7-golov-1010237-141.3037/",
+    variants: [
+      { offerId: "106283", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3037-red.jpg", stock: 32 },
+    ]
   },
   {
     sku: "141.2025",
@@ -7377,13 +9505,16 @@ const products = [
     type: "Гвоздика",
     quantity: 306,
     localQuantity: 306,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 306 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 306 шт.; доступно 2 оттенка, включая «красный» и «микс».",
     image: "images/rosa-bukety/141.2025.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-6-golov-1010237-141.2025/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-6-golov-1010237-141.2025/",
+    variants: [
+      { offerId: "106277", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "106276", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2025-mix.jpg", stock: 306 },
+    ]
   },
   {
     sku: "141.810",
@@ -7394,13 +9525,18 @@ const products = [
     type: "Анютины глазки",
     quantity: 64,
     localQuantity: 64,
-    colors: ["белый", "желтый", "сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Анютины глазки» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 28 см, материал «Шелк», в наличии в Волгограде 64 шт.; доступно 3 оттенка, включая «белый» и «сиреневый».",
+    description: "Готовая ветка «Анютины глазки» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 28 см, материал «Шелк», в наличии в Волгограде 64 шт.; доступно 4 оттенка, включая «белый» и «фиолетовый».",
     image: "images/rosa-bukety/141.810.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-anyutiny-glazki-5-vetok-1010237-141.810/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-anyutiny-glazki-5-vetok-1010237-141.810/",
+    variants: [
+      { offerId: "106272", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.810-white.jpg", stock: 22 },
+      { offerId: "106273", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.810-yellow.jpg", stock: 22 },
+      { offerId: "106274", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.810-lilac.jpg", stock: 20 },
+      { offerId: "135706", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.810-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1101",
@@ -7411,13 +9547,20 @@ const products = [
     type: "Камелия",
     quantity: 48,
     localQuantity: 48,
-    colors: ["красный", "белый", "розовый", "сиреневый", "малиновый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Атлас», в наличии в Волгограде 48 шт.; доступно 5 оттенков, включая «красный» и «малиновый».",
+    description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Атлас», в наличии в Волгограде 48 шт.; доступно 6 оттенков, включая «красный» и «малиновый».",
     image: "images/rosa-bukety/141.1101.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-18-gol-1010237-141.1101/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-18-gol-1010237-141.1101/",
+    variants: [
+      { offerId: "106263", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1101-red.jpg", stock: 16 },
+      { offerId: "106262", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1101-white.jpg", stock: 4 },
+      { offerId: "106264", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1101-pink.jpg", stock: 10 },
+      { offerId: "106265", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1101-lilac.jpg", stock: 8 },
+      { offerId: "128630", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "135716", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1101-raspberry.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.517",
@@ -7428,13 +9571,15 @@ const products = [
     type: "Гвоздика",
     quantity: 161,
     localQuantity: 161,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 161 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.517.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-6-golov-razobrannyy-1010237-141.517/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-6-golov-razobrannyy-1010237-141.517/",
+    variants: [
+      { offerId: "106260", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.517-mix.jpg", stock: 161 },
+    ]
   },
   {
     sku: "141.2047",
@@ -7445,13 +9590,15 @@ const products = [
     type: "Бутон розы",
     quantity: 216,
     localQuantity: 216,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 216 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2047.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-6-golov-1010237-141.2047/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-6-golov-1010237-141.2047/",
+    variants: [
+      { offerId: "106258", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2047-mix.jpg", stock: 216 },
+    ]
   },
   {
     sku: "141.1919",
@@ -7462,13 +9609,16 @@ const products = [
     type: "Ромашка",
     quantity: 10,
     localQuantity: 10,
-    colors: ["красный", "кремовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 10 шт.; доступно 2 оттенка, включая «красный» и «кремовый».",
     image: "images/rosa-bukety/141.1919.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-1010237-141.1919/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-1010237-141.1919/",
+    variants: [
+      { offerId: "134102", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1919-red.jpg", stock: 6 },
+      { offerId: "106253", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.1919-cream.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.2214",
@@ -7479,13 +9629,15 @@ const products = [
     type: "Бутон розы",
     quantity: 141,
     localQuantity: 141,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 141 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2214.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2214/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-7-golov-1010237-141.2214/",
+    variants: [
+      { offerId: "106248", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2214-mix.jpg", stock: 141 },
+    ]
   },
   {
     sku: "141.2128",
@@ -7496,13 +9648,15 @@ const products = [
     type: "Гербера",
     quantity: 42,
     localQuantity: 42,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Атлас», в наличии в Волгограде 42 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.2128.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-6-golov-1010237-141.2128/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-6-golov-1010237-141.2128/",
+    variants: [
+      { offerId: "106244", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.2128-mix.jpg", stock: 42 },
+    ]
   },
   {
     sku: "141.1270",
@@ -7513,13 +9667,20 @@ const products = [
     type: "Сакура",
     quantity: 40,
     localQuantity: 40,
-    colors: ["желтый", "малиновый", "розовый", "сиреневый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Сакура» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Шелк», в наличии в Волгограде 40 шт.; доступно 5 оттенков, включая «желтый» и «оранжевый».",
+    description: "Готовая ветка «Сакура» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 56 см, материал «Шелк», в наличии в Волгограде 40 шт.; доступно 6 оттенков, включая «белый» и «оранжевый».",
     image: "images/rosa-bukety/141.1270.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sakura-7-vetok-1010237-141.1270/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sakura-7-vetok-1010237-141.1270/",
+    variants: [
+      { offerId: "106237", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1270-white.jpg", stock: 0 },
+      { offerId: "106238", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1270-yellow.jpg", stock: 8 },
+      { offerId: "106239", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1270-raspberry.jpg", stock: 8 },
+      { offerId: "106241", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1270-pink.jpg", stock: 10 },
+      { offerId: "106242", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1270-lilac.jpg", stock: 6 },
+      { offerId: "106240", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1270-orange.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.2076",
@@ -7530,13 +9691,20 @@ const products = [
     type: "Бутон розы",
     quantity: 34,
     localQuantity: 34,
-    colors: ["красный", "желтый", "розовый", "сиреневый", "персиковый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 63 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 6 оттенков, включая «красный» и «светло-лимонный».",
     image: "images/rosa-bukety/141.2076.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2076/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2076/",
+    variants: [
+      { offerId: "134010", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2076-red.jpg", stock: 5 },
+      { offerId: "106234", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2076-yellow.jpg", stock: 9 },
+      { offerId: "131537", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2076-pink.jpg", stock: 8 },
+      { offerId: "134011", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2076-lilac.jpg", stock: 10 },
+      { offerId: "106235", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2076-peach.jpg", stock: 1 },
+      { offerId: "129930", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2076-light-lemon.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.485",
@@ -7547,13 +9715,15 @@ const products = [
     type: "Бутон розы",
     quantity: 280,
     localQuantity: 280,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 280 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.485.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-buketet-buton-rozy-7-golov-1010237-141.485/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-buketet-buton-rozy-7-golov-1010237-141.485/",
+    variants: [
+      { offerId: "106232", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.485-mix.jpg", stock: 280 },
+    ]
   },
   {
     sku: "141.1154",
@@ -7564,13 +9734,15 @@ const products = [
     type: "Камелия",
     quantity: 13,
     localQuantity: 13,
-    colors: ["розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 22 см, материал «Шелк», в наличии в Волгограде 13 шт.; доступен оттенок «розовый».",
     image: "images/rosa-bukety/141.1154.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-7-golov-1010237-141.1154/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-7-golov-1010237-141.1154/",
+    variants: [
+      { offerId: "106229", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1154-pink.jpg", stock: 13 },
+    ]
   },
   {
     sku: "141.1000",
@@ -7581,13 +9753,21 @@ const products = [
     type: "Гербера",
     quantity: 77,
     localQuantity: 77,
-    colors: ["красный", "белый", "желтый", "розовый", "фиолетовый", "оранжевый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гербера» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Атлас», в наличии в Волгограде 77 шт.; доступно 7 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.1000.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-9-golov-1010237-141.1000/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gerbera-9-golov-1010237-141.1000/",
+    variants: [
+      { offerId: "106220", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1000-red.jpg", stock: 12 },
+      { offerId: "106218", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1000-white.jpg", stock: 10 },
+      { offerId: "106219", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1000-yellow.jpg", stock: 22 },
+      { offerId: "106223", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1000-pink.jpg", stock: 8 },
+      { offerId: "106224", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1000-purple.jpg", stock: 9 },
+      { offerId: "106222", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1000-orange.jpg", stock: 9 },
+      { offerId: "106221", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.1000-soft-purple.jpg", stock: 7 },
+    ]
   },
   {
     sku: "141.382",
@@ -7598,13 +9778,16 @@ const products = [
     type: "Ромашка",
     quantity: 1,
     localQuantity: 1,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Атлас», в наличии в Волгограде 1 шт.; доступен оттенок «белый».",
+    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Атлас», в наличии в Волгограде 1 шт.; доступно 2 оттенка, включая «белый» и «микс, (белый 4, ост. по 2)».",
     image: "images/rosa-bukety/141.382.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-7-vetok-1010237-141.382/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-7-vetok-1010237-141.382/",
+    variants: [
+      { offerId: "131485", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.382-white.jpg", stock: 1 },
+      { offerId: "106216", colorName: "микс, (белый 4, ост. по 2)", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.382-mix-white-4.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1035",
@@ -7615,13 +9798,15 @@ const products = [
     type: "Бутон розы",
     quantity: 168,
     localQuantity: 168,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Атлас», в наличии в Волгограде 168 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1035.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-s-listom-7-golov-1010237-141.1035/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-s-listom-7-golov-1010237-141.1035/",
+    variants: [
+      { offerId: "106209", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1035-mix.jpg", stock: 168 },
+    ]
   },
   {
     sku: "141.2202",
@@ -7632,13 +9817,20 @@ const products = [
     type: "Пион",
     quantity: 2,
     localQuantity: 2,
-    colors: ["фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 63 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «фиолетовый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 63 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступно 6 оттенков, включая «сиреневый» и «кремовый комби».",
     image: "images/rosa-bukety/141.2202.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-golov-1010237-141.2202/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-golov-1010237-141.2202/",
+    variants: [
+      { offerId: "106206", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2202-lilac.jpg", stock: 0 },
+      { offerId: "106207", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2202-purple.jpg", stock: 2 },
+      { offerId: "134021", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2202-blue.jpg", stock: 0 },
+      { offerId: "129942", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2202-burgundy.jpg", stock: 0 },
+      { offerId: "134865", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2202-cream.jpg", stock: 0 },
+      { offerId: "106205", colorName: "кремовый комби", colorHex: "#f3e1c0", hexSource: "fallback", img: "images/rosa-bukety/141.2202-cream-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2162",
@@ -7649,13 +9841,22 @@ const products = [
     type: "Хризантема",
     quantity: 43,
     localQuantity: 43,
-    colors: ["красный", "белый", "малиновый", "сиреневый", "желтый", "фиолетовый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 43 шт.; доступно 7 оттенков, включая «красный» и «светло-лимонный».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 43 шт.; доступно 8 оттенков, включая «красный» и «светло-лимонный».",
     image: "images/rosa-bukety/141.2162.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-na-liste-6-golov-1010237-141.2162/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-na-liste-6-golov-1010237-141.2162/",
+    variants: [
+      { offerId: "106200", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2162-red.jpg", stock: 16 },
+      { offerId: "106199", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2162-white.jpg", stock: 6 },
+      { offerId: "106201", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2162-raspberry.jpg", stock: 2 },
+      { offerId: "106202", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2162-blue.jpg", stock: 0 },
+      { offerId: "106203", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2162-lilac.jpg", stock: 3 },
+      { offerId: "131511", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2162-yellow.jpg", stock: 3 },
+      { offerId: "137492", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2162-purple.jpg", stock: 9 },
+      { offerId: "129194", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2162-light-lemon.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.1138",
@@ -7666,13 +9867,18 @@ const products = [
     type: "Герань",
     quantity: 40,
     localQuantity: 40,
-    colors: ["белый", "синий", "розовый", "сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Герань» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 46 см, материал «Плотный шелк», в наличии в Волгограде 40 шт.; доступно 4 оттенка, включая «белый» и «сиреневый».",
     image: "images/rosa-bukety/141.1138.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-geran-9-golov-1010237-141.1138/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-geran-9-golov-1010237-141.1138/",
+    variants: [
+      { offerId: "106187", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1138-white.jpg", stock: 10 },
+      { offerId: "106189", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1138-blue.jpg", stock: 10 },
+      { offerId: "129139", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1138-pink.jpg", stock: 10 },
+      { offerId: "133973", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1138-lilac.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1833",
@@ -7683,13 +9889,22 @@ const products = [
     type: "Тюльпан",
     quantity: 4,
     localQuantity: 4,
-    colors: ["оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступен оттенок «оранжевый».",
+    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 49 см, материал «Шелк», в наличии в Волгограде 4 шт.; доступно 8 оттенков, включая «красный» и «алый».",
     image: "images/rosa-bukety/141.1833.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-7-golov-1010237-141.1833/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-7-golov-1010237-141.1833/",
+    variants: [
+      { offerId: "106185", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1833-red.jpg", stock: 0 },
+      { offerId: "127876", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1833-purple.jpg", stock: 0 },
+      { offerId: "130773", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1833-white.jpg", stock: 0 },
+      { offerId: "131600", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1833-yellow.jpg", stock: 0 },
+      { offerId: "134106", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1833-raspberry.jpg", stock: 0 },
+      { offerId: "132457", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.1833-burgundy.jpg", stock: 0 },
+      { offerId: "136667", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1833-orange.jpg", stock: 4 },
+      { offerId: "126211", colorName: "алый", colorHex: "#e63946", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+    ]
   },
   {
     sku: "141.1808",
@@ -7700,13 +9915,21 @@ const products = [
     type: "Гортензия",
     quantity: 88,
     localQuantity: 88,
-    colors: ["белый", "синий", "голубой", "зеленый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гортензия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 88 шт.; доступно 5 оттенков, включая «белый» и «нежно-фиолетовый».",
+    description: "Готовая ветка «Гортензия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 88 шт.; доступно 7 оттенков, включая «белый» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.1808.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gortenziya-5-golov-1010237-141.1808/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gortenziya-5-golov-1010237-141.1808/",
+    variants: [
+      { offerId: "106179", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1808-white.jpg", stock: 20 },
+      { offerId: "106183", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1808-pink.jpg", stock: 0 },
+      { offerId: "128522", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1808-blue.jpg", stock: 20 },
+      { offerId: "129976", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1808-lilac.jpg", stock: 0 },
+      { offerId: "106180", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1808-light-blue.jpg", stock: 20 },
+      { offerId: "106181", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-bukety/141.1808-green.jpg", stock: 8 },
+      { offerId: "106182", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.1808-soft-purple.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.922",
@@ -7717,13 +9940,20 @@ const products = [
     type: "Крокус",
     quantity: 84,
     localQuantity: 84,
-    colors: ["красный", "малиновый", "сиреневый", "фиолетовый", "оранжевый", "персиковый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 84 шт.; доступно 6 оттенков, включая «красный» и «персиковый комби».",
     image: "images/rosa-bukety/141.922.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-21-golova-1010237-141.922/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-21-golova-1010237-141.922/",
+    variants: [
+      { offerId: "106170", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.922-red.jpg", stock: 24 },
+      { offerId: "106171", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.922-raspberry.jpg", stock: 10 },
+      { offerId: "106174", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.922-lilac.jpg", stock: 12 },
+      { offerId: "106175", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.922-purple.jpg", stock: 8 },
+      { offerId: "106172", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.922-orange.jpg", stock: 20 },
+      { offerId: "106173", colorName: "персиковый комби", colorHex: "#ff9999", hexSource: "fallback", img: "images/rosa-bukety/141.922-peach-combi.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1518",
@@ -7734,13 +9964,22 @@ const products = [
     type: "Смешанный",
     quantity: 120,
     localQuantity: 120,
-    colors: ["красный", "желтый", "малиновый", "розовый", "сиреневый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка из букетной коллекции Rosa Santana — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 120 шт.; доступно 6 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка из букетной коллекции Rosa Santana — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 37 см, материал «Шелк», в наличии в Волгограде 120 шт.; доступно 8 оттенков, включая «красный» и «темно-сиреневый».",
     image: "images/rosa-bukety/141.1518.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-smeshannaya-buton-rozy-gvozdika-1010237-141.1518/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-smeshannaya-buton-rozy-gvozdika-1010237-141.1518/",
+    variants: [
+      { offerId: "106155", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1518-red.jpg", stock: 20 },
+      { offerId: "106154", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1518-yellow.jpg", stock: 20 },
+      { offerId: "106156", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1518-raspberry.jpg", stock: 20 },
+      { offerId: "106158", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1518-pink.jpg", stock: 20 },
+      { offerId: "129158", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1518-lilac.jpg", stock: 20 },
+      { offerId: "133190", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1518-white.jpg", stock: 0 },
+      { offerId: "106157", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1518-orange.jpg", stock: 20 },
+      { offerId: "106159", colorName: "темно-сиреневый", colorHex: "#6b4b88", hexSource: "fallback", img: "images/rosa-bukety/141.1518-dark-lilac.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2027",
@@ -7751,13 +9990,20 @@ const products = [
     type: "Бутон розы",
     quantity: 42,
     localQuantity: 42,
-    colors: ["красный", "желтый", "розовый", "сиреневый", "персиковый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 42 шт.; доступно 6 оттенков, включая «красный» и «светло-лимонный».",
     image: "images/rosa-bukety/141.2027.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-6-golov-1010237-141.2027/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-6-golov-1010237-141.2027/",
+    variants: [
+      { offerId: "106146", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2027-red.jpg", stock: 8 },
+      { offerId: "106145", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2027-yellow.jpg", stock: 20 },
+      { offerId: "106148", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2027-pink.jpg", stock: 2 },
+      { offerId: "106150", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2027-lilac.jpg", stock: 2 },
+      { offerId: "106147", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2027-peach.jpg", stock: 8 },
+      { offerId: "106149", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2027-light-lemon.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.525",
@@ -7768,13 +10014,15 @@ const products = [
     type: "Роза",
     quantity: 84,
     localQuantity: 84,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 84 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.525.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.525/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-6-golov-1010237-141.525/",
+    variants: [
+      { offerId: "106143", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.525-mix.jpg", stock: 84 },
+    ]
   },
   {
     sku: "141.1055",
@@ -7785,13 +10033,16 @@ const products = [
     type: "Лилия",
     quantity: 168,
     localQuantity: 168,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Пластик», в наличии в Волгограде 168 шт.; доступен оттенок «микс».",
     image: "images/rosa-bukety/141.1055.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-7-golov-1010237-141.1055/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-7-golov-1010237-141.1055/",
+    variants: [
+      { offerId: "106141", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1055-mix-106141.jpg", stock: 168 },
+      { offerId: "137438", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1055-mix-137438.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1837",
@@ -7802,13 +10053,20 @@ const products = [
     type: "Сакура",
     quantity: 84,
     localQuantity: 84,
-    colors: ["красный", "белый", "желтый", "розовый", "голубой", "темно-синий"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Сакура» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 64 см, материал «Шелк», в наличии в Волгограде 84 шт.; доступно 6 оттенков, включая «красный» и «темно-синий».",
     image: "images/rosa-bukety/141.1837.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sakura-18-vetok-1010237-141.1837/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sakura-18-vetok-1010237-141.1837/",
+    variants: [
+      { offerId: "106137", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1837-red.jpg", stock: 30 },
+      { offerId: "106135", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1837-white.jpg", stock: 10 },
+      { offerId: "106136", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1837-yellow.jpg", stock: 20 },
+      { offerId: "106138", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1837-pink.jpg", stock: 14 },
+      { offerId: "134075", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1837-light-blue.jpg", stock: 7 },
+      { offerId: "106139", colorName: "темно-синий", colorHex: "#203c87", hexSource: "fallback", img: "images/rosa-bukety/141.1837-dark-blue.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.1323",
@@ -7817,15 +10075,27 @@ const products = [
     size: "30 см",
     material: "Шелк",
     type: "Роза",
-    quantity: 80,
-    localQuantity: 80,
-    colors: ["белый", "желтый", "розовый", "персиковый", "нежно-розовый", "нежно-малиновый"],
+    quantity: 76,
+    localQuantity: 76,
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 80 шт.; доступно 6 оттенков, включая «белый» и «нежно-малиновый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 76 шт.; доступно 11 оттенков, включая «красный» и «персиковый комби».",
     image: "images/rosa-bukety/141.1323.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.1323/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.1323/",
+    variants: [
+      { offerId: "106124", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1323-red.jpg", stock: 0 },
+      { offerId: "106122", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1323-white.jpg", stock: 16 },
+      { offerId: "106123", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1323-yellow.jpg", stock: 22 },
+      { offerId: "129153", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1323-pink.jpg", stock: 2 },
+      { offerId: "130721", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1323-purple.jpg", stock: 0 },
+      { offerId: "131507", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1323-lilac.jpg", stock: 0 },
+      { offerId: "134037", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1323-raspberry.jpg", stock: 0 },
+      { offerId: "127173", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1323-peach.jpg", stock: 6 },
+      { offerId: "106126", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.1323-soft-pink.jpg", stock: 8 },
+      { offerId: "106125", colorName: "нежно-малиновый", colorHex: "#e6809a", hexSource: "fallback", img: "images/rosa-bukety/141.1323-soft-raspberry.jpg", stock: 22 },
+      { offerId: "129188", colorName: "персиковый комби", colorHex: "#ff9999", hexSource: "fallback", img: "images/rosa-bukety/141.1323-peach-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1050",
@@ -7836,13 +10106,21 @@ const products = [
     type: "Нарцисс",
     quantity: 97,
     localQuantity: 97,
-    colors: ["микс"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 73 см, материал «Атлас», в наличии в Волгограде 97 шт.; доступен оттенок «микс».",
+    description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 73 см, материал «Атлас», в наличии в Волгограде 97 шт.; доступно 7 оттенков, включая «красный» и «микс».",
     image: "images/rosa-bukety/141.1050.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-7-golov-1010237-141.1050/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-nartsiss-7-golov-1010237-141.1050/",
+    variants: [
+      { offerId: "106116", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1050-red.jpg", stock: 0 },
+      { offerId: "106115", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1050-yellow.jpg", stock: 0 },
+      { offerId: "106117", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1050-raspberry.jpg", stock: 0 },
+      { offerId: "106120", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1050-lilac.jpg", stock: 0 },
+      { offerId: "106118", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1050-orange.jpg", stock: 0 },
+      { offerId: "106119", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.1050-light-lemon.jpg", stock: 0 },
+      { offerId: "106114", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/rosa-bukety/141.1050-mix.jpg", stock: 97 },
+    ]
   },
   {
     sku: "141.836",
@@ -7853,13 +10131,19 @@ const products = [
     type: "Калла",
     quantity: 101,
     localQuantity: 101,
-    colors: ["красный", "белый", "розовый", "сиреневый", "сиреневый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Калла» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 101 шт.; доступно 5 оттенков, включая «красный» и «сиреневый комби».",
     image: "images/rosa-bukety/141.836.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-13-vetok-1010237-110-141.836/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-13-vetok-1010237-110-141.836/",
+    variants: [
+      { offerId: "106109", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.836-red.jpg", stock: 20 },
+      { offerId: "106108", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.836-white.jpg", stock: 30 },
+      { offerId: "106110", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.836-pink.jpg", stock: 11 },
+      { offerId: "106111", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.836-lilac.jpg", stock: 20 },
+      { offerId: "106112", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.836-lilac-combi.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.802",
@@ -7870,13 +10154,19 @@ const products = [
     type: "Камелия",
     quantity: 50,
     localQuantity: 50,
-    colors: ["белый", "малиновый", "сиреневый", "синий", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Камелия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 29 см, материал «Шелк», в наличии в Волгограде 50 шт.; доступно 5 оттенков, включая «белый» и «оранжевый».",
     image: "images/rosa-bukety/141.802.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-5-vetok-20-gol-1010237-141.802/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kameliya-5-vetok-20-gol-1010237-141.802/",
+    variants: [
+      { offerId: "106103", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.802-white.jpg", stock: 10 },
+      { offerId: "106104", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.802-raspberry.jpg", stock: 10 },
+      { offerId: "106106", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.802-lilac.jpg", stock: 10 },
+      { offerId: "127205", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.802-blue.jpg", stock: 10 },
+      { offerId: "106105", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.802-orange.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1799",
@@ -7887,13 +10177,18 @@ const products = [
     type: "Гортензия",
     quantity: 64,
     localQuantity: 64,
-    colors: ["красный", "белый", "розовый", "голубой"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гортензия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 64 шт.; доступно 4 оттенка, включая «красный» и «голубой».",
     image: "images/rosa-bukety/141.1799.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gortenziya-5-golov-1010237-141.1799/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gortenziya-5-golov-1010237-141.1799/",
+    variants: [
+      { offerId: "129975", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1799-red.jpg", stock: 20 },
+      { offerId: "106100", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1799-white.jpg", stock: 20 },
+      { offerId: "134905", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1799-pink.jpg", stock: 20 },
+      { offerId: "106101", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1799-light-blue.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.1269",
@@ -7904,13 +10199,20 @@ const products = [
     type: "Сакура",
     quantity: 74,
     localQuantity: 74,
-    colors: ["белый", "желтый", "малиновый", "розовый", "сиреневый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Сакура» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 74 шт.; доступно 6 оттенков, включая «белый» и «оранжевый».",
     image: "images/rosa-bukety/141.1269.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sakura-7-vetok-1010237-141.1269/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sakura-7-vetok-1010237-141.1269/",
+    variants: [
+      { offerId: "106091", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1269-white.jpg", stock: 2 },
+      { offerId: "106092", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1269-yellow.jpg", stock: 14 },
+      { offerId: "106093", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1269-raspberry.jpg", stock: 12 },
+      { offerId: "106095", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1269-pink.jpg", stock: 14 },
+      { offerId: "106096", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1269-lilac.jpg", stock: 12 },
+      { offerId: "106094", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1269-orange.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1443",
@@ -7921,13 +10223,16 @@ const products = [
     type: "Ромашка",
     quantity: 20,
     localQuantity: 20,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступен оттенок «белый».",
+    description: "Готовая ветка «Ромашка» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Шелк», в наличии в Волгограде 20 шт.; доступно 2 оттенка, включая «белый» и «желтый».",
     image: "images/rosa-bukety/141.1443.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-14-vetok-1010237-141.1443/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-romashka-14-vetok-1010237-141.1443/",
+    variants: [
+      { offerId: "106088", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1443-white.jpg", stock: 20 },
+      { offerId: "106089", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1443-yellow.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1069",
@@ -7938,13 +10243,20 @@ const products = [
     type: "Лилия",
     quantity: 67,
     localQuantity: 67,
-    colors: ["белый", "желтый", "розовый", "сиреневый", "малиновый", "зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Плотный шелк», в наличии в Волгограде 67 шт.; доступно 6 оттенков, включая «белый» и «зеленый».",
     image: "images/rosa-bukety/141.1069.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-6-golov-1010237-141.1069/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-6-golov-1010237-141.1069/",
+    variants: [
+      { offerId: "106082", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1069-white.jpg", stock: 5 },
+      { offerId: "106083", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1069-yellow.jpg", stock: 19 },
+      { offerId: "106085", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1069-pink.jpg", stock: 9 },
+      { offerId: "106086", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1069-lilac.jpg", stock: 19 },
+      { offerId: "135775", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1069-raspberry.jpg", stock: 11 },
+      { offerId: "106084", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-bukety/141.1069-green.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.289",
@@ -7955,13 +10267,19 @@ const products = [
     type: "Хризантема",
     quantity: 11,
     localQuantity: 11,
-    colors: ["розовый", "сиреневый", "бело-лимонный", "желто-оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 11 шт.; доступно 4 оттенка, включая «розовый» и «желто-оранжевый».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 11 шт.; доступно 5 оттенков, включая «розовый» и «желто-оранжевый».",
     image: "images/rosa-bukety/141.289.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-18-golov-1010237-141.289/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-18-golov-1010237-141.289/",
+    variants: [
+      { offerId: "106079", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.289-pink.jpg", stock: 3 },
+      { offerId: "106080", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.289-lilac.jpg", stock: 1 },
+      { offerId: "106078", colorName: "красно-белый", colorHex: "#f4c2bb", hexSource: "fallback", img: "images/rosa-bukety/141.289-red-white.jpg", stock: 0 },
+      { offerId: "106076", colorName: "бело-лимонный", colorHex: "#f4f4b4", hexSource: "fallback", img: "images/rosa-bukety/141.289-white-lemon.jpg", stock: 6 },
+      { offerId: "106077", colorName: "желто-оранжевый", colorHex: "#ffc45c", hexSource: "fallback", img: "images/rosa-bukety/141.289-yellow-orange.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1794",
@@ -7972,13 +10290,19 @@ const products = [
     type: "Пион",
     quantity: 30,
     localQuantity: 30,
-    colors: ["сиреневый", "светло-лимонный", "сиренево-персиковый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 30 шт.; доступно 3 оттенка, включая «сиреневый» и «сиренево-персиковый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 32 см, материал «Шелк», в наличии в Волгограде 30 шт.; доступно 5 оттенков, включая «сиреневый» и «сиренево-персиковый».",
     image: "images/rosa-bukety/141.1794.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-vetok-1010237-141.1794/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-vetok-1010237-141.1794/",
+    variants: [
+      { offerId: "106074", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1794-lilac.jpg", stock: 10 },
+      { offerId: "106070", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.1794-burgundy.jpg", stock: 0 },
+      { offerId: "106072", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.1794-light-lemon.jpg", stock: 10 },
+      { offerId: "106071", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.1794-cream.jpg", stock: 0 },
+      { offerId: "106073", colorName: "сиренево-персиковый", colorHex: "#f0c6c5", hexSource: "fallback", img: "images/rosa-bukety/141.1794-lilac-peach.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1216",
@@ -7989,13 +10313,20 @@ const products = [
     type: "Гвоздика",
     quantity: 64,
     localQuantity: 64,
-    colors: ["красный", "малиновый", "розовый", "белый", "желтый", "персиковый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 64 шт.; доступно 6 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.1216.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-7-gol-3-but-1010237-141.1216/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-7-gol-3-but-1010237-141.1216/",
+    variants: [
+      { offerId: "106068", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1216-red.jpg", stock: 10 },
+      { offerId: "127176", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1216-raspberry.jpg", stock: 10 },
+      { offerId: "129903", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1216-pink.jpg", stock: 10 },
+      { offerId: "133153", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1216-white.jpg", stock: 12 },
+      { offerId: "134822", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1216-yellow.jpg", stock: 12 },
+      { offerId: "127200", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1216-peach.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.928",
@@ -8006,13 +10337,21 @@ const products = [
     type: "Сирень",
     quantity: 172,
     localQuantity: 172,
-    colors: ["белый", "фиолетовый", "бело-сиреневый", "фиолетовый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Сирень» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 172 шт.; доступно 4 оттенка, включая «белый» и «фиолетовый комби».",
+    description: "Готовая ветка «Сирень» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 172 шт.; доступно 7 оттенков, включая «белый» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.928.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-siren-9-vetok-1010237-200-141.928/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-siren-9-vetok-1010237-200-141.928/",
+    variants: [
+      { offerId: "106065", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.928-white.jpg", stock: 100 },
+      { offerId: "106066", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.928-purple.jpg", stock: 20 },
+      { offerId: "134013", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.928-lilac.jpg", stock: 0 },
+      { offerId: "127814", colorName: "бело-сиреневый", colorHex: "#d9c0e8", hexSource: "fallback", img: "images/rosa-bukety/141.928-white-lilac.jpg", stock: 50 },
+      { offerId: "126173", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.928-lilac-combi.jpg", stock: 0 },
+      { offerId: "130030", colorName: "светло-фиолетовый", colorHex: "#b9a0e6", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+      { offerId: "131568", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.928-purple-combi.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.704",
@@ -8023,13 +10362,19 @@ const products = [
     type: "Крокус",
     quantity: 112,
     localQuantity: 112,
-    colors: ["белый", "фиолетовый", "сиреневый", "желтый", "малиновый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Шелк», в наличии в Волгограде 112 шт.; доступно 5 оттенков, включая «белый» и «малиновый».",
     image: "images/rosa-bukety/141.704.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-15-golov-1010237-141.704/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-15-golov-1010237-141.704/",
+    variants: [
+      { offerId: "106062", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.704-white.jpg", stock: 22 },
+      { offerId: "106063", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.704-purple.jpg", stock: 20 },
+      { offerId: "130646", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.704-lilac.jpg", stock: 22 },
+      { offerId: "133961", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.704-yellow.jpg", stock: 20 },
+      { offerId: "137410", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.704-raspberry.jpg", stock: 28 },
+    ]
   },
   {
     sku: "141.2160",
@@ -8040,13 +10385,20 @@ const products = [
     type: "Бутон розы",
     quantity: 1,
     localQuantity: 1,
-    colors: ["желтый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «желтый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступно 6 оттенков, включая «красный» и «кремовый».",
     image: "images/rosa-bukety/141.2160.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-6-golov-1010237-141.2160/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-6-golov-1010237-141.2160/",
+    variants: [
+      { offerId: "106058", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2160-red.jpg", stock: 0 },
+      { offerId: "106055", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2160-white.jpg", stock: 0 },
+      { offerId: "106057", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2160-yellow.jpg", stock: 1 },
+      { offerId: "106060", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2160-lilac.jpg", stock: 0 },
+      { offerId: "106056", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2160-burgundy.jpg", stock: 0 },
+      { offerId: "106059", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2160-cream.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1517",
@@ -8057,13 +10409,21 @@ const products = [
     type: "Смешанный",
     quantity: 108,
     localQuantity: 108,
-    colors: ["красный", "белый", "желтый", "синий", "сиреневый", "розовый", "розовый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка из букетной коллекции Rosa Santana — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 38 см, материал «Шелк», в наличии в Волгограде 108 шт.; доступно 7 оттенков, включая «красный» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.1517.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-smeshannaya-buton-rozy-georgin-1010237-60-141.1517/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-smeshannaya-buton-rozy-georgin-1010237-60-141.1517/",
+    variants: [
+      { offerId: "106050", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1517-red.jpg", stock: 20 },
+      { offerId: "106048", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1517-white.jpg", stock: 7 },
+      { offerId: "106049", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1517-yellow.jpg", stock: 20 },
+      { offerId: "106052", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1517-blue.jpg", stock: 20 },
+      { offerId: "106053", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1517-lilac.jpg", stock: 20 },
+      { offerId: "129914", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1517-pink.jpg", stock: 20 },
+      { offerId: "106051", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1517-pink-combo.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.927",
@@ -8074,13 +10434,19 @@ const products = [
     type: "Сирень",
     quantity: 180,
     localQuantity: 180,
-    colors: ["фиолетовый", "белый", "фиолетовый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Сирень» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 180 шт.; доступно 3 оттенка, включая «фиолетовый» и «фиолетовый комби».",
+    description: "Готовая ветка «Сирень» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 34 см, материал «Шелк», в наличии в Волгограде 180 шт.; доступно 5 оттенков, включая «фиолетовый» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.927.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-siren-5-vetok-1010237-500-141.927/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-siren-5-vetok-1010237-500-141.927/",
+    variants: [
+      { offerId: "106043", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.927-purple.jpg", stock: 50 },
+      { offerId: "130676", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.927-white.jpg", stock: 100 },
+      { offerId: "131520", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.927-lilac.jpg", stock: 0 },
+      { offerId: "129915", colorName: "бело-сиреневый", colorHex: "#d9c0e8", hexSource: "fallback", img: "images/rosa-bukety/141.927-white-lilac.jpg", stock: 0 },
+      { offerId: "131726", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.927-purple-combi.jpg", stock: 30 },
+    ]
   },
   {
     sku: "141.1790",
@@ -8091,13 +10457,20 @@ const products = [
     type: "Калла",
     quantity: 32,
     localQuantity: 32,
-    colors: ["белый", "желтый", "малиновый", "сиреневый", "фиолетовый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Калла» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 42 см, материал «Шелк», в наличии в Волгограде 32 шт.; доступно 6 оттенков, включая «белый» и «оранжевый».",
     image: "images/rosa-bukety/141.1790.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-11-golov-1010237-141.1790/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kalla-11-golov-1010237-141.1790/",
+    variants: [
+      { offerId: "106036", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1790-white.jpg", stock: 6 },
+      { offerId: "106037", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1790-yellow.jpg", stock: 4 },
+      { offerId: "106038", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1790-raspberry.jpg", stock: 4 },
+      { offerId: "106040", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1790-lilac.jpg", stock: 6 },
+      { offerId: "106041", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1790-purple.jpg", stock: 6 },
+      { offerId: "106039", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1790-orange.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2272",
@@ -8108,13 +10481,22 @@ const products = [
     type: "Георгин",
     quantity: 23,
     localQuantity: 23,
-    colors: ["белый", "малиновый", "розовый", "светло-лимонный", "бордовый", "розовый комбинированный", "осенний"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Шелк», в наличии в Волгограде 23 шт.; доступно 7 оттенков, включая «белый» и «осенний».",
+    description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Шелк», в наличии в Волгограде 23 шт.; доступно 8 оттенков, включая «белый» и «осенний».",
     image: "images/rosa-bukety/141.2272.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-6-golov-1010237-141.2272/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-6-golov-1010237-141.2272/",
+    variants: [
+      { offerId: "106029", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2272-white.jpg", stock: 4 },
+      { offerId: "106030", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2272-raspberry.jpg", stock: 3 },
+      { offerId: "106032", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2272-pink.jpg", stock: 4 },
+      { offerId: "106034", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2272-light-lemon.jpg", stock: 5 },
+      { offerId: "128575", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2272-burgundy.jpg", stock: 2 },
+      { offerId: "132486", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2272-light-blue.jpg", stock: 0 },
+      { offerId: "106033", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2272-pink-combo.jpg", stock: 4 },
+      { offerId: "106031", colorName: "осенний", colorHex: "#e0d9ad", hexSource: "source", img: "images/rosa-bukety/141.2272-autumn.jpg", stock: 1 },
+    ]
   },
   {
     sku: "141.1059",
@@ -8125,13 +10507,23 @@ const products = [
     type: "Бутон розы",
     quantity: 89,
     localQuantity: 89,
-    colors: ["красный", "желтый", "малиновый", "розовый", "голубой", "персиковый", "светло-лимонный", "кремовый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 39 см, материал «Шелк», в наличии в Волгограде 89 шт.; доступно 9 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.1059.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.1059/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.1059/",
+    variants: [
+      { offerId: "106019", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1059-red.jpg", stock: 3 },
+      { offerId: "106018", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1059-yellow.jpg", stock: 10 },
+      { offerId: "106021", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1059-raspberry.jpg", stock: 8 },
+      { offerId: "106024", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1059-pink.jpg", stock: 10 },
+      { offerId: "106017", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1059-light-blue.jpg", stock: 17 },
+      { offerId: "106023", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1059-peach.jpg", stock: 10 },
+      { offerId: "106025", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.1059-light-lemon.jpg", stock: 10 },
+      { offerId: "106020", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.1059-cream.jpg", stock: 10 },
+      { offerId: "106022", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.1059-soft-purple.jpg", stock: 11 },
+    ]
   },
   {
     sku: "141.1047",
@@ -8142,13 +10534,21 @@ const products = [
     type: "Хризантема",
     quantity: 107,
     localQuantity: 107,
-    colors: ["красный", "белый", "желтый", "малиновый", "сиреневый", "кремовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 107 шт.; доступно 6 оттенков, включая «красный» и «кремовый».",
+    description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 107 шт.; доступно 7 оттенков, включая «красный» и «ярко-малиновый».",
     image: "images/rosa-bukety/141.1047.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-6-vetok-1010237-141.1047/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-6-vetok-1010237-141.1047/",
+    variants: [
+      { offerId: "106012", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1047-red.jpg", stock: 9 },
+      { offerId: "106010", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1047-white.jpg", stock: 20 },
+      { offerId: "106011", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1047-yellow.jpg", stock: 27 },
+      { offerId: "106014", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1047-raspberry.jpg", stock: 22 },
+      { offerId: "106015", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1047-lilac.jpg", stock: 23 },
+      { offerId: "106013", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.1047-cream.jpg", stock: 6 },
+      { offerId: "134952", colorName: "ярко-малиновый", colorHex: "#d81b60", hexSource: "fallback", img: "images/rosa-bukety/141.1047-bright-raspberry.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2064",
@@ -8159,13 +10559,22 @@ const products = [
     type: "Роза",
     quantity: 43,
     localQuantity: 43,
-    colors: ["красный", "малиновый", "белый", "фиолетовый", "желтый", "светло-лимонный", "нежно-розовый", "нежно-сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 43 шт.; доступно 8 оттенков, включая «красный» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.2064.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2064/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-7-golov-1010237-141.2064/",
+    variants: [
+      { offerId: "105997", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2064-red.jpg", stock: 2 },
+      { offerId: "128563", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2064-raspberry.jpg", stock: 2 },
+      { offerId: "133980", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2064-white.jpg", stock: 1 },
+      { offerId: "135853", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2064-purple.jpg", stock: 10 },
+      { offerId: "137430", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2064-yellow.jpg", stock: 8 },
+      { offerId: "128452", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2064-light-lemon.jpg", stock: 10 },
+      { offerId: "105998", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2064-soft-pink.jpg", stock: 5 },
+      { offerId: "105999", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2064-soft-lilac.jpg", stock: 5 },
+    ]
   },
   {
     sku: "19.277",
@@ -8176,13 +10585,19 @@ const products = [
     type: "Калла",
     quantity: 26,
     localQuantity: 26,
-    colors: ["красный", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Калла» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 26 шт.; доступно 2 оттенка, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Калла» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 45 см, материал «Шелк», в наличии в Волгограде 26 шт.; доступно 5 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/19.277.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kall-10-golov-1010237-19.277/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-kall-10-golov-1010237-19.277/",
+    variants: [
+      { offerId: "105986", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/19.277-red.jpg", stock: 14 },
+      { offerId: "105988", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/19.277-lilac.jpg", stock: 0 },
+      { offerId: "105989", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/19.277-purple.jpg", stock: 0 },
+      { offerId: "132350", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/19.277-white.jpg", stock: 0 },
+      { offerId: "105987", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/19.277-orange.jpg", stock: 12 },
+    ]
   },
   {
     sku: "141.2181",
@@ -8193,13 +10608,20 @@ const products = [
     type: "Роза",
     quantity: 48,
     localQuantity: 48,
-    colors: ["красный", "сиреневый", "желтый", "розовый", "персиковый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Шелк», в наличии в Волгограде 48 шт.; доступно 5 оттенков, включая «красный» и «персиковый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 61 см, материал «Шелк», в наличии в Волгограде 48 шт.; доступно 6 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.2181.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-10-golov-1010237-141.2181/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-10-golov-1010237-141.2181/",
+    variants: [
+      { offerId: "126646", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2181-red.jpg", stock: 15 },
+      { offerId: "105981", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2181-lilac.jpg", stock: 4 },
+      { offerId: "127206", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2181-yellow.jpg", stock: 15 },
+      { offerId: "132425", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2181-white.jpg", stock: 0 },
+      { offerId: "135798", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2181-pink.jpg", stock: 4 },
+      { offerId: "127207", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2181-peach.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.2020",
@@ -8210,13 +10632,21 @@ const products = [
     type: "Бутон розы",
     quantity: 127,
     localQuantity: 127,
-    colors: ["красный", "малиновый", "розовый", "желтый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Атлас», в наличии в Волгограде 127 шт.; доступно 5 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Атлас», в наличии в Волгограде 127 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.2020.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-9-golov-1010237-141.2020/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-9-golov-1010237-141.2020/",
+    variants: [
+      { offerId: "105974", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2020-red.jpg", stock: 49 },
+      { offerId: "105975", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2020-raspberry.jpg", stock: 2 },
+      { offerId: "105977", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2020-pink.jpg", stock: 10 },
+      { offerId: "105979", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2020-purple.jpg", stock: 0 },
+      { offerId: "129907", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2020-white.jpg", stock: 0 },
+      { offerId: "129908", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2020-yellow.jpg", stock: 58 },
+      { offerId: "105976", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2020-orange.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.1088",
@@ -8227,13 +10657,21 @@ const products = [
     type: "Хризантема",
     quantity: 92,
     localQuantity: 92,
-    colors: ["красный", "малиновый", "синий", "сиреневый", "желтый", "белый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 63 см, материал «Шелк», в наличии в Волгограде 92 шт.; доступно 7 оттенков, включая «красный» и «светло-лимонный».",
     image: "images/rosa-bukety/141.1088.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-10-golov-1010237-141.1088/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-10-golov-1010237-141.1088/",
+    variants: [
+      { offerId: "126626", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1088-red.jpg", stock: 1 },
+      { offerId: "105963", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1088-raspberry.jpg", stock: 30 },
+      { offerId: "126171", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1088-blue.jpg", stock: 2 },
+      { offerId: "126627", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1088-lilac.jpg", stock: 8 },
+      { offerId: "129168", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1088-yellow.jpg", stock: 10 },
+      { offerId: "135751", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1088-white.jpg", stock: 30 },
+      { offerId: "136596", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.1088-light-lemon.jpg", stock: 11 },
+    ]
   },
   {
     sku: "141.2266",
@@ -8244,13 +10682,23 @@ const products = [
     type: "Пион",
     quantity: 40,
     localQuantity: 40,
-    colors: ["красный", "белый", "сиреневый", "розовый", "голубой", "персиковый", "розовый комбинированный", "сиреневый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 40 шт.; доступно 8 оттенков, включая «красный» и «сиреневый комби».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 47 см, материал «Шелк», в наличии в Волгограде 40 шт.; доступно 9 оттенков, включая «красный» и «сиреневый комби».",
     image: "images/rosa-bukety/141.2266.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-butonom-6-golov-1010237-141.2266/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-butonom-6-golov-1010237-141.2266/",
+    variants: [
+      { offerId: "105957", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2266-red.jpg", stock: 3 },
+      { offerId: "105955", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2266-white.jpg", stock: 5 },
+      { offerId: "105961", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2266-lilac.jpg", stock: 3 },
+      { offerId: "136006", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2266-pink.jpg", stock: 2 },
+      { offerId: "105956", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2266-light-blue.jpg", stock: 9 },
+      { offerId: "105959", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2266-peach.jpg", stock: 6 },
+      { offerId: "105960", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2266-pink-combo.jpg", stock: 9 },
+      { offerId: "105958", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2266-soft-lilac.jpg", stock: 0 },
+      { offerId: "128015", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 3, photoMissing: true },
+    ]
   },
   {
     sku: "17.888",
@@ -8261,13 +10709,19 @@ const products = [
     type: "Веерный",
     quantity: 31,
     localQuantity: 31,
-    colors: ["красный", "желтый", "фиолетовый", "бордовый", "лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Веерный» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 70 см, материал «Шелк», в наличии в Волгограде 31 шт.; доступно 5 оттенков, включая «красный» и «лимонный».",
     image: "images/rosa-bukety/17.888.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-butonov-roz-s-gladiolusami-1010237-17.888/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-butonov-roz-s-gladiolusami-1010237-17.888/",
+    variants: [
+      { offerId: "105951", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/17.888-red.jpg", stock: 6 },
+      { offerId: "105950", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/17.888-yellow.jpg", stock: 5 },
+      { offerId: "105953", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/17.888-purple.jpg", stock: 3 },
+      { offerId: "105949", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/17.888-burgundy.jpg", stock: 10 },
+      { offerId: "105952", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/17.888-lemon.jpg", stock: 7 },
+    ]
   },
   {
     sku: "141.1836",
@@ -8278,13 +10732,20 @@ const products = [
     type: "Сакура",
     quantity: 52,
     localQuantity: 52,
-    colors: ["красный", "белый", "розовый", "сиреневый", "желтый", "голубой"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
     description: "Готовая ветка «Сакура» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 52 шт.; доступно 6 оттенков, включая «красный» и «голубой».",
     image: "images/rosa-bukety/141.1836.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sakura-7-vetok-1010237-141.1836/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-sakura-7-vetok-1010237-141.1836/",
+    variants: [
+      { offerId: "134096", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1836-red.jpg", stock: 10 },
+      { offerId: "105946", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1836-white.jpg", stock: 10 },
+      { offerId: "105947", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1836-pink.jpg", stock: 6 },
+      { offerId: "132474", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1836-lilac.jpg", stock: 10 },
+      { offerId: "134097", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1836-yellow.jpg", stock: 6 },
+      { offerId: "127235", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1836-light-blue.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1825",
@@ -8295,13 +10756,22 @@ const products = [
     type: "Бутон розы",
     quantity: 50,
     localQuantity: 50,
-    colors: ["красный", "белый", "желтый", "сиреневый", "оранжевый", "кремовый", "фуксия", "желтый с кантом"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 54 см, материал «Шелк», в наличии в Волгограде 50 шт.; доступно 8 оттенков, включая «красный» и «желтый с кантом».",
     image: "images/rosa-bukety/141.1825.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-13-golov-1010237-141.1825/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-13-golov-1010237-141.1825/",
+    variants: [
+      { offerId: "105940", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1825-red.jpg", stock: 10 },
+      { offerId: "105937", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1825-white.jpg", stock: 10 },
+      { offerId: "105938", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1825-yellow.jpg", stock: 10 },
+      { offerId: "105943", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1825-lilac.jpg", stock: 3 },
+      { offerId: "105942", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1825-orange.jpg", stock: 10 },
+      { offerId: "105941", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.1825-cream.jpg", stock: 2 },
+      { offerId: "105944", colorName: "фуксия", colorHex: "#cc5882", hexSource: "source", img: "images/rosa-bukety/141.1825-fuchsia.jpg", stock: 2 },
+      { offerId: "105939", colorName: "желтый с кантом", colorHex: "#ffcc00", hexSource: "fallback", img: "images/rosa-bukety/141.1825-yellow-trim.jpg", stock: 3 },
+    ]
   },
   {
     sku: "141.2265",
@@ -8312,13 +10782,26 @@ const products = [
     type: "Бутон розы",
     quantity: 66,
     localQuantity: 66,
-    colors: ["красный", "белый", "желтый", "розовый", "сиреневый", "фиолетовый", "бордовый", "светло-лимонный", "кремовый", "нежно-розовый", "ярко-желтый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 66 шт.; доступно 11 оттенков, включая «красный» и «ярко-желтый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 66 шт.; доступно 12 оттенков, включая «красный» и «ярко-желтый».",
     image: "images/rosa-bukety/141.2265.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2265/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2265/",
+    variants: [
+      { offerId: "126784", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2265-red.jpg", stock: 10 },
+      { offerId: "105929", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2265-white.jpg", stock: 10 },
+      { offerId: "105932", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2265-yellow.jpg", stock: 6 },
+      { offerId: "105934", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2265-pink.jpg", stock: 4 },
+      { offerId: "105935", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2265-lilac.jpg", stock: 3 },
+      { offerId: "127356", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2265-purple.jpg", stock: 5 },
+      { offerId: "105930", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2265-burgundy.jpg", stock: 5 },
+      { offerId: "105931", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2265-light-blue.jpg", stock: 0 },
+      { offerId: "135106", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2265-light-lemon.jpg", stock: 5 },
+      { offerId: "105933", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2265-cream.jpg", stock: 6 },
+      { offerId: "133408", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2265-soft-pink.jpg", stock: 6 },
+      { offerId: "134266", colorName: "ярко-желтый", colorHex: "#ffd900", hexSource: "fallback", img: "images/rosa-bukety/141.2265-bright-yellow.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2154",
@@ -8329,13 +10812,21 @@ const products = [
     type: "Бутон розы",
     quantity: 27,
     localQuantity: 27,
-    colors: ["красный", "белый", "желтый", "малиновый", "персиковый", "нежно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 27 шт.; доступно 6 оттенков, включая «красный» и «нежно-розовый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 27 шт.; доступно 7 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.2154.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-s-listom-9-vetok-1010237-141.2154/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-s-listom-9-vetok-1010237-141.2154/",
+    variants: [
+      { offerId: "105925", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2154-red.jpg", stock: 4 },
+      { offerId: "105923", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2154-white.jpg", stock: 3 },
+      { offerId: "105924", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2154-yellow.jpg", stock: 7 },
+      { offerId: "105926", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2154-raspberry.jpg", stock: 3 },
+      { offerId: "136717", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2154-pink.jpg", stock: 0 },
+      { offerId: "105927", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2154-peach.jpg", stock: 4 },
+      { offerId: "130708", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2154-soft-pink.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.2235",
@@ -8344,15 +10835,24 @@ const products = [
     size: "57 см",
     material: "Шелк",
     type: "Бутон розы",
-    quantity: 187,
-    localQuantity: 187,
-    colors: ["красный", "розовый", "синий", "сиреневый", "желтый", "белый", "бордовый", "оранжевый"],
+    quantity: 185,
+    localQuantity: 185,
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Шелк», в наличии в Волгограде 187 шт.; доступно 8 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Шелк», в наличии в Волгограде 185 шт.; доступно 8 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.2235.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.2235/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-rozy-11-golov-1010237-141.2235/",
+    variants: [
+      { offerId: "129214", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2235-red.jpg", stock: 3 },
+      { offerId: "105919", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2235-pink.jpg", stock: 29 },
+      { offerId: "105920", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.2235-blue.jpg", stock: 28 },
+      { offerId: "105921", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2235-lilac.jpg", stock: 36 },
+      { offerId: "129215", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2235-yellow.jpg", stock: 50 },
+      { offerId: "131578", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2235-white.jpg", stock: 26 },
+      { offerId: "105917", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.2235-burgundy.jpg", stock: 11 },
+      { offerId: "105918", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.2235-orange.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.2089",
@@ -8363,13 +10863,20 @@ const products = [
     type: "Бутон розы",
     quantity: 70,
     localQuantity: 70,
-    colors: ["красный", "желтый", "розовый", "сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 70 шт.; доступно 4 оттенка, включая «красный» и «сиреневый».",
+    description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 70 шт.; доступно 6 оттенков, включая «красный» и «малиновый».",
     image: "images/rosa-bukety/141.2089.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2089/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-7-golov-1010237-141.2089/",
+    variants: [
+      { offerId: "105914", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2089-red.jpg", stock: 10 },
+      { offerId: "105912", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2089-white.jpg", stock: 0 },
+      { offerId: "105913", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2089-yellow.jpg", stock: 40 },
+      { offerId: "105915", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2089-pink.jpg", stock: 10 },
+      { offerId: "126184", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2089-lilac.jpg", stock: 10 },
+      { offerId: "126623", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2089-raspberry.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2262",
@@ -8380,13 +10887,23 @@ const products = [
     type: "Пион",
     quantity: 14,
     localQuantity: 14,
-    colors: ["желтый", "белый", "персиковый", "лимонный", "сиреневый комби"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступно 5 оттенков, включая «желтый» и «сиреневый комби».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 14 шт.; доступно 9 оттенков, включая «красный» и «светло-желтый».",
     image: "images/rosa-bukety/141.2262.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.2262/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.2262/",
+    variants: [
+      { offerId: "130743", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2262-red.jpg", stock: 0 },
+      { offerId: "105908", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2262-yellow.jpg", stock: 4 },
+      { offerId: "134901", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2262-purple.jpg", stock: 0 },
+      { offerId: "135811", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2262-white.jpg", stock: 3 },
+      { offerId: "105909", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2262-peach.jpg", stock: 1 },
+      { offerId: "136640", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2262-light-blue.jpg", stock: 0 },
+      { offerId: "137700", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.2262-lemon.jpg", stock: 5 },
+      { offerId: "105910", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.2262-lilac-combi.jpg", stock: 1 },
+      { offerId: "145032", colorName: "светло-желтый", colorHex: "#ffe680", hexSource: "fallback", img: "images/rosa-bukety/141.2262-light-yellow.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2273",
@@ -8397,13 +10914,23 @@ const products = [
     type: "Пион",
     quantity: 22,
     localQuantity: 22,
-    colors: ["красный", "белый", "сиреневый", "розовый", "голубой", "персиковый", "розовый комбинированный", "нежно-сиреневый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 22 шт.; доступно 8 оттенков, включая «красный» и «нежно-сиреневый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 53 см, материал «Шелк», в наличии в Волгограде 22 шт.; доступно 9 оттенков, включая «красный» и «сиреневый комби».",
     image: "images/rosa-bukety/141.2273.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-butonom-10-golov-1010237-141.2273/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-butonom-10-golov-1010237-141.2273/",
+    variants: [
+      { offerId: "105903", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2273-red.jpg", stock: 1 },
+      { offerId: "105901", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2273-white.jpg", stock: 5 },
+      { offerId: "131690", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2273-lilac.jpg", stock: 2 },
+      { offerId: "137701", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2273-pink.jpg", stock: 3 },
+      { offerId: "105902", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2273-light-blue.jpg", stock: 2 },
+      { offerId: "105905", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2273-peach.jpg", stock: 3 },
+      { offerId: "105906", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2273-pink-combo.jpg", stock: 3 },
+      { offerId: "105904", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2273-soft-lilac.jpg", stock: 3 },
+      { offerId: "128696", colorName: "сиреневый комби", colorHex: "#b08fcf", hexSource: "fallback", img: "images/rosa-bukety/141.2273-lilac-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.1049",
@@ -8414,13 +10941,21 @@ const products = [
     type: "Хризантема",
     quantity: 323,
     localQuantity: 323,
-    colors: ["красный", "белый", "малиновый", "желтый", "сиреневый", "оранжевый", "светло-лимонный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 65 см, материал «Шелк», в наличии в Волгограде 323 шт.; доступно 7 оттенков, включая «красный» и «светло-лимонный».",
     image: "images/rosa-bukety/141.1049.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-s-osokoy-6-golov-1010237-141.1049/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-s-osokoy-6-golov-1010237-141.1049/",
+    variants: [
+      { offerId: "105891", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1049-red.jpg", stock: 56 },
+      { offerId: "105890", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1049-white.jpg", stock: 43 },
+      { offerId: "105892", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1049-raspberry.jpg", stock: 47 },
+      { offerId: "134853", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1049-yellow.jpg", stock: 63 },
+      { offerId: "135763", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1049-lilac.jpg", stock: 43 },
+      { offerId: "105893", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1049-orange.jpg", stock: 39 },
+      { offerId: "134888", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.1049-light-lemon.jpg", stock: 32 },
+    ]
   },
   {
     sku: "141.532",
@@ -8431,13 +10966,22 @@ const products = [
     type: "Шафран",
     quantity: 119,
     localQuantity: 119,
-    colors: ["красный", "желтый", "малиновый", "синий", "сиреневый", "фиолетовый", "белый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Шафран» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 55 см, материал «Шелк», в наличии в Волгограде 119 шт.; доступно 8 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.532.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-10-golov-1010237-141.532/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-shafran-10-golov-1010237-141.532/",
+    variants: [
+      { offerId: "105883", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.532-red.jpg", stock: 21 },
+      { offerId: "105882", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.532-yellow.jpg", stock: 20 },
+      { offerId: "105884", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.532-raspberry.jpg", stock: 6 },
+      { offerId: "105886", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.532-blue.jpg", stock: 20 },
+      { offerId: "105887", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.532-lilac.jpg", stock: 20 },
+      { offerId: "105888", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.532-purple.jpg", stock: 4 },
+      { offerId: "135090", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.532-white.jpg", stock: 20 },
+      { offerId: "105885", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.532-orange.jpg", stock: 8 },
+    ]
   },
   {
     sku: "141.925",
@@ -8448,13 +10992,19 @@ const products = [
     type: "Сирень",
     quantity: 40,
     localQuantity: 40,
-    colors: ["белый", "розовый", "сиреневый", "фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Сирень» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 75 см, материал «Шелк», в наличии в Волгограде 40 шт.; доступно 4 оттенка, включая «белый» и «фиолетовый».",
+    description: "Готовая ветка «Сирень» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 75 см, материал «Шелк», в наличии в Волгограде 40 шт.; доступно 5 оттенков, включая «белый» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.925.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-siren-9-vetok-1010237-80-141.925/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-siren-9-vetok-1010237-80-141.925/",
+    variants: [
+      { offerId: "105876", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.925-white.jpg", stock: 10 },
+      { offerId: "105877", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.925-pink.jpg", stock: 10 },
+      { offerId: "105878", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.925-lilac.jpg", stock: 10 },
+      { offerId: "105879", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.925-purple.jpg", stock: 10 },
+      { offerId: "105880", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.925-purple-combi.jpg", stock: 0 },
+    ]
   },
   {
     sku: "141.2153",
@@ -8465,13 +11015,19 @@ const products = [
     type: "Роза",
     quantity: 37,
     localQuantity: 37,
-    colors: ["красный", "желтый", "сиреневый", "розовый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 37 шт.; доступно 4 оттенка, включая «красный» и «розовый комбинированный».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 48 см, материал «Шелк», в наличии в Волгограде 37 шт.; доступно 5 оттенков, включая «красный» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.2153.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.2153/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.2153/",
+    variants: [
+      { offerId: "105872", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2153-red.jpg", stock: 21 },
+      { offerId: "105871", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2153-yellow.jpg", stock: 10 },
+      { offerId: "105874", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2153-lilac.jpg", stock: 2 },
+      { offerId: "134000", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2153-white.jpg", stock: 0 },
+      { offerId: "105873", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2153-pink-combo.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.3119",
@@ -8482,13 +11038,22 @@ const products = [
     type: "Гвоздика",
     quantity: 70,
     localQuantity: 70,
-    colors: ["красный", "белый", "фиолетовый", "желтый", "сиреневый", "синий", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 70 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Гвоздика» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 70 шт.; доступно 8 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.3119.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-12-golov-1010237-141.3119/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gvozdika-12-golov-1010237-141.3119/",
+    variants: [
+      { offerId: "134080", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.3119-red.jpg", stock: 10 },
+      { offerId: "105868", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.3119-white.jpg", stock: 10 },
+      { offerId: "105869", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.3119-purple.jpg", stock: 10 },
+      { offerId: "126209", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.3119-raspberry.jpg", stock: 0 },
+      { offerId: "131599", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.3119-yellow.jpg", stock: 10 },
+      { offerId: "136662", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.3119-lilac.jpg", stock: 10 },
+      { offerId: "137530", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.3119-blue.jpg", stock: 10 },
+      { offerId: "127874", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.3119-orange.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1823",
@@ -8499,13 +11064,21 @@ const products = [
     type: "Гладиолус",
     quantity: 140,
     localQuantity: 140,
-    colors: ["красный", "желтый", "сиреневый", "синий", "белый", "оранжевый", "нежно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Гладиолус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 65 см, материал «Шелк», в наличии в Волгограде 140 шт.; доступно 7 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.1823.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gladiolus-5-vetok-1010237-141.1823/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-gladiolus-5-vetok-1010237-141.1823/",
+    variants: [
+      { offerId: "135845", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1823-red.jpg", stock: 20 },
+      { offerId: "105864", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1823-yellow.jpg", stock: 20 },
+      { offerId: "105866", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1823-lilac.jpg", stock: 20 },
+      { offerId: "131604", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.1823-blue.jpg", stock: 20 },
+      { offerId: "137535", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1823-white.jpg", stock: 20 },
+      { offerId: "105865", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1823-orange.jpg", stock: 20 },
+      { offerId: "130002", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.1823-soft-pink.jpg", stock: 20 },
+    ]
   },
   {
     sku: "141.1106",
@@ -8516,13 +11089,23 @@ const products = [
     type: "Пион",
     quantity: 61,
     localQuantity: 61,
-    colors: ["красный", "желтый", "белый", "голубой", "лимонный", "розовый комбинированный", "желтый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 61 шт.; доступно 7 оттенков, включая «красный» и «желтый комбинированный».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 30 см, материал «Шелк», в наличии в Волгограде 61 шт.; доступно 9 оттенков, включая «красный» и «желтый комбинированный».",
     image: "images/rosa-bukety/141.1106.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-golov-1010237-141.1106/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-golov-1010237-141.1106/",
+    variants: [
+      { offerId: "105860", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1106-red.jpg", stock: 10 },
+      { offerId: "105859", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1106-yellow.jpg", stock: 10 },
+      { offerId: "126614", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1106-pink.jpg", stock: 0 },
+      { offerId: "127795", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1106-white.jpg", stock: 10 },
+      { offerId: "134825", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1106-lilac.jpg", stock: 0 },
+      { offerId: "130730", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1106-light-blue.jpg", stock: 8 },
+      { offerId: "133990", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.1106-lemon.jpg", stock: 4 },
+      { offerId: "105862", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1106-pink-combo.jpg", stock: 9 },
+      { offerId: "245453", colorName: "желтый комбинированный", colorHex: "#ffd43b", hexSource: "fallback", img: "images/rosa-bukety/141.1106-yellow-combined.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.528",
@@ -8533,13 +11116,22 @@ const products = [
     type: "Бутон розы",
     quantity: 638,
     localQuantity: 638,
-    colors: ["красный", "белый", "желтый", "малиновый", "синий", "сиреневый", "фиолетовый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 57 см, материал «Атлас», в наличии в Волгограде 638 шт.; доступно 8 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.528.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-10-golov-1010237-141.528/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-10-golov-1010237-141.528/",
+    variants: [
+      { offerId: "105853", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.528-red.jpg", stock: 85 },
+      { offerId: "105851", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.528-white.jpg", stock: 85 },
+      { offerId: "105852", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.528-yellow.jpg", stock: 7 },
+      { offerId: "105854", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.528-raspberry.jpg", stock: 97 },
+      { offerId: "105856", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.528-blue.jpg", stock: 83 },
+      { offerId: "105857", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.528-lilac.jpg", stock: 89 },
+      { offerId: "135826", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.528-purple.jpg", stock: 91 },
+      { offerId: "105855", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.528-orange.jpg", stock: 101 },
+    ]
   },
   {
     sku: "141.2263",
@@ -8550,13 +11142,23 @@ const products = [
     type: "Роза",
     quantity: 29,
     localQuantity: 29,
-    colors: ["красный", "белый", "желтый", "розовый", "голубой", "светло-лимонный", "нежно-сиреневый"],
     inStock: true,
     badge: "Новинка",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 29 шт.; доступно 7 оттенков, включая «красный» и «нежно-сиреневый».",
+    description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 29 шт.; доступно 9 оттенков, включая «красный» и «нежно-сиреневый».",
     image: "images/rosa-bukety/141.2263.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.2263/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-roza-9-golov-1010237-141.2263/",
+    variants: [
+      { offerId: "105846", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2263-red.jpg", stock: 8 },
+      { offerId: "105843", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2263-white.jpg", stock: 2 },
+      { offerId: "105845", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2263-yellow.jpg", stock: 4 },
+      { offerId: "105848", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2263-pink.jpg", stock: 8 },
+      { offerId: "130747", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.2263-purple.jpg", stock: 0 },
+      { offerId: "137882", colorName: "черный", colorHex: "#000000", hexSource: "source", img: "images/rosa-bukety/141.2263-black.jpg", stock: 0 },
+      { offerId: "105844", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2263-light-blue.jpg", stock: 3 },
+      { offerId: "105849", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2263-light-lemon.jpg", stock: 1 },
+      { offerId: "105847", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/141.2263-soft-lilac.jpg", stock: 3 },
+    ]
   },
   {
     sku: "17.882",
@@ -8567,13 +11169,22 @@ const products = [
     type: "Пион",
     quantity: 27,
     localQuantity: 27,
-    colors: ["красный", "желтый", "малиновый", "розовый", "сиреневый", "персиковый", "нежно-сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 27 шт.; доступно 7 оттенков, включая «красный» и «нежно-сиреневый».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 27 шт.; доступно 8 оттенков, включая «красный» и «нежно-сиреневый».",
     image: "images/rosa-bukety/17.882.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-piona-7-golov-1010237-17.882/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-piona-7-golov-1010237-17.882/",
+    variants: [
+      { offerId: "105836", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/17.882-red.jpg", stock: 2 },
+      { offerId: "105835", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/17.882-yellow.jpg", stock: 3 },
+      { offerId: "105837", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/17.882-raspberry.jpg", stock: 5 },
+      { offerId: "105840", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/17.882-pink.jpg", stock: 1 },
+      { offerId: "105841", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/17.882-lilac.jpg", stock: 2 },
+      { offerId: "137415", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/17.882-white.jpg", stock: 0 },
+      { offerId: "105839", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/17.882-peach.jpg", stock: 8 },
+      { offerId: "105838", colorName: "нежно-сиреневый", colorHex: "#d1bce2", hexSource: "fallback", img: "images/rosa-bukety/17.882-soft-lilac.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.1966",
@@ -8584,13 +11195,22 @@ const products = [
     type: "Тюльпан",
     quantity: 4,
     localQuantity: 4,
-    colors: ["оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 66 см, материал «Плотный шелк», в наличии в Волгограде 4 шт.; доступен оттенок «оранжевый».",
+    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 66 см, материал «Плотный шелк», в наличии в Волгограде 4 шт.; доступно 8 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1966.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-ogromnyy-7-golov-1010237-141.1966/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-tyulpan-ogromnyy-7-golov-1010237-141.1966/",
+    variants: [
+      { offerId: "105827", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1966-red.jpg", stock: 0 },
+      { offerId: "105824", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1966-white.jpg", stock: 0 },
+      { offerId: "105826", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1966-yellow.jpg", stock: 0 },
+      { offerId: "105830", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1966-lilac.jpg", stock: 0 },
+      { offerId: "105831", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1966-purple.jpg", stock: 0 },
+      { offerId: "105825", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.1966-burgundy.jpg", stock: 0 },
+      { offerId: "105828", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.1966-lemon.jpg", stock: 0 },
+      { offerId: "105829", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1966-orange.jpg", stock: 4 },
+    ]
   },
   {
     sku: "141.140",
@@ -8601,13 +11221,24 @@ const products = [
     type: "Бутон розы",
     quantity: 252,
     localQuantity: 252,
-    colors: ["красный", "белый", "желтый", "синий", "фиолетовый", "бордо", "зеленый", "лимонный", "темно-красный", "чернильный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 252 шт.; доступно 10 оттенков, включая «красный» и «чернильный».",
     image: "images/rosa-bukety/141.140.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-butony-roz-14g-1010237-141.140/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-butony-roz-14g-1010237-141.140/",
+    variants: [
+      { offerId: "105817", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.140-red.jpg", stock: 20 },
+      { offerId: "105813", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.140-white.jpg", stock: 24 },
+      { offerId: "105815", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.140-yellow.jpg", stock: 20 },
+      { offerId: "105819", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/rosa-bukety/141.140-blue.jpg", stock: 20 },
+      { offerId: "105821", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.140-purple.jpg", stock: 40 },
+      { offerId: "105814", colorName: "бордо", colorHex: "#7b1f32", hexSource: "fallback", img: "images/rosa-bukety/141.140-bordeaux.jpg", stock: 20 },
+      { offerId: "105816", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-bukety/141.140-green.jpg", stock: 20 },
+      { offerId: "105818", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.140-lemon.jpg", stock: 26 },
+      { offerId: "105820", colorName: "темно-красный", colorHex: "#8c1e22", hexSource: "fallback", img: "images/rosa-bukety/141.140-dark-red.jpg", stock: 22 },
+      { offerId: "105822", colorName: "чернильный", colorHex: "#86756f", hexSource: "source", img: "images/rosa-bukety/141.140-ink.jpg", stock: 40 },
+    ]
   },
   {
     sku: "141.2024",
@@ -8618,13 +11249,21 @@ const products = [
     type: "Пион",
     quantity: 37,
     localQuantity: 37,
-    colors: ["красный", "белый", "желтый", "малиновый", "сиреневый", "персиковый", "нежно-розовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 65 см, материал «Шелк», в наличии в Волгограде 37 шт.; доступно 7 оттенков, включая «красный» и «нежно-розовый».",
     image: "images/rosa-bukety/141.2024.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-10-golov-1010237-141.2024/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-10-golov-1010237-141.2024/",
+    variants: [
+      { offerId: "105807", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2024-red.jpg", stock: 6 },
+      { offerId: "105805", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2024-white.jpg", stock: 5 },
+      { offerId: "105806", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2024-yellow.jpg", stock: 6 },
+      { offerId: "105808", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2024-raspberry.jpg", stock: 5 },
+      { offerId: "105811", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2024-lilac.jpg", stock: 4 },
+      { offerId: "105810", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2024-peach.jpg", stock: 6 },
+      { offerId: "105809", colorName: "нежно-розовый", colorHex: "#f8c8d6", hexSource: "fallback", img: "images/rosa-bukety/141.2024-soft-pink.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.831",
@@ -8635,13 +11274,21 @@ const products = [
     type: "Лилия",
     quantity: 61,
     localQuantity: 61,
-    colors: ["малиновый", "розовый", "фиолетовый", "желтый", "белый", "темно-сиреневый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 61 шт.; доступно 6 оттенков, включая «малиновый» и «темно-сиреневый».",
+    description: "Готовая ветка «Лилия» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 50 см, материал «Шелк», в наличии в Волгограде 61 шт.; доступно 7 оттенков, включая «малиновый» и «темно-сиреневый».",
     image: "images/rosa-bukety/141.831.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-13-vetok-7-golov-1010237-141.831/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-liliya-13-vetok-7-golov-1010237-141.831/",
+    variants: [
+      { offerId: "105801", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.831-raspberry.jpg", stock: 7 },
+      { offerId: "105802", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.831-pink.jpg", stock: 10 },
+      { offerId: "105803", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.831-purple.jpg", stock: 11 },
+      { offerId: "130660", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.831-yellow.jpg", stock: 11 },
+      { offerId: "130725", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.831-lilac.jpg", stock: 0 },
+      { offerId: "134807", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.831-white.jpg", stock: 11 },
+      { offerId: "134991", colorName: "темно-сиреневый", colorHex: "#6b4b88", hexSource: "fallback", img: "images/rosa-bukety/141.831-dark-lilac.jpg", stock: 11 },
+    ]
   },
   {
     sku: "141.2070",
@@ -8652,13 +11299,23 @@ const products = [
     type: "Бутон розы",
     quantity: 82,
     localQuantity: 82,
-    colors: ["красный", "желтый", "малиновый", "розовый", "голубой", "персиковый", "светло-лимонный", "кремовый", "нежно-фиолетовый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 52 см, материал «Шелк», в наличии в Волгограде 82 шт.; доступно 9 оттенков, включая «красный» и «нежно-фиолетовый».",
     image: "images/rosa-bukety/141.2070.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-9-golov-1010237-141.2070/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-9-golov-1010237-141.2070/",
+    variants: [
+      { offerId: "136569", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2070-red.jpg", stock: 5 },
+      { offerId: "105788", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2070-yellow.jpg", stock: 35 },
+      { offerId: "105790", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2070-raspberry.jpg", stock: 4 },
+      { offerId: "105792", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2070-pink.jpg", stock: 10 },
+      { offerId: "105787", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.2070-light-blue.jpg", stock: 10 },
+      { offerId: "105791", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2070-peach.jpg", stock: 5 },
+      { offerId: "129152", colorName: "светло-лимонный", colorHex: "#e7ee86", hexSource: "fallback", img: "images/rosa-bukety/141.2070-light-lemon.jpg", stock: 2 },
+      { offerId: "105789", colorName: "кремовый", colorHex: "#f6e8c9", hexSource: "fallback", img: "images/rosa-bukety/141.2070-cream.jpg", stock: 5 },
+      { offerId: "131544", colorName: "нежно-фиолетовый", colorHex: "#c5b0e2", hexSource: "fallback", img: "images/rosa-bukety/141.2070-soft-purple.jpg", stock: 6 },
+    ]
   },
   {
     sku: "141.1016",
@@ -8669,13 +11326,21 @@ const products = [
     type: "Георгин",
     quantity: 68,
     localQuantity: 68,
-    colors: ["красный", "белый", "желтый", "малиновый", "фиолетовый", "голубой", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Георгин» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 74 см, материал «Атлас», в наличии в Волгограде 68 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1016.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.1016/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-georgin-7-golov-1010237-141.1016/",
+    variants: [
+      { offerId: "105780", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1016-red.jpg", stock: 12 },
+      { offerId: "105777", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1016-white.jpg", stock: 14 },
+      { offerId: "105779", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1016-yellow.jpg", stock: 4 },
+      { offerId: "105781", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1016-raspberry.jpg", stock: 22 },
+      { offerId: "105783", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1016-purple.jpg", stock: 9 },
+      { offerId: "105778", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1016-light-blue.jpg", stock: 2 },
+      { offerId: "105782", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1016-orange.jpg", stock: 5 },
+    ]
   },
   {
     sku: "141.1018",
@@ -8686,13 +11351,21 @@ const products = [
     type: "Пион",
     quantity: 138,
     localQuantity: 138,
-    colors: ["красный", "белый", "желтый", "розовый", "персиковый", "ярко-розовый", "темно-малиновый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 67 см, материал «Шелк», в наличии в Волгограде 138 шт.; доступно 7 оттенков, включая «красный» и «темно-малиновый».",
     image: "images/rosa-bukety/141.1018.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.1018/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-7-golov-1010237-141.1018/",
+    variants: [
+      { offerId: "105771", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1018-red.jpg", stock: 27 },
+      { offerId: "105769", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1018-white.jpg", stock: 20 },
+      { offerId: "105770", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1018-yellow.jpg", stock: 23 },
+      { offerId: "105773", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1018-pink.jpg", stock: 8 },
+      { offerId: "105772", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1018-peach.jpg", stock: 10 },
+      { offerId: "105775", colorName: "ярко-розовый", colorHex: "#ff6666", hexSource: "source", img: "images/rosa-bukety/141.1018-bright-pink.jpg", stock: 22 },
+      { offerId: "105774", colorName: "темно-малиновый", colorHex: "#9c244d", hexSource: "fallback", img: "images/rosa-bukety/141.1018-dark-raspberry.jpg", stock: 28 },
+    ]
   },
   {
     sku: "141.1001",
@@ -8703,13 +11376,21 @@ const products = [
     type: "Хризантема",
     quantity: 258,
     localQuantity: 258,
-    colors: ["красный", "белый", "желтый", "малиновый", "сиреневый", "фиолетовый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Хризантема» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Атлас», в наличии в Волгограде 258 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.1001.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-s-listom-10-golov-1010237-141.1001/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-khrizantema-s-listom-10-golov-1010237-141.1001/",
+    variants: [
+      { offerId: "105763", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1001-red.jpg", stock: 48 },
+      { offerId: "105761", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1001-white.jpg", stock: 20 },
+      { offerId: "105762", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1001-yellow.jpg", stock: 44 },
+      { offerId: "105764", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1001-raspberry.jpg", stock: 46 },
+      { offerId: "105766", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1001-lilac.jpg", stock: 47 },
+      { offerId: "105767", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1001-purple.jpg", stock: 22 },
+      { offerId: "105765", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.1001-orange.jpg", stock: 31 },
+    ]
   },
   {
     sku: "141.923",
@@ -8720,13 +11401,22 @@ const products = [
     type: "Крокус",
     quantity: 138,
     localQuantity: 138,
-    colors: ["красный", "белый", "розовый", "сиреневый", "желтый", "зеленый", "оранжевый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Атлас», в наличии в Волгограде 138 шт.; доступно 7 оттенков, включая «красный» и «оранжевый».",
+    description: "Готовая ветка «Крокус» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 36 см, материал «Атлас», в наличии в Волгограде 138 шт.; доступно 8 оттенков, включая «красный» и «оранжевый».",
     image: "images/rosa-bukety/141.923.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-21-golova-1010237-141.923/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-krokus-21-golova-1010237-141.923/",
+    variants: [
+      { offerId: "105756", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.923-red.jpg", stock: 22 },
+      { offerId: "105754", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.923-white.jpg", stock: 20 },
+      { offerId: "105758", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.923-pink.jpg", stock: 22 },
+      { offerId: "105759", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.923-lilac.jpg", stock: 26 },
+      { offerId: "126168", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.923-yellow.jpg", stock: 4 },
+      { offerId: "131521", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.923-purple.jpg", stock: 0 },
+      { offerId: "105755", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-bukety/141.923-green.jpg", stock: 20 },
+      { offerId: "105757", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/rosa-bukety/141.923-orange.jpg", stock: 24 },
+    ]
   },
   {
     sku: "141.2161",
@@ -8737,13 +11427,22 @@ const products = [
     type: "Пион",
     quantity: 34,
     localQuantity: 34,
-    colors: ["красный", "белый", "сиреневый", "малиновый", "розовый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 5 оттенков, включая «красный» и «розовый комбинированный».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 60 см, материал «Шелк», в наличии в Волгограде 34 шт.; доступно 8 оттенков, включая «красный» и «розовый комбинированный».",
     image: "images/rosa-bukety/141.2161.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-golov-1010237-141.2161/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-pion-6-golov-1010237-141.2161/",
+    variants: [
+      { offerId: "135897", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.2161-red.jpg", stock: 2 },
+      { offerId: "105751", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.2161-yellow.jpg", stock: 0 },
+      { offerId: "105752", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2161-pink.jpg", stock: 0 },
+      { offerId: "126169", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.2161-white.jpg", stock: 1 },
+      { offerId: "128471", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.2161-lilac.jpg", stock: 9 },
+      { offerId: "129918", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.2161-raspberry.jpg", stock: 20 },
+      { offerId: "127803", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.2161-peach.jpg", stock: 0 },
+      { offerId: "128582", colorName: "розовый комбинированный", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.2161-pink-combo.jpg", stock: 2 },
+    ]
   },
   {
     sku: "141.1015",
@@ -8754,13 +11453,21 @@ const products = [
     type: "Бутон розы",
     quantity: 183,
     localQuantity: 183,
-    colors: ["красный", "белый", "малиновый", "сиреневый", "бордовый", "лимонный", "персиковый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Бутон розы» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 51 см, материал «Шелк», в наличии в Волгограде 183 шт.; доступно 7 оттенков, включая «красный» и «персиковый».",
     image: "images/rosa-bukety/141.1015.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-9-golov-1010237-141.1015/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-buton-roz-9-golov-1010237-141.1015/",
+    variants: [
+      { offerId: "136552", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1015-red.jpg", stock: 14 },
+      { offerId: "105744", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1015-white.jpg", stock: 34 },
+      { offerId: "105747", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1015-raspberry.jpg", stock: 14 },
+      { offerId: "105749", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/rosa-bukety/141.1015-lilac.jpg", stock: 23 },
+      { offerId: "105745", colorName: "бордовый", colorHex: "#990000", hexSource: "source", img: "images/rosa-bukety/141.1015-burgundy.jpg", stock: 41 },
+      { offerId: "105746", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/rosa-bukety/141.1015-lemon.jpg", stock: 42 },
+      { offerId: "105748", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/rosa-bukety/141.1015-peach.jpg", stock: 15 },
+    ]
   },
   {
     sku: "141.1899",
@@ -8771,13 +11478,20 @@ const products = [
     type: "Роза",
     quantity: 47,
     localQuantity: 47,
-    colors: ["красный", "белый", "желтый", "малиновый", "розовый", "фиолетовый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Роза» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 47 шт.; доступно 6 оттенков, включая «красный» и «фиолетовый комби».",
     image: "images/rosa-bukety/141.1899.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-polyanka-roza-1010237-141.1899/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-polyanka-roza-1010237-141.1899/",
+    variants: [
+      { offerId: "105122", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/141.1899-red.jpg", stock: 7 },
+      { offerId: "105120", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1899-white.jpg", stock: 5 },
+      { offerId: "105121", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/141.1899-yellow.jpg", stock: 10 },
+      { offerId: "105123", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/rosa-bukety/141.1899-raspberry.jpg", stock: 10 },
+      { offerId: "105124", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1899-pink.jpg", stock: 5 },
+      { offerId: "105125", colorName: "фиолетовый комби", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1899-purple-combi.jpg", stock: 10 },
+    ]
   },
   {
     sku: "141.1898",
@@ -8788,13 +11502,19 @@ const products = [
     type: "Пион",
     quantity: 18,
     localQuantity: 18,
-    colors: ["белый", "розовый", "фиолетовый", "персиковый комби"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 18 шт.; доступно 4 оттенка, включая «белый» и «персиковый комби».",
+    description: "Готовая ветка «Пион» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 18 шт.; доступно 5 оттенков, включая «белый» и «персиковый комби».",
     image: "images/rosa-bukety/141.1898.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-polyanka-pion-1010237-141.1898/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-v-bukete-polyanka-pion-1010237-141.1898/",
+    variants: [
+      { offerId: "105114", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/141.1898-white.jpg", stock: 1 },
+      { offerId: "105117", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-bukety/141.1898-pink.jpg", stock: 3 },
+      { offerId: "105118", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/rosa-bukety/141.1898-purple.jpg", stock: 5 },
+      { offerId: "105115", colorName: "голубой", colorHex: "#6699ff", hexSource: "source", img: "images/rosa-bukety/141.1898-light-blue.jpg", stock: 0 },
+      { offerId: "105116", colorName: "персиковый комби", colorHex: "#ff9999", hexSource: "fallback", img: "images/rosa-bukety/141.1898-peach-combi.jpg", stock: 9 },
+    ]
   },
   {
     sku: "132.255",
@@ -8805,13 +11525,15 @@ const products = [
     type: "Нарцисс",
     quantity: 2,
     localQuantity: 2,
-    colors: ["белый"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
     description: "Готовая ветка «Нарцисс» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 40 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступен оттенок «белый».",
     image: "images/rosa-bukety/132.255.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-nartsiss-6-golov-1010237-132.255/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-nartsiss-6-golov-1010237-132.255/",
+    variants: [
+      { offerId: "105112", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/132.255-white.jpg", stock: 2 },
+    ]
   },
   {
     sku: "131.154",
@@ -8822,13 +11544,17 @@ const products = [
     type: "Тюльпан",
     quantity: 2,
     localQuantity: 2,
-    colors: ["красный"],
     inStock: true,
     badge: "Хит",
     theme: "Букеты цветов",
-    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Латекс», в наличии в Волгограде 2 шт.; доступен оттенок «красный».",
+    description: "Готовая ветка «Тюльпан» — самостоятельный элемент для букета, корзины или праздничной композиции. Высота 35 см, материал «Латекс», в наличии в Волгограде 2 шт.; доступно 3 оттенка, включая «красный» и «желтый».",
     image: "images/rosa-bukety/131.154.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-tyulpan-v-svyazke-7-shtuk-lateks-1010237-131.154/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/vetka-tyulpan-v-svyazke-7-shtuk-lateks-1010237-131.154/",
+    variants: [
+      { offerId: "104962", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/rosa-bukety/131.154-red.jpg", stock: 2 },
+      { offerId: "104961", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-bukety/131.154-white.jpg", stock: 0 },
+      { offerId: "130769", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/rosa-bukety/131.154-yellow.jpg", stock: 0 },
+    ]
   },
   {
     sku: "163.120",
@@ -8839,13 +11565,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 4,
     localQuantity: 4,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя малая с шишкой» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 34 см, материал «Пластик», в наличии в Волгограде 4 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.120.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-malaya-s-shishkoy-163.120/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-malaya-s-shishkoy-163.120/",
+    variants: [
+      { offerId: "416646", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.120-green.jpg", stock: 4 },
+    ]
   },
   {
     sku: "163.108",
@@ -8856,13 +11584,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 5,
     localQuantity: 5,
-    colors: ["темно-зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
-    description: "«Елка новогодняя литая (пихта)(h-70см)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 70 см, материал «Пластик», в наличии в Волгограде 5 шт.; доступен оттенок «темно-зеленый».",
+    description: "«Елка новогодняя литая (пихта)(h-70см)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 70 см, материал «Пластик», в наличии в Волгограде 5 шт.; доступно 2 оттенка, включая «зеленый» и «темно-зеленый».",
     image: "images/rosa-elki/163.108.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-70sm-163.108/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-70sm-163.108/",
+    variants: [
+      { offerId: "380404", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.108-green.jpg", stock: 0 },
+      { offerId: "380403", colorName: "темно-зеленый", colorHex: "#485239", hexSource: "source", img: "images/rosa-elki/163.108-dark-green.jpg", stock: 5 },
+    ]
   },
   {
     sku: "163.103",
@@ -8873,13 +11604,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["заснеженная"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (пихта)(h-90cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 90 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «заснеженная».",
     image: "images/rosa-elki/163.103.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-90cm-zasnezhennaya--163.103/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-90cm-zasnezhennaya--163.103/",
+    variants: [
+      { offerId: "175038", colorName: "заснеженная", colorHex: "#e9f2ef", hexSource: "fallback", img: "images/rosa-elki/163.103-snowy.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.101",
@@ -8890,13 +11623,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 4,
     localQuantity: 4,
-    colors: ["патина"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (нобилис)(h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 4 шт.; доступен оттенок «патина».",
     image: "images/rosa-elki/163.101.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-nobilis-h-60cm-163.101/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-nobilis-h-60cm-163.101/",
+    variants: [
+      { offerId: "172416", colorName: "патина", colorHex: "#bdc392", hexSource: "source", img: "images/rosa-elki/163.101-patina.jpg", stock: 4 },
+    ]
   },
   {
     sku: "163.100",
@@ -8907,13 +11642,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 2,
     localQuantity: 2,
-    colors: ["патина"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (пихта)(h-90cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 90 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «патина».",
     image: "images/rosa-elki/163.100.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-90cm-163.100/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-90cm-163.100/",
+    variants: [
+      { offerId: "162341", colorName: "патина", colorHex: "#bdc392", hexSource: "source", img: "images/rosa-elki/163.100-patina.jpg", stock: 2 },
+    ]
   },
   {
     sku: "163.98",
@@ -8924,13 +11661,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 3,
     localQuantity: 3,
-    colors: ["заснеженная"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (пихта)(h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 3 шт.; доступен оттенок «заснеженная».",
     image: "images/rosa-elki/163.98.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-60cm-163.98/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-60cm-163.98/",
+    variants: [
+      { offerId: "150877", colorName: "заснеженная", colorHex: "#e9f2ef", hexSource: "fallback", img: "images/rosa-elki/163.98-snowy.jpg", stock: 3 },
+    ]
   },
   {
     sku: "163.91",
@@ -8941,13 +11680,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 3,
     localQuantity: 3,
-    colors: ["заснеженная"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (h-90cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 90 см, материал «Пластик», в наличии в Волгограде 3 шт.; доступен оттенок «заснеженная».",
     image: "images/rosa-elki/163.91.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-90cm-163.91/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-90cm-163.91/",
+    variants: [
+      { offerId: "147818", colorName: "заснеженная", colorHex: "#e9f2ef", hexSource: "fallback", img: "images/rosa-elki/163.91-snowy.jpg", stock: 3 },
+    ]
   },
   {
     sku: "163.85",
@@ -8958,13 +11699,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["темно-зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
-    description: "«Елка новогодняя литая(пихта) (h-170cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 170 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «темно-зеленый».",
+    description: "«Елка новогодняя литая(пихта) (h-170cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 170 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступно 2 оттенка, включая «зеленый» и «темно-зеленый».",
     image: "images/rosa-elki/163.85.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-170cm-163.85/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-170cm-163.85/",
+    variants: [
+      { offerId: "143561", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.85-green.jpg", stock: 0 },
+      { offerId: "143568", colorName: "темно-зеленый", colorHex: "#485239", hexSource: "source", img: "images/rosa-elki/163.85-dark-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.90",
@@ -8975,13 +11719,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["голубая ель"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
-    description: "«Елка новогодняя литая (h-180cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 180 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «голубая ель».",
+    description: "«Елка новогодняя литая (h-180cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 180 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступно 2 оттенка, включая «голубая ель» и «зеленый комбинированный».",
     image: "images/rosa-elki/163.90.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-180cm-163.90/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-180cm-163.90/",
+    variants: [
+      { offerId: "143557", colorName: "голубая ель", colorHex: "#008080", hexSource: "source", img: "images/rosa-elki/163.90-blue-spruce.jpg", stock: 1 },
+      { offerId: "143564", colorName: "зеленый комбинированный", colorHex: "#546636", hexSource: "source", img: "images/rosa-elki/163.90-green-combo.jpg", stock: 0 },
+    ]
   },
   {
     sku: "163.78",
@@ -8992,13 +11739,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 3,
     localQuantity: 3,
-    colors: ["зеленый", "голубая ель"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (нобилис)(h-90cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 90 см, материал «Пластик», в наличии в Волгограде 3 шт.; доступно 2 оттенка, включая «зеленый» и «голубая ель».",
     image: "images/rosa-elki/163.78.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-nobilis-h-90cm-163.78/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-nobilis-h-90cm-163.78/",
+    variants: [
+      { offerId: "139313", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.78-green.jpg", stock: 1 },
+      { offerId: "139312", colorName: "голубая ель", colorHex: "#008080", hexSource: "source", img: "images/rosa-elki/163.78-blue-spruce.jpg", stock: 2 },
+    ]
   },
   {
     sku: "163.76",
@@ -9009,13 +11759,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 5,
     localQuantity: 5,
-    colors: ["голубая ель"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
-    description: "«Елка новогодняя литая (нобилис)(h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 5 шт.; доступен оттенок «голубая ель».",
+    description: "«Елка новогодняя литая (нобилис)(h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 5 шт.; доступно 2 оттенка, включая «зеленый» и «голубая ель».",
     image: "images/rosa-elki/163.76.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-nobilis-h-60cm-163.76/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-nobilis-h-60cm-163.76/",
+    variants: [
+      { offerId: "139374", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.76-green.jpg", stock: 0 },
+      { offerId: "139283", colorName: "голубая ель", colorHex: "#008080", hexSource: "source", img: "images/rosa-elki/163.76-blue-spruce.jpg", stock: 5 },
+    ]
   },
   {
     sku: "163.75",
@@ -9026,13 +11779,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 4,
     localQuantity: 4,
-    colors: ["темно-зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
-    description: "«Елка новогодняя литая (пихта)(h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 4 шт.; доступен оттенок «темно-зеленый».",
+    description: "«Елка новогодняя литая (пихта)(h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 4 шт.; доступно 2 оттенка, включая «зеленый» и «темно-зеленый».",
     image: "images/rosa-elki/163.75.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-60cm-163.75/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-pikhta-h-60cm-163.75/",
+    variants: [
+      { offerId: "139310", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.75-green.jpg", stock: 0 },
+      { offerId: "139281", colorName: "темно-зеленый", colorHex: "#485239", hexSource: "source", img: "images/rosa-elki/163.75-dark-green.jpg", stock: 4 },
+    ]
   },
   {
     sku: "163.73",
@@ -9043,13 +11799,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый комбинированный"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
-    description: "«Елка новогодняя литая (h-180cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 180 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый комбинированный».",
+    description: "«Елка новогодняя литая (h-180cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 180 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступно 2 оттенка, включая «голубая ель» и «зеленый комбинированный».",
     image: "images/rosa-elki/163.73.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-180cm-163.73/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-180cm-163.73/",
+    variants: [
+      { offerId: "138995", colorName: "голубая ель", colorHex: "#008080", hexSource: "source", img: "images/rosa-elki/163.73-blue-spruce.jpg", stock: 0 },
+      { offerId: "138996", colorName: "зеленый комбинированный", colorHex: "#546636", hexSource: "source", img: "images/rosa-elki/163.73-green-combo.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.74",
@@ -9060,13 +11819,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый комбинированный", "голубая ель"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (h-150cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 150 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступно 2 оттенка, включая «зеленый комбинированный» и «голубая ель».",
     image: "images/rosa-elki/163.74.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-150cm-163.74/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-150cm-163.74/",
+    variants: [
+      { offerId: "138923", colorName: "зеленый комбинированный", colorHex: "#546636", hexSource: "source", img: "images/rosa-elki/163.74-green-combo.jpg", stock: 1 },
+      { offerId: "138958", colorName: "голубая ель", colorHex: "#008080", hexSource: "source", img: "images/rosa-elki/163.74-blue-spruce.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.10",
@@ -9077,13 +11839,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 4,
     localQuantity: 4,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя настольная малая» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 38 см, материал «Пластик», в наличии в Волгограде 4 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.10.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-malaya-163.10/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-malaya-163.10/",
+    variants: [
+      { offerId: "124989", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.10-green.jpg", stock: 4 },
+    ]
   },
   {
     sku: "163.60",
@@ -9094,13 +11858,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 3,
     localQuantity: 3,
-    colors: ["заснеженная"],
     inStock: true,
     badge: "Новинка",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя настольная» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 48 см, в наличии в Волгограде 3 шт.; доступен оттенок «заснеженная».",
     image: "images/rosa-elki/163.60.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-163.60/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-163.60/",
+    variants: [
+      { offerId: "118309", colorName: "заснеженная", colorHex: "#e9f2ef", hexSource: "fallback", img: "images/rosa-elki/163.60-snowy.jpg", stock: 3 },
+    ]
   },
   {
     sku: "163.33",
@@ -9111,13 +11877,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["голубая ель"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
-    description: "«Елка новогодняя литая (h-150cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 150 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «голубая ель».",
+    description: "«Елка новогодняя литая (h-150cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 150 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступно 2 оттенка, включая «голубая ель» и «зеленый комбинированный».",
     image: "images/rosa-elki/163.33.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-150cm-163.33/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-150cm-163.33/",
+    variants: [
+      { offerId: "116955", colorName: "голубая ель", colorHex: "#008080", hexSource: "source", img: "images/rosa-elki/163.33-blue-spruce.jpg", stock: 1 },
+      { offerId: "130959", colorName: "зеленый комбинированный", colorHex: "#546636", hexSource: "source", img: "images/rosa-elki/163.33-green-combo.jpg", stock: 0 },
+    ]
   },
   {
     sku: "163.55",
@@ -9128,13 +11897,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["патина"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка-сосна новогодняя литая (h-90cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 90 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «патина».",
     image: "images/rosa-elki/163.55.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-sosna-novogodnyaya-litaya-h-90cm-163.55/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-sosna-novogodnyaya-litaya-h-90cm-163.55/",
+    variants: [
+      { offerId: "110439", colorName: "патина", colorHex: "#bdc392", hexSource: "source", img: "images/rosa-elki/163.55-patina.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.47",
@@ -9145,13 +11916,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 4,
     localQuantity: 4,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя настольная мерцающая (h-30cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 30 см, материал «Пластик», в наличии в Волгограде 4 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.47.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-mertsayushchaya-h-30cm-163.47/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-mertsayushchaya-h-30cm-163.47/",
+    variants: [
+      { offerId: "110393", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.47-green.jpg", stock: 4 },
+    ]
   },
   {
     sku: "163.49",
@@ -9162,13 +11935,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 4,
     localQuantity: 4,
-    colors: ["заснеженная"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 4 шт.; доступен оттенок «заснеженная».",
     image: "images/rosa-elki/163.49.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-163.49/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-163.49/",
+    variants: [
+      { offerId: "110391", colorName: "заснеженная", colorHex: "#e9f2ef", hexSource: "fallback", img: "images/rosa-elki/163.49-snowy.jpg", stock: 4 },
+    ]
   },
   {
     sku: "163.46",
@@ -9179,13 +11954,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 10,
     localQuantity: 10,
-    colors: ["заснеженная"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя настольная в серебре (h-50cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 50 см, материал «Пластик», в наличии в Волгограде 10 шт.; доступен оттенок «заснеженная».",
     image: "images/rosa-elki/163.46.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-v-serebre-h-50cm-163.46/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-v-serebre-h-50cm-163.46/",
+    variants: [
+      { offerId: "110387", colorName: "заснеженная", colorHex: "#e9f2ef", hexSource: "fallback", img: "images/rosa-elki/163.46-snowy.jpg", stock: 10 },
+    ]
   },
   {
     sku: "163.39",
@@ -9196,13 +11973,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя снежная (h-50cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 50 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.39.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-snezhnaya-h-50cm-163.39/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-snezhnaya-h-50cm-163.39/",
+    variants: [
+      { offerId: "110361", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.39-green.jpg", stock: 2 },
+    ]
   },
   {
     sku: "163.9",
@@ -9213,13 +11992,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 8,
     localQuantity: 8,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
-    description: "«Елка новогодняя настольная малая» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 43 см, материал «Пластик», в наличии в Волгограде 8 шт.; доступен оттенок «зеленый».",
+    description: "«Елка новогодняя настольная малая» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 43 см, материал «Пластик», в наличии в Волгограде 8 шт.; доступно 2 оттенка, включая «зеленый» и «темно-зеленый».",
     image: "images/rosa-elki/163.9.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-malaya-163.9/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-malaya-163.9/",
+    variants: [
+      { offerId: "110354", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.9-green.jpg", stock: 8 },
+      { offerId: "110355", colorName: "темно-зеленый", colorHex: "#485239", hexSource: "source", img: "images/rosa-elki/163.9-dark-green.jpg", stock: 0 },
+    ]
   },
   {
     sku: "163.40",
@@ -9230,13 +12012,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя снежная (h-70cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 70 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.40.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-snezhnaya-h-70cm-163.40/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-snezhnaya-h-70cm-163.40/",
+    variants: [
+      { offerId: "110159", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.40-green.jpg", stock: 2 },
+    ]
   },
   {
     sku: "163.37",
@@ -9247,13 +12031,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя снежная настольная (h-65cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 65 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.37.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-snezhnaya-nastolnaya-h-65cm-163.37/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-snezhnaya-nastolnaya-h-65cm-163.37/",
+    variants: [
+      { offerId: "110157", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.37-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.36",
@@ -9264,13 +12050,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя снежная настольная (h-36cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 36 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.36.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-snezhnaya-nastolnaya-h-36cm-163.36/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-snezhnaya-nastolnaya-h-36cm-163.36/",
+    variants: [
+      { offerId: "110155", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.36-green.jpg", stock: 2 },
+    ]
   },
   {
     sku: "163.35",
@@ -9281,13 +12069,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя настольная (h-30cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 30 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.35.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-h-30cm-163.35/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-h-30cm-163.35/",
+    variants: [
+      { offerId: "110153", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.35-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.30",
@@ -9298,13 +12088,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 6,
     localQuantity: 6,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 6 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.30.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-163.30/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-163.30/",
+    variants: [
+      { offerId: "110131", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.30-green.jpg", stock: 6 },
+    ]
   },
   {
     sku: "163.31",
@@ -9315,13 +12107,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (h-90cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 90 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.31.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-90cm-163.31/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-90cm-163.31/",
+    variants: [
+      { offerId: "110129", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.31-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.28",
@@ -9332,13 +12126,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 4,
     localQuantity: 4,
-    colors: ["патина"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Сосна новогодняя малая (h-25см)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 25 см, материал «Пластик», в наличии в Волгограде 4 шт.; доступен оттенок «патина».",
     image: "images/rosa-elki/163.28.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/sosna-novogodnyaya-malaya-h-25sm-163.28/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/sosna-novogodnyaya-malaya-h-25sm-163.28/",
+    variants: [
+      { offerId: "110045", colorName: "патина", colorHex: "#bdc392", hexSource: "source", img: "images/rosa-elki/163.28-patina.jpg", stock: 4 },
+    ]
   },
   {
     sku: "163.25",
@@ -9349,13 +12145,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 12,
     localQuantity: 12,
-    colors: ["голубая ель", "зеленый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елочка новогодняя малая (h-25см)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 25 см, материал «Пластик», в наличии в Волгограде 12 шт.; доступно 2 оттенка, включая «голубая ель» и «зеленый комбинированный».",
     image: "images/rosa-elki/163.25.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elochka-novogodnyaya-malaya-h-25sm-163.25/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elochka-novogodnyaya-malaya-h-25sm-163.25/",
+    variants: [
+      { offerId: "110038", colorName: "голубая ель", colorHex: "#008080", hexSource: "source", img: "images/rosa-elki/163.25-blue-spruce.jpg", stock: 6 },
+      { offerId: "110039", colorName: "зеленый комбинированный", colorHex: "#546636", hexSource: "source", img: "images/rosa-elki/163.25-green-combo.jpg", stock: 6 },
+    ]
   },
   {
     sku: "163.23",
@@ -9366,13 +12165,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 9,
     localQuantity: 9,
-    colors: ["зеленый комбинированный", "голубая ель"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Ель новогодняя литая (h-40см)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 40 см, материал «Пластик», в наличии в Волгограде 9 шт.; доступно 2 оттенка, включая «зеленый комбинированный» и «голубая ель».",
     image: "images/rosa-elki/163.23.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/el-novogodnyaya-litaya-h-40sm-163.23/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/el-novogodnyaya-litaya-h-40sm-163.23/",
+    variants: [
+      { offerId: "110036", colorName: "зеленый комбинированный", colorHex: "#546636", hexSource: "source", img: "images/rosa-elki/163.23-green-combo.jpg", stock: 8 },
+      { offerId: "136888", colorName: "голубая ель", colorHex: "#008080", hexSource: "source", img: "images/rosa-elki/163.23-blue-spruce.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.22",
@@ -9383,13 +12185,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Дерево сосна в инее» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 98 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.22.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-sosna-v-inee-163.22/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-sosna-v-inee-163.22/",
+    variants: [
+      { offerId: "110030", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.22-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.18",
@@ -9400,13 +12204,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 4,
     localQuantity: 4,
-    colors: ["голубая ель"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (h-60cm) в патине» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 4 шт.; доступен оттенок «голубая ель».",
     image: "images/rosa-elki/163.18.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-v-patine-163.18/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-v-patine-163.18/",
+    variants: [
+      { offerId: "109991", colorName: "голубая ель", colorHex: "#008080", hexSource: "source", img: "images/rosa-elki/163.18-blue-spruce.jpg", stock: 4 },
+    ]
   },
   {
     sku: "163.17",
@@ -9417,13 +12223,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 5,
     localQuantity: 5,
-    colors: ["зеленый комбинированный"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя настольная малая» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 31 см, материал «Пластик», в наличии в Волгограде 5 шт.; доступен оттенок «зеленый комбинированный».",
     image: "images/rosa-elki/163.17.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-malaya-163.17/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-malaya-163.17/",
+    variants: [
+      { offerId: "109985", colorName: "зеленый комбинированный", colorHex: "#546636", hexSource: "source", img: "images/rosa-elki/163.17-green-combo.jpg", stock: 5 },
+    ]
   },
   {
     sku: "160.47",
@@ -9434,13 +12242,15 @@ const products = [
     type: "Кашпо",
     quantity: 1,
     localQuantity: 1,
-    colors: ["без расцветки"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Новогодняя композиция \"Сосна с шишкой \" в кашпо» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «без расцветки».",
     image: "images/rosa-elki/160.47.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/novogodnyaya-kompozitsiya-sosna-s-shishkoy-v-kashpo-160.47/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/novogodnyaya-kompozitsiya-sosna-s-shishkoy-v-kashpo-160.47/",
+    variants: [
+      { offerId: "109975", colorName: "без расцветки", colorHex: "#d7d7d7", hexSource: "fallback", img: "images/rosa-elki/160.47-uncolored.jpg", stock: 1 },
+    ]
   },
   {
     sku: "173.102",
@@ -9451,13 +12261,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 17,
     localQuantity: 17,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка-сосна новогодняя литая (h-55см)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 55 см, материал «Пластик», в наличии в Волгограде 17 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/173.102.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-sosna-novogodnyaya-litaya-h-55sm-173.102/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-sosna-novogodnyaya-litaya-h-55sm-173.102/",
+    variants: [
+      { offerId: "109969", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/173.102-green.jpg", stock: 17 },
+    ]
   },
   {
     sku: "163.14",
@@ -9468,13 +12280,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["заснеженная"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «заснеженная».",
     image: "images/rosa-elki/163.14.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-163.14/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-163.14/",
+    variants: [
+      { offerId: "109935", colorName: "заснеженная", colorHex: "#e9f2ef", hexSource: "fallback", img: "images/rosa-elki/163.14-snowy.jpg", stock: 1 },
+    ]
   },
   {
     sku: "163.12",
@@ -9485,13 +12299,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 4,
     localQuantity: 4,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя литая (h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 4 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.12.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-163.12/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-163.12/",
+    variants: [
+      { offerId: "109881", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.12-green.jpg", stock: 4 },
+    ]
   },
   {
     sku: "163.8",
@@ -9502,13 +12318,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 17,
     localQuantity: 17,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя настольная малая» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 37 см, материал «Пластик», в наличии в Волгограде 17 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/163.8.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-malaya-163.8/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-malaya-163.8/",
+    variants: [
+      { offerId: "109877", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/163.8-green.jpg", stock: 17 },
+    ]
   },
   {
     sku: "163.3",
@@ -9519,13 +12337,16 @@ const products = [
     type: "Дерево ёлки",
     quantity: 3,
     localQuantity: 3,
-    colors: ["голубая ель"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
-    description: "«Елка новогодняя литая (h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 3 шт.; доступен оттенок «голубая ель».",
+    description: "«Елка новогодняя литая (h-60cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 3 шт.; доступно 2 оттенка, включая «голубая ель» и «зеленый комбинированный».",
     image: "images/rosa-elki/163.3.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-163.3/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-litaya-h-60cm-163.3/",
+    variants: [
+      { offerId: "109869", colorName: "голубая ель", colorHex: "#008080", hexSource: "source", img: "images/rosa-elki/163.3-blue-spruce.jpg", stock: 3 },
+      { offerId: "128039", colorName: "зеленый комбинированный", colorHex: "#546636", hexSource: "source", img: "images/rosa-elki/163.3-green-combo.jpg", stock: 0 },
+    ]
   },
   {
     sku: "163.4",
@@ -9536,13 +12357,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["заснеженная"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка-сосна новогодняя литая (h-90cm)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 90 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «заснеженная».",
     image: "images/rosa-elki/163.4.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-sosna-novogodnyaya-litaya-h-90cm-163.4/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-sosna-novogodnyaya-litaya-h-90cm-163.4/",
+    variants: [
+      { offerId: "109863", colorName: "заснеженная", colorHex: "#e9f2ef", hexSource: "fallback", img: "images/rosa-elki/163.4-snowy.jpg", stock: 1 },
+    ]
   },
   {
     sku: "173.37",
@@ -9553,13 +12376,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Елка новогодняя настольная» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 60 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/173.37.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-173.37/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/elka-novogodnyaya-nastolnaya-173.37/",
+    variants: [
+      { offerId: "109760", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/173.37-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "173.46",
@@ -9570,13 +12395,15 @@ const products = [
     type: "Дерево ёлки",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Ёлки новогодние",
     description: "«Дерево сосна в инее (без горшка)» — готовая новогодняя декорация для дома, витрины или праздничного оформления. Высота 93 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-elki/173.46.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-sosna-v-inee-bez-gorshka-173.46/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-sosna-v-inee-bez-gorshka-173.46/",
+    variants: [
+      { offerId: "109758", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-elki/173.46-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.167",
@@ -9587,13 +12414,15 @@ const products = [
     type: "Пальма",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Пальма 24 листа 90 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 90 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.167.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-161.167/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-161.167/",
+    variants: [
+      { offerId: "364531", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.167-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.164",
@@ -9604,13 +12433,15 @@ const products = [
     type: "Фикус",
     quantity: 1,
     localQuantity: 1,
-    colors: ["без расцветки"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Дерево фикус в кашпо» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 155 см, в наличии в Волгограде 1 шт.; доступен оттенок «без расцветки».",
     image: "images/rosa-derevya/161.164.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-fikus-v-kashpo-161.164/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-fikus-v-kashpo-161.164/",
+    variants: [
+      { offerId: "360312", colorName: "без расцветки", colorHex: "#d7d7d7", hexSource: "fallback", img: "images/rosa-derevya/161.164-uncolored.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.163",
@@ -9621,13 +12452,15 @@ const products = [
     type: "Сакура",
     quantity: 1,
     localQuantity: 1,
-    colors: ["розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Дерево сакура в горшке» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 120 см, в наличии в Волгограде 1 шт.; доступен оттенок «розовый».",
     image: "images/rosa-derevya/161.163.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-sakura-v-gorshke-161.163/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-sakura-v-gorshke-161.163/",
+    variants: [
+      { offerId: "348448", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-derevya/161.163-pink.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.161",
@@ -9638,13 +12471,15 @@ const products = [
     type: "Туя",
     quantity: 1,
     localQuantity: 1,
-    colors: ["без расцветки"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Дерево туи в горшке (h-35 см)» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 35 см, материал «Пластик», в наличии в Волгограде 1 шт.; доступен оттенок «без расцветки».",
     image: "images/rosa-derevya/161.161.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-tui-v-gorshke-h-35-sm-bez-rastsvetki-161.161/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-tui-v-gorshke-h-35-sm-bez-rastsvetki-161.161/",
+    variants: [
+      { offerId: "250982", colorName: "без расцветки", colorHex: "#d7d7d7", hexSource: "fallback", img: "images/rosa-derevya/161.161-uncolored.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.154",
@@ -9655,13 +12490,15 @@ const products = [
     type: "Бамбук",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
-    description: "«Дерево бамбук в горшке» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 122 см, материал «Латекс», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
+    description: "«Дерево бамбук в горшке» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 122 см, материал «Латекс», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый, 134 см».",
     image: "images/rosa-derevya/161.154.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-bambuk-v-gorshke-161.154/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-bambuk-v-gorshke-161.154/",
+    variants: [
+      { offerId: "147812", colorName: "зеленый, 134 см", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.154-green-134.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.159",
@@ -9672,13 +12509,15 @@ const products = [
     type: "Пальма",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Пальма 15 листьев 200 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 200 см, материал «Латекс», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.159.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-15-listev-200-sm-161.159/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-15-listev-200-sm-161.159/",
+    variants: [
+      { offerId: "143955", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.159-green.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.158",
@@ -9689,13 +12528,15 @@ const products = [
     type: "Пальма",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Пальма 30 листьев 175 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 175 см, материал «Латекс», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.158.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-30-listev-175-sm-161.158/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-30-listev-175-sm-161.158/",
+    variants: [
+      { offerId: "143953", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.158-green.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.160",
@@ -9706,13 +12547,15 @@ const products = [
     type: "Пальма",
     quantity: 5,
     localQuantity: 5,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Пальма 120 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 120 см, материал «Пластик», в наличии в Волгограде 5 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.160.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-120-sm-161.160/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-120-sm-161.160/",
+    variants: [
+      { offerId: "143947", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.160-green.jpg", stock: 5 },
+    ]
   },
   {
     sku: "161.155",
@@ -9723,13 +12566,15 @@ const products = [
     type: "Туя",
     quantity: 2,
     localQuantity: 2,
-    colors: ["без расцветки"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Дерево туи в горшке 150 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 150 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «без расцветки».",
     image: "images/rosa-derevya/161.155.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-tui-v-gorshke-150-sm-161.155/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-tui-v-gorshke-150-sm-161.155/",
+    variants: [
+      { offerId: "142300", colorName: "без расцветки", colorHex: "#d7d7d7", hexSource: "fallback", img: "images/rosa-derevya/161.155-uncolored.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.157",
@@ -9740,13 +12585,15 @@ const products = [
     type: "Туя",
     quantity: 2,
     localQuantity: 2,
-    colors: ["без расцветки"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Дерево туи в горшке 90 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 90 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «без расцветки».",
     image: "images/rosa-derevya/161.157.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-tui-v-gorshke-90-sm-161.157/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-tui-v-gorshke-90-sm-161.157/",
+    variants: [
+      { offerId: "142296", colorName: "без расцветки", colorHex: "#d7d7d7", hexSource: "fallback", img: "images/rosa-derevya/161.157-uncolored.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.156",
@@ -9757,13 +12604,15 @@ const products = [
     type: "Туя",
     quantity: 2,
     localQuantity: 2,
-    colors: ["без расцветки"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Дерево туи в горшке 120 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 120 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «без расцветки».",
     image: "images/rosa-derevya/161.156.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-tui-v-gorshke-120-sm-161.156/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-tui-v-gorshke-120-sm-161.156/",
+    variants: [
+      { offerId: "142293", colorName: "без расцветки", colorHex: "#d7d7d7", hexSource: "fallback", img: "images/rosa-derevya/161.156-uncolored.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.148",
@@ -9774,13 +12623,15 @@ const products = [
     type: "Пальма",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Пальма 3 ствола 160 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 160 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.148.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-3-stvola-160-sm-161.148/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-3-stvola-160-sm-161.148/",
+    variants: [
+      { offerId: "138203", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.148-green.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.130",
@@ -9791,13 +12642,15 @@ const products = [
     type: "Пальма",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Пальма 33 листа 170 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 170 см, материал «Латекс», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.130.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-33-lista-170-sm-161.130/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-33-lista-170-sm-161.130/",
+    variants: [
+      { offerId: "125351", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.130-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.120",
@@ -9808,13 +12661,15 @@ const products = [
     type: "Самшит",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
-    description: "«Дерево на штамбе большое» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 56 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
+    description: "«Дерево на штамбе большое» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 56 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый, (56 см)».",
     image: "images/rosa-derevya/161.120.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-na-shtambe-bolshoe-161.120/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-na-shtambe-bolshoe-161.120/",
+    variants: [
+      { offerId: "122927", colorName: "зеленый, (56 см)", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.120-green-56.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.118",
@@ -9825,13 +12680,15 @@ const products = [
     type: "Самшит",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
-    description: "«Дерево на штамбе малое» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 40 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
+    description: "«Дерево на штамбе малое» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 40 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый, (40 см)».",
     image: "images/rosa-derevya/161.118.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-na-shtambe-maloe-161.118/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-na-shtambe-maloe-161.118/",
+    variants: [
+      { offerId: "120611", colorName: "зеленый, (40 см)", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.118-green-40.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.129",
@@ -9842,13 +12699,15 @@ const products = [
     type: "Пальма",
     quantity: 5,
     localQuantity: 5,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Пальма 22 листа 180 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 180 см, материал «Латекс», в наличии в Волгограде 5 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.129.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-22-lista-180-sm-161.129/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-22-lista-180-sm-161.129/",
+    variants: [
+      { offerId: "119829", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.129-green.jpg", stock: 5 },
+    ]
   },
   {
     sku: "161.146",
@@ -9859,13 +12718,15 @@ const products = [
     type: "Олива",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Дерево олива в горшке 180 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 180 см, материал «Шелк», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.146.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-oliva-v-gorshke-180-sm-161.146/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-oliva-v-gorshke-180-sm-161.146/",
+    variants: [
+      { offerId: "114237", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.146-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.147",
@@ -9876,13 +12737,15 @@ const products = [
     type: "Фикус",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Дерево фикус в горшке 150 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 150 см, материал «Латекс», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.147.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-fikus-v-gorshke-150-sm-161.147/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-fikus-v-gorshke-150-sm-161.147/",
+    variants: [
+      { offerId: "111155", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.147-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.145",
@@ -9893,13 +12756,16 @@ const products = [
     type: "Роза",
     quantity: 2,
     localQuantity: 2,
-    colors: ["белый", "розовый"],
     inStock: true,
     badge: "Новинка",
     theme: "Деревья",
     description: "«Куст роза в горшке 115 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 115 см, материал «Шелк», в наличии в Волгограде 2 шт.; доступно 2 оттенка, включая «белый» и «розовый».",
     image: "images/rosa-derevya/161.145.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kust-roza-v-gorshke-115-sm-161.145/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kust-roza-v-gorshke-115-sm-161.145/",
+    variants: [
+      { offerId: "105586", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/rosa-derevya/161.145-white.jpg", stock: 1 },
+      { offerId: "169647", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/rosa-derevya/161.145-pink.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.143",
@@ -9910,13 +12776,15 @@ const products = [
     type: "Фикус",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Дерево фикус 200 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 200 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.143.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-fikus-200-sm-161.143/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-fikus-200-sm-161.143/",
+    variants: [
+      { offerId: "105582", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.143-green.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.142",
@@ -9927,13 +12795,15 @@ const products = [
     type: "Фикус",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Дерево фикус в горшке 200 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 200 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.142.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-fikus-v-gorshke-200-sm-161.142/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-fikus-v-gorshke-200-sm-161.142/",
+    variants: [
+      { offerId: "105580", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.142-green.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.141",
@@ -9944,13 +12814,15 @@ const products = [
     type: "Фикус",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Дерево фикус в горшке 145 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 145 см, материал «Пластик», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.141.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-fikus-v-gorshke-145-sm-161.141/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-fikus-v-gorshke-145-sm-161.141/",
+    variants: [
+      { offerId: "105578", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.141-green.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.139",
@@ -9961,13 +12833,15 @@ const products = [
     type: "Олива",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Дерево олива 145 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 145 см, материал «Латекс», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.139.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-oliva-145-sm-161.139/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-oliva-145-sm-161.139/",
+    variants: [
+      { offerId: "105574", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.139-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.138",
@@ -9978,13 +12852,15 @@ const products = [
     type: "Олива",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Дерево олива 170 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 170 см, материал «Латекс», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.138.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-oliva-170-sm-161.138/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-oliva-170-sm-161.138/",
+    variants: [
+      { offerId: "105572", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.138-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.137",
@@ -9995,13 +12871,15 @@ const products = [
     type: "Аглаонема",
     quantity: 1,
     localQuantity: 1,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Дерево аглаонема 160см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 160 см, материал «Латекс», в наличии в Волгограде 1 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.137.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-aglaonema-160sm-161.137/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/derevo-aglaonema-160sm-161.137/",
+    variants: [
+      { offerId: "105570", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.137-green.jpg", stock: 1 },
+    ]
   },
   {
     sku: "161.133",
@@ -10012,13 +12890,15 @@ const products = [
     type: "Пальма",
     quantity: 2,
     localQuantity: 2,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Пальма 7 листьев 160 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 160 см, материал «Латекс», в наличии в Волгограде 2 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.133.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-7-listev-160-sm-161.133/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-7-listev-160-sm-161.133/",
+    variants: [
+      { offerId: "105562", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.133-green.jpg", stock: 2 },
+    ]
   },
   {
     sku: "161.131",
@@ -10029,13 +12909,15 @@ const products = [
     type: "Пальма",
     quantity: 4,
     localQuantity: 4,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Пальма 18 листьев 140 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 140 см, материал «Латекс», в наличии в Волгограде 4 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.131.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-18-listev-140-sm-161.131/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-18-listev-140-sm-161.131/",
+    variants: [
+      { offerId: "105558", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.131-green.jpg", stock: 4 },
+    ]
   },
   {
     sku: "161.128",
@@ -10046,13 +12928,15 @@ const products = [
     type: "Пальма",
     quantity: 5,
     localQuantity: 5,
-    colors: ["зеленый"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Пальма 18 листьев 140 см» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 140 см, материал «Латекс», в наличии в Волгограде 5 шт.; доступен оттенок «зеленый».",
     image: "images/rosa-derevya/161.128.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-18-listev-140-sm-161.128/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-18-listev-140-sm-161.128/",
+    variants: [
+      { offerId: "105556", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/rosa-derevya/161.128-green.jpg", stock: 5 },
+    ]
   },
   {
     sku: "161.1",
@@ -10063,13 +12947,15 @@ const products = [
     type: "Пальма",
     quantity: 3,
     localQuantity: 3,
-    colors: ["без расцветки"],
     inStock: true,
     badge: "Хит",
     theme: "Деревья",
     description: "«Пальма 3 ствола 11 листьев 1 м.» — эффектное искусственное растение для дома, офиса или витрины, не требующее полива и ухода. Высота 100 см, материал «Латекс», в наличии в Волгограде 3 шт.; доступен оттенок «без расцветки».",
     image: "images/rosa-derevya/161.1.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-3-stvola-11-listev-1-m-161.1/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/palma-3-stvola-11-listev-1-m-161.1/",
+    variants: [
+      { offerId: "105552", colorName: "без расцветки", colorHex: "#d7d7d7", hexSource: "fallback", img: "images/rosa-derevya/161.1-uncolored.jpg", stock: 3 },
+    ]
   },
   {
     sku: "160.79",
@@ -10080,13 +12966,17 @@ const products = [
     type: "Роза",
     quantity: 0,
     localQuantity: 0,
-    colors: ["красный", "розовый", "белый"],
     inStock: false,
     badge: "Новинка",
     theme: "Романтика",
     description: "Смешанный букет роз в прозрачной вазе — выразительный акцент для гостиной и праздничного стола. Такой букет не требует воды и помогает создать тёплую атмосферу для двоих.",
     image: "images/bouquets/160-79.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-vaze-roza-smeshannaya-160.79/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-vaze-roza-smeshannaya-160.79/",
+    variants: [
+      { offerId: "135625", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/bouquets/160.79-red.jpg", stock: 0 },
+      { offerId: "130577", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.79-pink.jpg", stock: 0 },
+      { offerId: "136481", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/bouquets/160.79-white.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.78",
@@ -10097,13 +12987,16 @@ const products = [
     type: "Георгин",
     quantity: 0,
     localQuantity: 0,
-    colors: ["розовый", "лимонный"],
     inStock: false,
     badge: "Новинка",
     theme: "Домашний уют",
     description: "Нежные георгины в светлой вазе добавляют свет и лёгкость обеденному столу. Он не требует полива и органично дополняет любимый уголок дома.",
     image: "images/bouquets/160-78.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-vaze-s-georginom-160.78/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-vaze-s-georginom-160.78/",
+    variants: [
+      { offerId: "112903", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.78-pink.jpg", stock: 0 },
+      { offerId: "134715", colorName: "лимонный", colorHex: "#ccff66", hexSource: "source", img: "images/bouquets/160.78-lemon.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.92",
@@ -10114,13 +13007,15 @@ const products = [
     type: "Пион",
     quantity: 0,
     localQuantity: 0,
-    colors: ["белый"],
     inStock: false,
     badge: "Новинка",
     theme: "Нежность",
     description: "Белый пион в небольшом кашпо — деликатное украшение для прикроватной тумбы или рабочего стола. Нежные оттенки освежают интерьер и не требуют сложного ухода.",
     image: "images/bouquets/160-92.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-pion-v-kashpo-160.92/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-pion-v-kashpo-160.92/",
+    variants: [
+      { offerId: "139329", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/bouquets/160.92-white.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.128",
@@ -10131,13 +13026,15 @@ const products = [
     type: "Сакура",
     quantity: 0,
     localQuantity: 0,
-    colors: ["розовый"],
     inStock: false,
     badge: "Новинка",
     theme: "Нежность",
     description: "Пышная розовая сакура в белом горшке создаёт весеннее настроение в любом уголке дома. Нежные оттенки освежают интерьер и не требуют сложного ухода.",
     image: "images/bouquets/160-128.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-sakura-v-kashpo-160.128/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-sakura-v-kashpo-160.128/",
+    variants: [
+      { offerId: "373989", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.128-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.90",
@@ -10148,13 +13045,15 @@ const products = [
     type: "Подсолнух",
     quantity: 0,
     localQuantity: 0,
-    colors: ["желтый"],
     inStock: false,
     badge: "Новинка",
     theme: "Природа",
     description: "Яркие подсолнухи в графине дарят ощущение лета и сразу притягивают внимание. Он не требует ухода и добавляет комнате свежести и естественности.",
     image: "images/bouquets/160-90.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-podsolnukh-160.90/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-podsolnukh-160.90/",
+    variants: [
+      { offerId: "139361", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/bouquets/160.90-yellow.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.89",
@@ -10165,13 +13064,19 @@ const products = [
     type: "Роза",
     quantity: 0,
     localQuantity: 0,
-    colors: ["красный", "фиолетовый", "желтый", "синий", "розовый"],
     inStock: false,
     badge: "Новинка",
     theme: "Праздник",
     description: "Мини-розы в кашпо — компактный букет для кухни, полки или подарка коллеге. Он сразу создаёт праздничное настроение и не требует полива.",
     image: "images/bouquets/160-89.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsii-roza-v-kashpo-160.89/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsii-roza-v-kashpo-160.89/",
+    variants: [
+      { offerId: "145159", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/bouquets/160.89-red.jpg", stock: 0 },
+      { offerId: "146998", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/bouquets/160.89-purple.jpg", stock: 0 },
+      { offerId: "147018", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/bouquets/160.89-yellow.jpg", stock: 0 },
+      { offerId: "147019", colorName: "синий", colorHex: "#3366cc", hexSource: "source", img: "images/bouquets/160.89-blue.jpg", stock: 0 },
+      { offerId: "147039", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.89-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.129",
@@ -10182,13 +13087,15 @@ const products = [
     type: "Орхидея",
     quantity: 0,
     localQuantity: 0,
-    colors: ["белый"],
     inStock: false,
     badge: "Новинка",
     theme: "Домашний уют",
     description: "Белая орхидея в светлом кашпо — спокойный и изысканный акцент для современного интерьера. Он не требует полива и органично дополняет любимый уголок дома.",
     image: "images/bouquets/160-129.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-v-kashpo-160.129/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-v-kashpo-160.129/",
+    variants: [
+      { offerId: "373991", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/bouquets/160.129-white.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.60",
@@ -10199,13 +13106,15 @@ const products = [
     type: "Орхидея",
     quantity: 0,
     localQuantity: 0,
-    colors: ["розовый"],
     inStock: false,
     badge: "Хит",
     theme: "Нежность",
     description: "Розовая орхидея фаленопсис в кашпо — изящный подарок для ценителей нежных оттенков. Нежные оттенки освежают интерьер и не требуют сложного ухода.",
     image: "images/bouquets/160-60.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-v-kashpo-160.60/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-v-kashpo-160.60/",
+    variants: [
+      { offerId: "104910", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.60-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.40",
@@ -10216,13 +13125,16 @@ const products = [
     type: "Орхидея",
     quantity: 0,
     localQuantity: 0,
-    colors: ["белый", "розовый"],
     inStock: false,
     badge: "Хит",
     theme: "Романтика",
     description: "Высокая орхидея с пятью ветками становится центром внимания в просторной комнате. Такой букет не требует воды и помогает создать тёплую атмосферу для двоих.",
     image: "images/bouquets/160-40.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-5-vetok-v-kashpo-160.40/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-5-vetok-v-kashpo-160.40/",
+    variants: [
+      { offerId: "104879", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/bouquets/160.40-white.jpg", stock: 0 },
+      { offerId: "104880", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.40-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "285.249",
@@ -10233,13 +13145,15 @@ const products = [
     type: "Композиция",
     quantity: 0,
     localQuantity: 0,
-    colors: ["микс"],
     inStock: false,
     badge: "Хит",
     theme: "Романтика",
     description: "Красные и кремовые розы в чёрном кубе — эффектный подарок для свидания или юбилея. Такой букет не требует воды и помогает создать тёплую атмосферу для двоих.",
     image: "images/bouquets/285-249.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-plastik-kub-sofya-285.249/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-plastik-kub-sofya-285.249/",
+    variants: [
+      { offerId: "112743", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/bouquets/285.249-mix.jpg", stock: 0 },
+    ]
   },
   {
     sku: "210.2269",
@@ -10250,13 +13164,18 @@ const products = [
     type: "Кашпо",
     quantity: 0,
     localQuantity: 0,
-    colors: ["сиреневый", "желтый", "персиковый", "зеленый"],
     inStock: false,
     badge: "Хит",
     theme: "Нежность",
     description: "Белое кашпо с пастельными розами — нежный подарок для мамы, подруги или коллеги. Нежные оттенки освежают интерьер и не требуют сложного ухода.",
     image: "images/bouquets/210-2269.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kashpo-beloe-s-rozami-pile-210.2269/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kashpo-beloe-s-rozami-pile-210.2269/",
+    variants: [
+      { offerId: "131359", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/bouquets/210.2269-lilac.jpg", stock: 0 },
+      { offerId: "135561", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/bouquets/210.2269-yellow.jpg", stock: 0 },
+      { offerId: "111131", colorName: "персиковый", colorHex: "#ff9999", hexSource: "source", img: "images/bouquets/210.2269-peach.jpg", stock: 0 },
+      { offerId: "132221", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/bouquets/210.2269-green.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.142",
@@ -10267,13 +13186,19 @@ const products = [
     type: "Клевер",
     quantity: 0,
     localQuantity: 0,
-    colors: ["красный", "розовый", "белый", "желтый", "фиолетовый"],
     inStock: false,
     badge: "Новинка",
     theme: "Праздник",
     description: "Пышные разноцветные соцветия в кашпо дарят комнате яркий летний акцент. Он сразу создаёт праздничное настроение и не требует полива.",
     image: "images/bouquets/160-142.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-klever-v-kashpo-160.142/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-klever-v-kashpo-160.142/",
+    variants: [
+      { offerId: "373981", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/bouquets/160.142-red.jpg", stock: 0 },
+      { offerId: "373965", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.142-pink.jpg", stock: 0 },
+      { offerId: "373970", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/bouquets/160.142-white.jpg", stock: 0 },
+      { offerId: "373978", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/bouquets/160.142-yellow.jpg", stock: 0 },
+      { offerId: "373986", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/bouquets/160.142-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.6",
@@ -10284,13 +13209,15 @@ const products = [
     type: "Кашпо",
     quantity: 0,
     localQuantity: 0,
-    colors: ["фиолетовый"],
     inStock: false,
     badge: "Хит",
     theme: "Домашний уют",
     description: "Кремово-жёлтые цветы в кашпо напоминают маленькое летнее лукошко и создают тёплую атмосферу. Он не требует полива и органично дополняет любимый уголок дома.",
     image: "images/bouquets/160-6.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-gorshke-romashka-160.6/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-gorshke-romashka-160.6/",
+    variants: [
+      { offerId: "104872", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/bouquets/160.6-purple.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.14",
@@ -10301,13 +13228,17 @@ const products = [
     type: "Кашпо",
     quantity: 0,
     localQuantity: 0,
-    colors: ["красный", "сиреневый", "оранжевый"],
     inStock: false,
     badge: "Хит",
     theme: "Романтика",
     description: "Алые розы в белом кашпо — классическое признание в чувствах для романтического подарка. Такой букет не требует воды и помогает создать тёплую атмосферу для двоих.",
     image: "images/bouquets/160-14.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-160.14/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-160.14/",
+    variants: [
+      { offerId: "104867", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/bouquets/160.14-red.jpg", stock: 0 },
+      { offerId: "104869", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/bouquets/160.14-lilac.jpg", stock: 0 },
+      { offerId: "104868", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/bouquets/160.14-orange.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.61",
@@ -10318,13 +13249,17 @@ const products = [
     type: "Орхидея",
     quantity: 0,
     localQuantity: 0,
-    colors: ["белый", "малиновый", "сиреневый"],
     inStock: false,
     badge: "Хит",
     theme: "Нежность",
     description: "Орхидеи в белом кашпо с несколькими цветоносами — лёгкое украшение светлой гостиной. Нежные оттенки освежают интерьер и не требуют сложного ухода.",
     image: "images/bouquets/160-61.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-v-kashpo-160.61/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-v-kashpo-160.61/",
+    variants: [
+      { offerId: "104905", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/bouquets/160.61-white.jpg", stock: 0 },
+      { offerId: "104906", colorName: "малиновый", colorHex: "#cc3366", hexSource: "source", img: "images/bouquets/160.61-raspberry.jpg", stock: 0 },
+      { offerId: "104907", colorName: "сиреневый", colorHex: "#993399", hexSource: "source", img: "images/bouquets/160.61-lilac.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.56",
@@ -10335,13 +13270,16 @@ const products = [
     type: "Орхидея",
     quantity: 0,
     localQuantity: 0,
-    colors: ["белый", "розовый"],
     inStock: false,
     badge: "Хит",
     theme: "Домашний уют",
     description: "Орхидея в тёмном кашпо с контрастными сиреневыми цветами — выразительный штрих для интерьера. Он не требует полива и органично дополняет любимый уголок дома.",
     image: "images/bouquets/160-56.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-v-kashpo-45-sm-160.56/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-v-kashpo-45-sm-160.56/",
+    variants: [
+      { offerId: "104900", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/bouquets/160.56-white.jpg", stock: 0 },
+      { offerId: "104901", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.56-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.41",
@@ -10352,13 +13290,16 @@ const products = [
     type: "Орхидея",
     quantity: 0,
     localQuantity: 0,
-    colors: ["белый", "розовый"],
     inStock: false,
     badge: "Хит",
     theme: "Романтика",
     description: "Высокие розовые орхидеи в кашпо выглядят празднично и подходят для торжественной сервировки. Такой букет не требует воды и помогает создать тёплую атмосферу для двоих.",
     image: "images/bouquets/160-41.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-3-vetki-v-kashpo-160.41/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-orkhideya-falenopsis-3-vetki-v-kashpo-160.41/",
+    variants: [
+      { offerId: "104882", colorName: "белый", colorHex: "#f0f3f6", hexSource: "source", img: "images/bouquets/160.41-white.jpg", stock: 0 },
+      { offerId: "104883", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.41-pink.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.24",
@@ -10369,13 +13310,18 @@ const products = [
     type: "Кашпо",
     quantity: 0,
     localQuantity: 0,
-    colors: ["желтый", "розовый", "фиолетовый", "оранжевый"],
     inStock: false,
     badge: "Хит",
     theme: "Праздник",
     description: "Сиренево-розовый микс в кашпо создаёт мягкое весеннее настроение и украшает подоконник. Он сразу создаёт праздничное настроение и не требует полива.",
     image: "images/bouquets/160-24.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-160.24/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-160.24/",
+    variants: [
+      { offerId: "104861", colorName: "желтый", colorHex: "#ffcc00", hexSource: "source", img: "images/bouquets/160.24-yellow.jpg", stock: 0 },
+      { offerId: "104863", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.24-pink.jpg", stock: 0 },
+      { offerId: "104864", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/bouquets/160.24-purple.jpg", stock: 0 },
+      { offerId: "104862", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/bouquets/160.24-orange.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.34",
@@ -10386,13 +13332,15 @@ const products = [
     type: "Кашпо",
     quantity: 0,
     localQuantity: 0,
-    colors: ["оранжевый"],
     inStock: false,
     badge: "Хит",
     theme: "Домашний уют",
     description: "Тёплые оранжевые цветы в кашпо добавляют осеннего уюта и солнечного света. Он не требует полива и органично дополняет любимый уголок дома.",
     image: "images/bouquets/160-34.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-160.34/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-160.34/",
+    variants: [
+      { offerId: "104850", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/bouquets/160.34-orange.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.9",
@@ -10403,13 +13351,17 @@ const products = [
     type: "Кашпо",
     quantity: 0,
     localQuantity: 0,
-    colors: ["розовый", "оранжевый", "патина"],
     inStock: false,
     badge: "Хит",
     theme: "Романтика",
     description: "Пастельные розы и зелень в кашпо — романтичный подарок без повода и стильный декор стола. Такой букет не требует воды и помогает создать тёплую атмосферу для двоих.",
     image: "images/bouquets/160-9.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-160.9/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-160.9/",
+    variants: [
+      { offerId: "104859", colorName: "розовый", colorHex: "#ff99cc", hexSource: "source", img: "images/bouquets/160.9-pink.jpg", stock: 0 },
+      { offerId: "104857", colorName: "оранжевый", colorHex: "#ff9933", hexSource: "source", img: "images/bouquets/160.9-orange.jpg", stock: 0 },
+      { offerId: "104858", colorName: "патина", colorHex: "#bdc392", hexSource: "source", img: "images/bouquets/160.9-patina.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.132",
@@ -10420,13 +13372,15 @@ const products = [
     type: "Лаванда",
     quantity: 0,
     localQuantity: 0,
-    colors: ["без расцветки"],
     inStock: false,
     badge: "Новинка",
     theme: "Природа",
     description: "Лаванда в кашпо с лёгким деревенским шармом освежает кухню и придаёт ей прованский характер. Он не требует ухода и добавляет комнате свежести и естественности.",
     image: "images/bouquets/160-132.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-lavanda-v-kashpo-160.132/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-lavanda-v-kashpo-160.132/",
+    variants: [
+      { offerId: "377870", colorName: "без расцветки", colorHex: "#d7d7d7", hexSource: "fallback", img: "images/bouquets/160.132-uncolored.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.81",
@@ -10437,13 +13391,15 @@ const products = [
     type: "Кашпо",
     quantity: 0,
     localQuantity: 0,
-    colors: ["зеленый"],
     inStock: false,
     badge: "Новинка",
     theme: "Природа",
     description: "Зелень с белыми цветами в кашпо — воздушная композиция для светлой прихожей или ванной. Он не требует ухода и добавляет комнате свежести и естественности.",
     image: "images/bouquets/160-81.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-zelen-v-kashpo-s-belymi-tsvetami-160.81/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-zelen-v-kashpo-s-belymi-tsvetami-160.81/",
+    variants: [
+      { offerId: "139231", colorName: "зеленый", colorHex: "#008000", hexSource: "source", img: "images/bouquets/160.81-green.jpg", stock: 0 },
+    ]
   },
   {
     sku: "285.236",
@@ -10454,13 +13410,15 @@ const products = [
     type: "Композиция",
     quantity: 0,
     localQuantity: 0,
-    colors: ["микс"],
     inStock: false,
     badge: "Хит",
     theme: "Природа",
     description: "Жёлто-фиолетовые анютины глазки в розовом кашпо поднимают настроение и украшают балкон. Он не требует ухода и добавляет комнате свежести и естественности.",
     image: "images/bouquets/285-236.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-anyutiny-glazki-h-15-285.236/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-anyutiny-glazki-h-15-285.236/",
+    variants: [
+      { offerId: "120675", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/bouquets/285.236-mix.jpg", stock: 0 },
+    ]
   },
   {
     sku: "285.231",
@@ -10471,13 +13429,16 @@ const products = [
     type: "Композиция",
     quantity: 0,
     localQuantity: 0,
-    colors: ["красный", "фиолетовый"],
     inStock: false,
     badge: "Хит",
     theme: "Природа",
     description: "Пышный клевер в терракотовом кашпо — уютный зелёный акцент с лёгким деревенским настроением. Он не требует ухода и добавляет комнате свежести и естественности.",
     image: "images/bouquets/285-231.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-klever-h-20-sm-285.231/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-klever-h-20-sm-285.231/",
+    variants: [
+      { offerId: "130510", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/bouquets/285.231-red.jpg", stock: 0 },
+      { offerId: "112763", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+    ]
   },
   {
     sku: "285.252",
@@ -10488,13 +13449,15 @@ const products = [
     type: "Композиция",
     quantity: 0,
     localQuantity: 0,
-    colors: ["микс"],
     inStock: false,
     badge: "Хит",
     theme: "Нежность",
     description: "Ландыши в бронзовом кашпо — изысканная классика для весеннего подарка и элегантного интерьера. Нежные оттенки освежают интерьер и не требуют сложного ухода.",
     image: "images/bouquets/285-252.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-plastik-bronza-mal-landysh-285.252/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-plastik-bronza-mal-landysh-285.252/",
+    variants: [
+      { offerId: "119843", colorName: "микс", colorHex: "#e7657a", colorSwatch: "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)", hexSource: "fallback", img: "images/color-photo-pending.svg", stock: 0, photoMissing: true },
+    ]
   },
   {
     sku: "284.158",
@@ -10505,13 +13468,15 @@ const products = [
     type: "Кашпо",
     quantity: 0,
     localQuantity: 0,
-    colors: ["осенний"],
     inStock: false,
     badge: "Хит",
     theme: "Домашний уют",
     description: "Осенняя композиция в тёплых терракотовых и золотистых тонах создаёт атмосферу уютного вечера. Он не требует полива и органично дополняет любимый уголок дома.",
     image: "images/bouquets/284-158.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-284.158/"
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-284.158/",
+    variants: [
+      { offerId: "119789", colorName: "осенний", colorHex: "#e0d9ad", hexSource: "source", img: "images/bouquets/284.158-autumn.jpg", stock: 0 },
+    ]
   },
   {
     sku: "160.20",
@@ -10522,12 +13487,15 @@ const products = [
     type: "Кашпо",
     quantity: 0,
     localQuantity: 0,
-    colors: ["красный", "фиолетовый"],
     inStock: false,
     badge: "Хит",
     theme: "Праздник",
     description: "Фиолетовые и сиреневые цветы в кашпо — выразительный подарок для тех, кто любит яркие краски. Он сразу создаёт праздничное настроение и не требует полива.",
     image: "images/bouquets/160-20.jpg",
-    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-160.20/"
-  },
+    sourceUrl: "https://volgograd.rosasantana.com/catalog/item/kompozitsiya-v-kashpo-160.20/",
+    variants: [
+      { offerId: "104854", colorName: "красный", colorHex: "#cc3333", hexSource: "source", img: "images/bouquets/160.20-red.jpg", stock: 0 },
+      { offerId: "104855", colorName: "фиолетовый", colorHex: "#6666cc", hexSource: "source", img: "images/bouquets/160.20-purple.jpg", stock: 0 },
+    ]
+  }
 ];

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="533" viewBox="0 0 800 533" role="img" aria-labelledby="title desc">
+  <title id="title">Фото уточняется</title>
+  <desc id="desc">У этого цвета пока нет фотографии на Rosa Santana</desc>
+  <rect width="800" height="533" fill="#f8efe9"/>
+  <circle cx="400" cy="206" r="104" fill="#fde4d8"/>
+  <g fill="none" stroke="#c97862" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M400 288v92"/>
+    <path d="M400 342c-32-2-57-16-74-42 31-1 56 12 74 42Z" fill="#f8d2c1"/>
+    <path d="M400 354c32-2 57-16 74-42-31-1-56 12-74 42Z" fill="#f8d2c1"/>
+    <path d="M400 202c-22-25-17-55 0-70 18 16 22 45 0 70Z" fill="#fff8f3"/>
+    <path d="M400 202c34-8 57 9 63 29-22 9-50 1-63-29Z" fill="#fff8f3"/>
+    <path d="M400 202c-34-8-57 9-63 29 22 9 50 1 63-29Z" fill="#fff8f3"/>
+    <path d="M400 202c10-32 39-42 58-35-2 24-23 42-58 35Z" fill="#fff8f3"/>
+    <path d="M400 202c-10-32-39-42-58-35 2 24 23 42 58 35Z" fill="#fff8f3"/>
+    <circle cx="400" cy="202" r="19" fill="#f5bd8e"/>
+  </g>
+  <text x="400" y="424" text-anchor="middle" fill="#5b342b" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700">Фото уточняется</text>
+  <text x="400" y="463" text-anchor="middle" fill="#86665c" font-family="Arial, sans-serif" font-size="17">У этого цвета пока нет фотографии на Rosa Santana</text>
+  <text x="400" y="493" text-anchor="middle" fill="#a18479" font-family="Arial, sans-serif" font-size="15">Цвет, остаток и возможность заказа при этом актуальны</text>
+</svg>

@@ -8,11 +8,15 @@ let pageSize = DEFAULT_PAGE_SIZE;
 const productGrid = document.getElementById("product-grid");
 const pagination = document.getElementById("pagination");
 const resultsMeta = document.getElementById("results-meta");
+const resultsTitle = document.getElementById("results-title");
 const resultsSection = document.querySelector(".results");
 const categoryOptions = document.getElementById("category-options");
 const resetButton = document.getElementById("reset-filters");
 const stockUpdated = document.getElementById("stock-updated");
 const pageSizeSelect = document.getElementById("page-size");
+const searchInput = document.getElementById("search-query");
+const colorFilterSelect = document.getElementById("color-filter");
+const inStockOnlyInput = document.getElementById("in-stock-only");
 
 // Ссылки на элементы модального окна с увеличенным фото.
 const lightbox = document.getElementById("lightbox");
@@ -25,7 +29,9 @@ const lightboxPrice = document.getElementById("lightbox-price");
 const lightboxDescription = document.getElementById("lightbox-description");
 const lightboxSpecs = document.getElementById("lightbox-specs");
 const lightboxColors = document.getElementById("lightbox-colors");
+const lightboxColorCaption = document.getElementById("lightbox-color-caption");
 const lightboxOrder = document.getElementById("lightbox-order");
+const lightboxOrderUnavailable = document.getElementById("lightbox-order-unavailable");
 const lightboxClose = document.getElementById("lightbox-close");
 const lightboxPrev = document.getElementById("lightbox-prev");
 const lightboxNext = document.getElementById("lightbox-next");
@@ -34,113 +40,27 @@ const lightboxNav = document.getElementById("lightbox-nav");
 // Номер открытой страницы. При изменении фильтров возвращаем его к первой странице.
 let currentPage = 1;
 
-// Список товаров, которые прошли фильтры. Нужен для стрелок в Lightbox.
+// Список товаров, которые прошли фильтры. Нужен для открытия карточки в Lightbox.
 let filteredProducts = [];
 let lightboxIndex = -1;
 let lastFocusedElement = null;
-let selectedCategories = [];
+
+// Состояние поиска и фильтров. По умолчанию, как и раньше, показываем товары,
+// у которых есть хотя бы один цвет в наличии.
+const DEFAULT_IN_STOCK_ONLY = true;
+const filterState = {
+  categories: [],
+  query: "",
+  color: "",
+  inStockOnly: DEFAULT_IN_STOCK_ONLY
+};
+
+// Какой цвет выбран вручную в каждой карточке: sku товара → offerId цвета.
+// offerId, а не название: у семи товаров есть цвета с одинаковыми названиями.
+const selectedVariantOffers = new Map();
 
 // Четыре простые категории каталога. Сопоставление идёт по группе товара (theme).
 const CATEGORY_NAMES = ["Букеты", "Ёлки", "Деревья", "Кашпо"];
-
-// Для каждого названия цвета — его код. По этим кодам рисуются цветные кружки.
-const COLOR_STYLES = {
-  "Темно-фиолетовый": "#5b3a8c",
-  "без расцветки": "#d7d7d7",
-  "бело-желтый": "#fff1a8",
-  "бело-зелёный": "#cfe3c4",
-  "бело-лимонный": "#f4f4b4",
-  "бело-малиновый": "#f1bdd3",
-  "бело-розовый": "#ffb6c1",
-  "бело-синий": "#d7e2f6",
-  "бело-сиреневый": "#d9c0e8",
-  "бело-фиолетовый": "#e3d4f2",
-  "белый": "#f0f3f6",
-  "белый комбинированный": "#f1ece8",
-  "белый с зеленой серединой": "#eff4e9",
-  "белый с кантом": "#f3e9e0",
-  "белый с малиновым кантом": "#f5d2df",
-  "бордо": "#7b1f32",
-  "бордовый": "#990000",
-  "голубая ель": "#008080",
-  "голубой": "#6699ff",
-  "голубой комбинированный": "#6aaed6",
-  "желто-белый": "#fff2b8",
-  "желто-оранжевый": "#ffc45c",
-  "желтый": "#ffcc00",
-  "желтый комби": "#f6a34c",
-  "желтый комбинированный": "#ffd43b",
-  "желтый с кантом": "#ffcc00",
-  "заснеженная": "#e9f2ef",
-  "зелено-желтый": "#c4d86e",
-  "зеленый": "#008000",
-  "зеленый комбинированный": "#546636",
-  "золото": "linear-gradient(135deg,#f8e6a6,#d4aa4f,#8e6d2e)",
-  "как на фото": "conic-gradient(#cb6d75,#e7bd6c,#95b996,#99a7ce,#cb6d75)",
-  "красно-белый": "#f4c2bb",
-  "красно-желтый": "#fb824e",
-  "красно-черный": "linear-gradient(135deg,#b52e2e,#1f1515)",
-  "красный": "#cc3333",
-  "красный комби": "#cc3333",
-  "красный с черным кантом": "#cc3333",
-  "кремовый": "#f6e8c9",
-  "кремовый комби": "#f3e1c0",
-  "лимонный": "#ccff66",
-  "лимонный комбинированный": "#ccff66",
-  "лососевый": "#f39b8a",
-  "малиновый": "#cc3366",
-  "малиновый комби": "#cc3366",
-  "микс": "conic-gradient(#e7657a, #f5b759, #82b985, #b983d1, #e7657a)",
-  "нежно-голубой": "#a7d3f3",
-  "нежно-малиновый": "#e6809a",
-  "нежно-розовый": "#f8c8d6",
-  "нежно-сиреневый": "#d1bce2",
-  "нежно-фиолетовый": "#c5b0e2",
-  "оранжево-желтый": "#ffb238",
-  "оранжевый": "#ff9933",
-  "оранжевый комби": "#ff9933",
-  "осенний": "#e0d9ad",
-  "патина": "#bdc392",
-  "персиковый": "#ff9999",
-  "персиковый комби": "#ff9999",
-  "пудровый": "#d9b4a6",
-  "розово-сиреневый": "#d6a0cf",
-  "розовый": "#ff99cc",
-  "розовый комбинированный": "#ff99cc",
-  "розовый с кантом": "#ff99cc",
-  "свекольный": "#8d2b4a",
-  "светло-желтый": "#ffe680",
-  "светло-зеленый": "#b7d9a8",
-  "светло-лимонный": "#e7ee86",
-  "серебро": "linear-gradient(135deg,#f8f8f6,#b9bcc2,#868991)",
-  "синий": "#3366cc",
-  "синий комбинированный": "#3366cc",
-  "сиренево-белый": "#e7d9ef",
-  "сиренево-персиковый": "#f0c6c5",
-  "сиреневый": "#993399",
-  "сиреневый комби": "#b08fcf",
-  "сиреневый с кантом": "#993399",
-  "темно-желтый": "#c59a18",
-  "темно-зеленый": "#485239",
-  "темно-красный": "#8c1e22",
-  "темно-малиновый": "#9c244d",
-  "темно-розовый": "#b14d6d",
-  "темно-синий": "#203c87",
-  "темно-сиреневый": "#6b4b88",
-  "тонированный": "#cdb9a9",
-  "фиолетовый": "#6666cc",
-  "фиолетовый комби": "#6666cc",
-  "фиолетовый с кантом": "#6666cc",
-  "фуксия": "#cc5882",
-  "фуксия с кантом": "#cc5882",
-  "чернильный": "#86756f",
-  "черный": "#111111",
-  "ярко-желтый": "#ffd900",
-  "ярко-лимонный": "#e7f255",
-  "ярко-розовый": "#ff6666",
-};
-
-// Если в данных встретится цвет, которого нет в списке выше.
 const DEFAULT_COLOR = "#d8c4bc";
 
 // Если в тексте есть символы < > & ", они не должны ломать HTML-разметку.
@@ -158,25 +78,43 @@ function formatPrice(value) {
   return number.replace(".", ",") + " ₽";
 }
 
-// Берём свежие остатки из stock.js и заменяем ими количество из products.js.
-// Если остаток стал нулевым, товар остаётся в массиве, но каталог его больше не показывает.
+// Свежий остаток каждого цвета берём из stock.js и подставляем варианту с тем же
+// offerId. Сумма по товару нужна только как справочная и для общего признака
+// «есть ли этот товар в наличии хотя бы в одном цвете».
 function applyStockSnapshot() {
   if (typeof stockSnapshot === "undefined") return;
 
   products.forEach(function (product) {
-    if (Object.prototype.hasOwnProperty.call(stockSnapshot.items, product.sku)) {
-      const localStock = Number(stockSnapshot.items[product.sku]) || 0;
-      product.localQuantity = localStock;
-      product.quantity = localStock;
-      product.inStock = localStock > 0;
+    if (!Array.isArray(product.variants)) return;
+
+    if (stockSnapshot.items && Object.prototype.hasOwnProperty.call(stockSnapshot.items, product.sku)) {
+      const freshVariants = stockSnapshot.items[product.sku];
+      if (Array.isArray(freshVariants)) {
+        product.variants.forEach(function (variant) {
+          const fresh = freshVariants.find(function (item) {
+            return String(item.offerId) === String(variant.offerId);
+          });
+          if (fresh) variant.stock = Math.max(0, Number(fresh.stock) || 0);
+        });
+      }
     }
+
+    const total = product.variants.reduce(function (sum, variant) {
+      return sum + (Number(variant.stock) || 0);
+    }, 0);
+    product.localQuantity = total;
+    product.quantity = total;
+    product.inStock = total > 0;
   });
 }
 
-// В каталог попадают только товары, которые сейчас есть в Волгограде.
-function getAvailableProducts() {
+// Эти товары есть хотя бы в одном цвете. По ним считаем категории и скрываем
+// полностью нулевые позиции, когда включён фильтр «В наличии».
+function getProductsWithAnyStock() {
   return products.filter(function (product) {
-    return product.inStock && product.localQuantity > 0;
+    return Array.isArray(product.variants) && product.variants.some(function (variant) {
+      return Number(variant.stock) > 0;
+    });
   });
 }
 
@@ -195,10 +133,6 @@ function renderStockStatus() {
   stockUpdated.textContent = "Наличие в Волгограде проверено: " + formatted + " (МСК)";
 }
 
-function getColorStyle(color) {
-  return COLOR_STYLES[color] || DEFAULT_COLOR;
-}
-
 function getBadgeClass(badge) {
   if (badge === "Новинка") return "badge--new";
   if (badge === "Акция") return "badge--sale";
@@ -210,33 +144,106 @@ function getOrderLink(product) {
   return "#contacts";
 }
 
-function createColorDots(product) {
-  return product.colors.map(function (color) {
-    return '<span class="color-dot" style="background: ' + getColorStyle(color) +
-      ';" title="' + escapeHTML(color) + '"></span>';
+// Цена и артикул могут быть как у товара, так и у отдельного цвета. Если у
+// варианта своего значения нет, используется общее значение товара.
+function getVariantPrice(product, variant) {
+  if (variant.price !== undefined && variant.price !== null && variant.price !== "" && Number.isFinite(Number(variant.price))) {
+    return Number(variant.price);
+  }
+  return product.price;
+}
+
+function getVariantSku(product, variant) {
+  return variant.sku ? String(variant.sku) : String(product.sku);
+}
+
+function isVariantInStock(variant) {
+  return Number(variant.stock) > 0;
+}
+
+function getVariantStockText(variant) {
+  return isVariantInStock(variant) ? "В наличии · " + Number(variant.stock) + " шт." : "Нет в наличии";
+}
+
+function getVariantStockClass(variant) {
+  return "product-stock " + (isVariantInStock(variant) ? "is-in-stock" : "is-out-of-stock");
+}
+
+function getVariantBackground(variant) {
+  return variant.colorSwatch || variant.colorHex || DEFAULT_COLOR;
+}
+
+// Сначала ищем цвет, выбранный в фильтре, а внутри подходящих цветов — первый
+// с остатком. Если положительных остатков нет, показываем первый такой цвет:
+// на карточке будет честное «Нет в наличии».
+function getDefaultVariant(product) {
+  let candidates = product.variants;
+  if (filterState.color) {
+    const matching = candidates.filter(function (variant) {
+      return variant.colorName === filterState.color;
+    });
+    if (matching.length) candidates = matching;
+  }
+  return candidates.find(isVariantInStock) || candidates[0];
+}
+
+function getSelectedVariant(product) {
+  const chosenOfferId = selectedVariantOffers.get(product.sku);
+  if (chosenOfferId !== undefined) {
+    const chosen = product.variants.find(function (variant) {
+      return String(variant.offerId) === String(chosenOfferId);
+    });
+    if (chosen) return chosen;
+  }
+  return getDefaultVariant(product);
+}
+
+// Все кружки — кнопки. Активный выделяется рамкой и галочкой; подсказка и
+// aria-label содержат название цвета и его собственный остаток.
+function createColorDots(product, activeOfferId) {
+  const activeId = String(activeOfferId);
+  return product.variants.map(function (variant) {
+    const isActive = String(variant.offerId) === activeId;
+    const stockNote = isVariantInStock(variant) ? Number(variant.stock) + " шт. в наличии" : "нет в наличии";
+    return '<button type="button" class="color-dot' + (isActive ? " is-active" : "") +
+      '" style="background: ' + escapeHTML(getVariantBackground(variant)) +
+      ';" data-color-sku="' + escapeHTML(product.sku) +
+      '" data-color-offer="' + escapeHTML(variant.offerId) +
+      '" aria-pressed="' + (isActive ? "true" : "false") +
+      '" aria-label="Цвет: ' + escapeHTML(variant.colorName) + ", " + escapeHTML(stockNote) +
+      '" title="' + escapeHTML(variant.colorName) + " — " + escapeHTML(stockNote) + '"></button>';
   }).join("");
 }
 
-// Собираем HTML одной карточки по данным одного объекта из products.js.
+function createOrderControl(product, variant) {
+  if (isVariantInStock(variant)) {
+    return '<a class="btn-order" href="' + getOrderLink(product) + '">Заказать</a>';
+  }
+  return '<button class="btn-order btn-order--unavailable" type="button" disabled>Нет в наличии</button>';
+}
+
+// Собираем HTML одной карточки. Показываем фото, остаток, артикул и цену
+// выбранного цвета, а не общую сумму по всем цветам.
 function createProductCard(product) {
-  const colorDots = createColorDots(product);
-  const orderLink = getOrderLink(product);
-  const stockText = "В наличии · " + product.localQuantity + " шт.";
+  const variant = getSelectedVariant(product);
+  const colorDots = createColorDots(product, variant.offerId);
+  const placeholderClass = variant.photoMissing ? " is-photo-placeholder" : "";
+  const altText = product.name + " — " + variant.colorName + (variant.photoMissing ? " (фото уточняется)" : "");
 
   return [
-    '<article class="product-card">',
+    '<article class="product-card" data-sku="' + escapeHTML(product.sku) + '">',
     '  <div class="product-media">',
     '    <button class="product-photo-button" type="button" data-lightbox-sku="' +
-      escapeHTML(product.sku) + '" aria-label="Увеличить фото: ' + escapeHTML(product.name) + '">',
-    '      <img src="' + product.image + '" alt="' + escapeHTML(product.name) +
+      escapeHTML(product.sku) + '" aria-label="Увеличить фото: ' + escapeHTML(altText) + '">',
+    '      <img class="' + placeholderClass.trim() + '" src="' + escapeHTML(variant.img) + '" alt="' + escapeHTML(altText) +
       '" width="800" height="640" decoding="async">',
     "    </button>",
     '    <span class="badge ' + getBadgeClass(product.badge) + '">' + escapeHTML(product.badge) + "</span>",
     "  </div>",
     '  <div class="product-body">',
     '    <div class="product-meta">',
-    '      <span class="product-sku">Арт. ' + escapeHTML(product.sku) + "</span>",
-    '      <span class="product-stock is-in-stock">' + stockText + "</span>",
+    '      <span class="product-sku">Арт. ' + escapeHTML(getVariantSku(product, variant)) + "</span>",
+    '      <span class="' + getVariantStockClass(variant) + '">' + escapeHTML(getVariantStockText(variant)) + "</span>",
     "    </div>",
     '    <h3 class="product-title">' + escapeHTML(product.name) + "</h3>",
     '    <p class="product-description" title="' + escapeHTML(product.description) + '">' +
@@ -246,18 +253,18 @@ function createProductCard(product) {
     "      <li><span>Материал</span><strong>" + escapeHTML(product.material) + "</strong></li>",
     "      <li><span>Тип</span><strong>" + escapeHTML(product.type) + "</strong></li>",
     "    </ul>",
-    '    <div class="product-colors" aria-label="Цвета: ' + escapeHTML(product.colors.join(", ")) +
+    '    <div class="product-colors" role="group" aria-label="Цвета товара: ' + escapeHTML(product.name) +
       '"><span class="color-label">Цвет</span>' + colorDots + "</div>",
     '    <div class="product-footer">',
-    '      <span class="product-price">' + formatPrice(product.price) + "</span>",
-    '      <a class="btn-order" href="' + orderLink + '">Заказать</a>',
+    '      <span class="product-price">' + formatPrice(getVariantPrice(product, variant)) + "</span>",
+    "      " + createOrderControl(product, variant),
     "    </div>",
     "  </div>",
     "</article>"
   ].join("\n");
 }
 
-// Превращает группу товара в одну из трёх кнопок-фильтров.
+// Превращает группу товара в одну из четырёх кнопок-фильтров.
 function getProductCategory(product) {
   if (product.theme === "Букеты цветов") return "Букеты";
   if (product.theme === "Ёлки новогодние") return "Ёлки";
@@ -265,12 +272,49 @@ function getProductCategory(product) {
   return "Кашпо";
 }
 
-// Если категории не выбраны — показываем весь каталог.
+// Артикул сравниваем без регистра, пробелов и знаков: «141.535» и «141535»
+// одинаково удобны для поиска. Проверяем основной артикул и артикул каждого цвета.
+function normalizeArticle(value) {
+  return String(value).toLowerCase().replace(/[^a-zа-яё0-9]/gi, "");
+}
+
+function matchesArticleQuery(product, query) {
+  const needle = normalizeArticle(query);
+  if (!needle) return true;
+
+  const articles = [product.sku];
+  product.variants.forEach(function (variant) {
+    if (variant.sku) articles.push(variant.sku);
+  });
+
+  return articles.some(function (article) {
+    return normalizeArticle(article).includes(needle);
+  });
+}
+
 function getFilteredProducts() {
-  const available = getAvailableProducts();
-  if (selectedCategories.length === 0) return available;
-  return available.filter(function (product) {
-    return selectedCategories.includes(getProductCategory(product));
+  return products.filter(function (product) {
+    if (filterState.categories.length > 0 && !filterState.categories.includes(getProductCategory(product))) {
+      return false;
+    }
+
+    if (!matchesArticleQuery(product, filterState.query)) return false;
+
+    if (filterState.color) {
+      const matchingColor = product.variants.filter(function (variant) {
+        return variant.colorName === filterState.color;
+      });
+      if (matchingColor.length === 0) return false;
+
+      // При выбранном цвете «В наличии» означает: этот цвет есть в наличии.
+      // Товар не пропадает, если у него есть другие цвета с остатком.
+      if (filterState.inStockOnly && !matchingColor.some(isVariantInStock)) return false;
+    } else if (filterState.inStockOnly) {
+      // Без выбранного цвета оставляем товар, если в наличии хотя бы один цвет.
+      if (!product.variants.some(isVariantInStock)) return false;
+    }
+
+    return true;
   });
 }
 
@@ -349,16 +393,18 @@ function renderCatalog(scrollToTop) {
   const totalItems = filteredProducts.length;
   const totalPages = Math.ceil(totalItems / pageSize);
 
+  resultsTitle.textContent = filterState.inStockOnly ? "Товары в наличии" : "Товары каталога";
+
   if (totalItems === 0) {
     productGrid.innerHTML =
       '<div class="empty-state"><h3>Ничего не найдено</h3>' +
-      "<p>Попробуйте выбрать другую категорию или нажмите «Показать все».</p></div>";
+      "<p>Попробуйте выбрать другой цвет, изменить запрос или нажать «Сбросить фильтры».</p></div>";
     resultsMeta.textContent = "Ничего не найдено";
     pagination.innerHTML = "";
     return;
   }
 
-  // Если после смены размера страницы номер стал больше, чем нужно, открываем последнюю.
+  // Если после смены размера страницы или фильтра номер стал больше, открываем последнюю.
   if (currentPage > totalPages) currentPage = totalPages;
 
   const start = (currentPage - 1) * pageSize;
@@ -376,21 +422,30 @@ function renderCatalog(scrollToTop) {
   }
 }
 
-// Обновляем нажатое состояние трёх кнопок-фильтров.
+// Обновляем нажатое состояние кнопок категорий.
 function updateCategoryButtons() {
   categoryOptions.querySelectorAll("[data-category]").forEach(function (button) {
-    const isActive = selectedCategories.includes(button.dataset.category);
+    const isActive = filterState.categories.includes(button.dataset.category);
     button.classList.toggle("is-active", isActive);
     button.setAttribute("aria-pressed", isActive ? "true" : "false");
   });
-  resetButton.disabled = selectedCategories.length === 0;
 }
 
-// Создаём четыре простые кнопки: Букеты, Ёлки, Деревья, Кашпо.
+// Кнопка сброса активна, только когда хотя бы один фильтр отличается от начального.
+function updateResetButton() {
+  const hasChanges = filterState.categories.length > 0 ||
+    Boolean(filterState.query.trim()) ||
+    Boolean(filterState.color) ||
+    filterState.inStockOnly !== DEFAULT_IN_STOCK_ONLY;
+  resetButton.disabled = !hasChanges;
+}
+
+// Создаём четыре кнопки: Букеты, Ёлки, Деревья, Кашпо. Счётчики, как и раньше,
+// показывают число товаров с остатком хотя бы одного цвета.
 function renderCategoryFilters() {
   const counts = {};
   CATEGORY_NAMES.forEach(function (name) { counts[name] = 0; });
-  getAvailableProducts().forEach(function (product) {
+  getProductsWithAnyStock().forEach(function (product) {
     const category = getProductCategory(product);
     counts[category] = (counts[category] || 0) + 1;
   });
@@ -411,13 +466,14 @@ function renderCategoryFilters() {
     button.appendChild(label);
     button.appendChild(count);
     button.addEventListener("click", function () {
-      if (selectedCategories.includes(name)) {
-        selectedCategories = selectedCategories.filter(function (item) { return item !== name; });
+      if (filterState.categories.includes(name)) {
+        filterState.categories = filterState.categories.filter(function (item) { return item !== name; });
       } else {
-        selectedCategories.push(name);
+        filterState.categories.push(name);
       }
       currentPage = 1;
       updateCategoryButtons();
+      updateResetButton();
       renderCatalog(false);
     });
     categoryOptions.appendChild(button);
@@ -426,28 +482,78 @@ function renderCategoryFilters() {
   updateCategoryButtons();
 }
 
+// Список цветов для выпадающего фильтра собираем из реальных вариантов товаров.
+function renderColorFilterOptions() {
+  const names = [];
+  const seen = new Set();
+  products.forEach(function (product) {
+    product.variants.forEach(function (variant) {
+      if (variant.colorName && !seen.has(variant.colorName)) {
+        seen.add(variant.colorName);
+        names.push(variant.colorName);
+      }
+    });
+  });
+  names.sort(function (a, b) { return a.localeCompare(b, "ru"); });
+
+  names.forEach(function (name) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    colorFilterSelect.appendChild(option);
+  });
+}
+
 // ---------- Lightbox: большое фото и полное описание ----------
 
+function findColorButton(container, sku, offerId) {
+  return Array.from(container.querySelectorAll("[data-color-offer]")).find(function (button) {
+    return button.getAttribute("data-color-sku") === String(sku) &&
+      button.getAttribute("data-color-offer") === String(offerId);
+  });
+}
+
+// Рисуем Lightbox по выбранному цвету: фото, остаток, активный кружок,
+// подпись цвета, артикул, цена и доступность кнопки заказа.
 function renderLightbox() {
   const product = filteredProducts[lightboxIndex];
   if (!product) return;
 
-  lightboxImage.src = product.image;
-  lightboxImage.alt = product.name;
+  const variant = getSelectedVariant(product);
+  const inStock = isVariantInStock(variant);
+  const variantIndex = product.variants.findIndex(function (item) {
+    return String(item.offerId) === String(variant.offerId);
+  });
+  const altText = product.name + " — " + variant.colorName + (variant.photoMissing ? " (фото уточняется)" : "");
+
+  lightboxImage.src = variant.img;
+  lightboxImage.alt = altText;
+  lightboxImage.classList.toggle("is-photo-placeholder", Boolean(variant.photoMissing));
   lightboxBadge.className = "badge " + getBadgeClass(product.badge);
   lightboxBadge.textContent = product.badge;
-  lightboxStock.textContent = "В наличии · " + product.localQuantity + " шт.";
-  lightboxSku.textContent = "Артикул " + product.sku;
+  lightboxStock.className = getVariantStockClass(variant);
+  lightboxStock.textContent = getVariantStockText(variant);
+  lightboxSku.textContent = "Артикул " + getVariantSku(product, variant);
   lightboxTitle.textContent = product.name;
-  lightboxPrice.textContent = formatPrice(product.price);
+  lightboxPrice.textContent = formatPrice(getVariantPrice(product, variant));
   lightboxDescription.textContent = product.description;
   lightboxSpecs.innerHTML =
     "<li><span>Размер</span><strong>" + escapeHTML(product.size) + "</strong></li>" +
     "<li><span>Материал</span><strong>" + escapeHTML(product.material) + "</strong></li>" +
     "<li><span>Тип</span><strong>" + escapeHTML(product.type) + "</strong></li>";
-  lightboxColors.innerHTML = '<span class="color-label">Цвет</span>' + createColorDots(product);
-  lightboxOrder.setAttribute("href", getOrderLink(product));
-  lightboxNav.hidden = filteredProducts.length <= 1;
+  lightboxColors.innerHTML = '<span class="color-label">Цвет</span>' + createColorDots(product, variant.offerId);
+  lightboxColorCaption.innerHTML = "Цвет: <strong>" + escapeHTML(variant.colorName) + "</strong> · вариант " +
+    (variantIndex + 1) + " из " + product.variants.length +
+    (variant.photoMissing ? " · фото уточняется" : "");
+
+  // Стрелки теперь листают цвета одного товара; если цвет один — прячем их.
+  lightboxNav.hidden = product.variants.length <= 1;
+
+  // Если выбранного цвета нет в наличии, вместо ссылки показываем
+  // заблокированную кнопку «Нет в наличии».
+  lightboxOrder.hidden = !inStock;
+  lightboxOrderUnavailable.hidden = inStock;
+  if (inStock) lightboxOrder.setAttribute("href", getOrderLink(product));
 }
 
 function openLightbox(sku, trigger) {
@@ -473,53 +579,133 @@ function closeLightbox() {
   }
 }
 
-function showLightboxByOffset(offset) {
-  if (filteredProducts.length === 0) return;
-  lightboxIndex = (lightboxIndex + offset + filteredProducts.length) % filteredProducts.length;
+// Стрелки и клавиши ←/→ переходят к предыдущему/следующему цвету открытого
+// товара. Названия цветов могут повторяться, поэтому сравниваем offerId.
+function showLightboxColorByOffset(offset) {
+  const product = filteredProducts[lightboxIndex];
+  if (!product || product.variants.length <= 1) return;
+
+  const current = getSelectedVariant(product);
+  const currentIndex = product.variants.findIndex(function (variant) {
+    return String(variant.offerId) === String(current.offerId);
+  });
+  const nextIndex = (currentIndex + offset + product.variants.length) % product.variants.length;
+  const nextVariant = product.variants[nextIndex];
+  selectedVariantOffers.set(product.sku, String(nextVariant.offerId));
   renderLightbox();
 }
 
-// «Показать все» снимает выбранные категории.
+// «Сбросить фильтры» возвращает категории, поиск, цвет и наличие к начальному
+// состоянию и снимает ручной выбор цвета в карточках.
 function resetFilters() {
-  selectedCategories = [];
+  filterState.categories = [];
+  filterState.query = "";
+  filterState.color = "";
+  filterState.inStockOnly = DEFAULT_IN_STOCK_ONLY;
+  selectedVariantOffers.clear();
   currentPage = 1;
+
+  searchInput.value = "";
+  colorFilterSelect.value = "";
+  inStockOnlyInput.checked = DEFAULT_IN_STOCK_ONLY;
+
   updateCategoryButtons();
+  updateResetButton();
   renderCatalog(false);
 }
 
-// События пагинации и Lightbox. Кнопки категорий получают обработчики при создании.
+// Меняем цвет в карточке: карточка заново рисуется с фото, остатком, артикулом
+// и ценой выбранного варианта. После перерисовки возвращаем фокус на кружок.
+function selectCardColor(sku, offerId) {
+  const product = products.find(function (item) { return item.sku === sku; });
+  if (!product) return;
+  selectedVariantOffers.set(product.sku, String(offerId));
+  renderCatalog(false);
+  const nextButton = findColorButton(productGrid, product.sku, offerId);
+  if (nextButton) nextButton.focus({ preventScroll: true });
+}
+
+// Выбор цвета в Lightbox не закрывает окно и сразу обновляет его содержимое.
+function selectLightboxColor(sku, offerId) {
+  selectedVariantOffers.set(sku, String(offerId));
+  renderLightbox();
+  const nextButton = findColorButton(lightboxColors, sku, offerId);
+  if (nextButton) nextButton.focus({ preventScroll: true });
+}
+
+// События фильтров, поиска, карточек и Lightbox.
 pageSizeSelect.addEventListener("change", function () {
   pageSize = Number(pageSizeSelect.value) || DEFAULT_PAGE_SIZE;
   currentPage = 1;
   renderCatalog(false);
 });
+
+searchInput.addEventListener("input", function () {
+  filterState.query = searchInput.value;
+  currentPage = 1;
+  updateResetButton();
+  renderCatalog(false);
+});
+
+colorFilterSelect.addEventListener("change", function () {
+  filterState.color = colorFilterSelect.value;
+  selectedVariantOffers.clear();
+  currentPage = 1;
+  updateResetButton();
+  renderCatalog(false);
+});
+
+inStockOnlyInput.addEventListener("change", function () {
+  filterState.inStockOnly = inStockOnlyInput.checked;
+  selectedVariantOffers.clear();
+  currentPage = 1;
+  updateResetButton();
+  renderCatalog(false);
+});
+
 resetButton.addEventListener("click", resetFilters);
 
 productGrid.addEventListener("click", function (event) {
-  const button = event.target.closest("[data-lightbox-sku]");
-  if (!button) return;
-  openLightbox(button.getAttribute("data-lightbox-sku"), button);
+  const colorButton = event.target.closest("[data-color-offer]");
+  if (colorButton) {
+    selectCardColor(colorButton.getAttribute("data-color-sku"), colorButton.getAttribute("data-color-offer"));
+    return;
+  }
+
+  const photoButton = event.target.closest("[data-lightbox-sku]");
+  if (photoButton) openLightbox(photoButton.getAttribute("data-lightbox-sku"), photoButton);
 });
+
+lightboxColors.addEventListener("click", function (event) {
+  const colorButton = event.target.closest("[data-color-offer]");
+  if (!colorButton) return;
+  selectLightboxColor(colorButton.getAttribute("data-color-sku"), colorButton.getAttribute("data-color-offer"));
+});
+
 lightboxClose.addEventListener("click", closeLightbox);
 document.querySelector("[data-lightbox-close]").addEventListener("click", closeLightbox);
-lightboxPrev.addEventListener("click", function () { showLightboxByOffset(-1); });
-lightboxNext.addEventListener("click", function () { showLightboxByOffset(1); });
+lightboxPrev.addEventListener("click", function () { showLightboxColorByOffset(-1); });
+lightboxNext.addEventListener("click", function () { showLightboxColorByOffset(1); });
 lightboxOrder.addEventListener("click", function () {
-  if (!lightbox.hidden) closeLightbox();
+  if (!lightbox.hidden && !lightboxOrder.hidden) closeLightbox();
 });
+
 document.addEventListener("keydown", function (event) {
   if (lightbox.hidden) return;
   if (event.key === "Escape") {
     closeLightbox();
   } else if (event.key === "ArrowLeft") {
-    showLightboxByOffset(-1);
+    showLightboxColorByOffset(-1);
   } else if (event.key === "ArrowRight") {
-    showLightboxByOffset(1);
+    showLightboxColorByOffset(1);
   }
 });
 
 // Запуск каталога после загрузки страницы.
 applyStockSnapshot();
 renderStockStatus();
+renderColorFilterOptions();
+inStockOnlyInput.checked = filterState.inStockOnly;
 renderCategoryFilters();
+updateResetButton();
 renderCatalog(false);

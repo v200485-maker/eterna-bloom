@@ -1,7 +1,8 @@
 "use strict";
 
-// Сколько карточек показывать на одной странице (15 или 30).
-const DEFAULT_PAGE_SIZE = 15;
+// Сколько карточек показывать на одной странице (16 или 32): 16 карточек
+// ровно заполняют четыре ряда по четыре карточки на компьютере.
+const DEFAULT_PAGE_SIZE = 16;
 let pageSize = DEFAULT_PAGE_SIZE;
 
 // Ссылки на элементы страницы, с которыми будет работать JavaScript.
@@ -421,7 +422,7 @@ function renderPagination(totalPages, totalItems) {
   pagination.appendChild(next);
 }
 
-// Главная функция: получить отфильтрованный список, взять 15 или 30 товаров для
+// Главная функция: получить отфильтрованный список, взять 16 или 32 товара для
 // текущей страницы, нарисовать карточки, пагинацию и подпись «показано … из …».
 function renderCatalog(scrollToTop) {
   filteredProducts = getFilteredProducts();

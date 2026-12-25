@@ -78,7 +78,8 @@ input {
 }
 
 .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 40;
   overflow: hidden;
   background-color: #471b19;
@@ -218,6 +219,17 @@ input {
   text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
+}
+
+.site-nav a.is-underlined {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.site-nav a.is-underlined:hover {
+  text-decoration-color: #ffb29e;
 }
 
 .site-nav a:focus-visible {
@@ -2520,115 +2532,6 @@ body.lightbox-open {
   }
 }
 
-/* ---------- Шапка: весь текст ×2 относительно исходного ---------- */
-
-.site-header .header-inner {
-  flex-wrap: wrap;
-  min-height: 140px;
-  gap: 24px 40px;
-  padding: 28px 48px 24px;
-}
-
-.site-header .brand {
-  gap: 20px;
-  font-size: 56px;
-  line-height: 1.05;
-}
-
-.site-header .brand-flake {
-  width: 44px;
-  height: 44px;
-}
-
-.site-header .header-contacts {
-  max-width: 100%;
-  gap: 6px;
-  font-size: 26px;
-  line-height: 1.4;
-}
-
-.site-header .header-contacts__row {
-  gap: 6px 20px;
-}
-
-.site-header .site-nav {
-  gap: 16px 44px;
-}
-
-.site-header .site-nav a {
-  font-size: 36px;
-}
-
-@media (max-width: 900px) {
-  .site-header .header-inner {
-    gap: 18px 28px;
-    padding: 24px 28px 22px;
-  }
-
-  .site-header .brand {
-    font-size: 48px;
-  }
-
-  .site-header .brand-flake {
-    width: 38px;
-    height: 38px;
-  }
-
-  .site-header .header-contacts {
-    font-size: 20px;
-  }
-
-  .site-header .site-nav a {
-    font-size: 28px;
-  }
-}
-
-@media (max-width: 620px) {
-  .site-header .header-inner {
-    justify-content: center;
-    gap: 14px 20px;
-    padding: 18px 16px;
-  }
-
-  .site-header .header-left {
-    align-items: center;
-    max-width: 100%;
-  }
-
-  .site-header .brand {
-    justify-content: center;
-    gap: 10px;
-    font-size: 40px;
-    white-space: normal;
-  }
-
-  .site-header .brand-flake {
-    width: 32px;
-    height: 32px;
-  }
-
-  .site-header .header-contacts {
-    align-items: center;
-    gap: 4px;
-    font-size: 16px;
-    line-height: 1.4;
-    text-align: center;
-  }
-
-  .site-header .header-contacts__row {
-    justify-content: center;
-    gap: 3px 9px;
-  }
-
-  .site-header .site-nav {
-    gap: 10px 22px;
-  }
-
-  .site-header .site-nav a {
-    font-size: 24px;
-  }
-}
-
 /* ---------- Подзаголовки и описания: чуть крупнее, иерархия сохранена ---------- */
 
 .intro-text {
@@ -2666,5 +2569,16 @@ body.lightbox-open {
 
   .benefit-card p {
     font-size: 19px;
+  }
+}
+
+/* Якорь «О нас» прокручивает к разделу с учётом закреплённой шапки. */
+#about {
+  scroll-margin-top: 125px;
+}
+
+@media (max-width: 900px) {
+  #about {
+    scroll-margin-top: 170px;
   }
 }

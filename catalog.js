@@ -15,6 +15,8 @@ const resetButton = document.getElementById("reset-filters");
 const stockUpdated = document.getElementById("stock-updated");
 const pageSizeSelect = document.getElementById("page-size");
 const searchInput = document.getElementById("search-query");
+const priceMinInput = document.getElementById("price-min");
+const priceMaxInput = document.getElementById("price-max");
 const colorFilterSelect = document.getElementById("color-filter");
 const inStockOnlyInput = document.getElementById("in-stock-only");
 
@@ -51,6 +53,8 @@ const DEFAULT_IN_STOCK_ONLY = true;
 const filterState = {
   categories: [],
   query: "",
+  priceMin: "",
+  priceMax: "",
   color: "",
   inStockOnly: DEFAULT_IN_STOCK_ONLY
 };
@@ -78,14 +82,16 @@ function formatPrice(value) {
   return number.replace(".", ",") + " ₽";
 }
 
-// Свежий остаток каждого цвета берём из stock.js и подставляем варианту с тем же
-// offerId. Сумма по товару нужна только как справочная и для общего признака
-// «есть ли этот товар в наличии хотя бы в одном цвете».
+// Свежие остаток и итоговую цену каждого цвета берём из stock.js и подставляем
+// варианту с тем же offerId. Цена в stock.js уже учитывает скидку, поэтому
+// повторная синхронизация не вернёт старую цену. Сумма по товару нужна только
+// как справочная и для общего признака наличия хотя бы одного цвета.
 function applyStockSnapshot() {
   if (typeof stockSnapshot === "undefined") return;
 
   products.forEach(function (product) {
     if (!Array.isArray(product.variants)) return;
+    let firstFreshPrice = null;
 
     if (stockSnapshot.items && Object.prototype.hasOwnProperty.call(stockSnapshot.items, product.sku)) {
       const freshVariants = stockSnapshot.items[product.sku];
@@ -94,11 +100,18 @@ function applyStockSnapshot() {
           const fresh = freshVariants.find(function (item) {
             return String(item.offerId) === String(variant.offerId);
           });
-          if (fresh) variant.stock = Math.max(0, Number(fresh.stock) || 0);
+          if (fresh) {
+            variant.stock = Math.max(0, Number(fresh.stock) || 0);
+            if (fresh.price !== undefined && fresh.price !== null && Number.isFinite(Number(fresh.price))) {
+              variant.price = Number(fresh.price);
+              if (firstFreshPrice === null) firstFreshPrice = variant.price;
+            }
+          }
         });
       }
     }
 
+    if (firstFreshPrice !== null) product.price = firstFreshPrice;
     const total = product.variants.reduce(function (sum, variant) {
       return sum + (Number(variant.stock) || 0);
     }, 0);
@@ -292,13 +305,35 @@ function matchesArticleQuery(product, query) {
   });
 }
 
+// Пустое поле не ограничивает. Границы включительные, цены — целые рубли.
+function readPriceBound(rawValue) {
+  const text = String(rawValue).trim().replace(",", ".");
+  if (!text) return null;
+  const value = Number(text);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function getPriceBounds() {
+  return {
+    min: readPriceBound(filterState.priceMin),
+    max: readPriceBound(filterState.priceMax)
+  };
+}
+
 function getFilteredProducts() {
+  const priceBounds = getPriceBounds();
   return products.filter(function (product) {
     if (filterState.categories.length > 0 && !filterState.categories.includes(getProductCategory(product))) {
       return false;
     }
 
     if (!matchesArticleQuery(product, filterState.query)) return false;
+
+    // Сравниваем с ценой, которую покупатель видит в карточке: с учётом
+    // выбранного цвета и итоговой скидки. Границы включительные.
+    const displayedPrice = Number(getVariantPrice(product, getSelectedVariant(product)));
+    if (priceBounds.min !== null && displayedPrice < priceBounds.min) return false;
+    if (priceBounds.max !== null && displayedPrice > priceBounds.max) return false;
 
     if (filterState.color) {
       const matchingColor = product.variants.filter(function (variant) {
@@ -398,7 +433,7 @@ function renderCatalog(scrollToTop) {
   if (totalItems === 0) {
     productGrid.innerHTML =
       '<div class="empty-state"><h3>Ничего не найдено</h3>' +
-      "<p>Попробуйте выбрать другой цвет, изменить запрос или нажать «Сбросить фильтры».</p></div>";
+      "<p>Попробуйте изменить запрос, цену, цвет или нажмите «Сбросить фильтры».</p></div>";
     resultsMeta.textContent = "Ничего не найдено";
     pagination.innerHTML = "";
     return;
@@ -435,6 +470,8 @@ function updateCategoryButtons() {
 function updateResetButton() {
   const hasChanges = filterState.categories.length > 0 ||
     Boolean(filterState.query.trim()) ||
+    Boolean(String(filterState.priceMin).trim()) ||
+    Boolean(String(filterState.priceMax).trim()) ||
     Boolean(filterState.color) ||
     filterState.inStockOnly !== DEFAULT_IN_STOCK_ONLY;
   resetButton.disabled = !hasChanges;
@@ -595,17 +632,21 @@ function showLightboxColorByOffset(offset) {
   renderLightbox();
 }
 
-// «Сбросить фильтры» возвращает категории, поиск, цвет и наличие к начальному
-// состоянию и снимает ручной выбор цвета в карточках.
+// «Сбросить фильтры» возвращает категории, поиск, цену, цвет и наличие к
+// начальному состоянию и снимает ручной выбор цвета в карточках.
 function resetFilters() {
   filterState.categories = [];
   filterState.query = "";
+  filterState.priceMin = "";
+  filterState.priceMax = "";
   filterState.color = "";
   filterState.inStockOnly = DEFAULT_IN_STOCK_ONLY;
   selectedVariantOffers.clear();
   currentPage = 1;
 
   searchInput.value = "";
+  priceMinInput.value = "";
+  priceMaxInput.value = "";
   colorFilterSelect.value = "";
   inStockOnlyInput.checked = DEFAULT_IN_STOCK_ONLY;
 
@@ -646,6 +687,17 @@ searchInput.addEventListener("input", function () {
   updateResetButton();
   renderCatalog(false);
 });
+
+function handlePriceInput() {
+  filterState.priceMin = priceMinInput.value;
+  filterState.priceMax = priceMaxInput.value;
+  currentPage = 1;
+  updateResetButton();
+  renderCatalog(false);
+}
+
+priceMinInput.addEventListener("input", handlePriceInput);
+priceMaxInput.addEventListener("input", handlePriceInput);
 
 colorFilterSelect.addEventListener("change", function () {
   filterState.color = colorFilterSelect.value;

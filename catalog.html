@@ -77,7 +77,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400..700&family=Manrope:wght@400..800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="catalog.css">
 </head>
@@ -273,30 +273,6 @@
         </div>
     </header>
 
-    <!-- Новогодние композиции на боковых полях: гирлянда сверху и подарки под ёлочкой снизу. -->
-    <div class="side-decor side-decor--left" aria-hidden="true">
-        <svg class="side-decor__trail" width="100%" height="100%" focusable="false">
-            <rect width="100%" height="100%" fill="url(#side-trail-pattern)"></rect>
-        </svg>
-        <svg class="side-decor__top" viewBox="0 0 152 230" focusable="false">
-            <use href="#side-garland-art"></use>
-        </svg>
-        <svg class="side-decor__bottom" viewBox="0 0 152 230" focusable="false">
-            <use href="#side-gifts-art"></use>
-        </svg>
-    </div>
-    <div class="side-decor side-decor--right" aria-hidden="true">
-        <svg class="side-decor__trail" width="100%" height="100%" focusable="false">
-            <rect width="100%" height="100%" fill="url(#side-trail-pattern)"></rect>
-        </svg>
-        <svg class="side-decor__top" viewBox="0 0 152 230" focusable="false">
-            <use href="#side-garland-art"></use>
-        </svg>
-        <svg class="side-decor__bottom" viewBox="0 0 152 230" focusable="false">
-            <use href="#side-gifts-art"></use>
-        </svg>
-    </div>
-
     <main id="main" class="page-shell">
         <section class="catalog-intro" aria-labelledby="page-title">
             <svg class="intro-snowflakes" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -327,7 +303,17 @@
                     <input id="search-query" name="search-query" type="search"
                         placeholder="Например, 141.535" autocomplete="off" spellcheck="false">
                 </label>
-                <label class="control-field" for="color-filter">
+                <label class="control-field control-field--price-min" for="price-min">
+                    <span>Цена от, ₽</span>
+                    <input id="price-min" name="price-min" type="number" min="0" step="10"
+                        inputmode="numeric" placeholder="0">
+                </label>
+                <label class="control-field control-field--price-max" for="price-max">
+                    <span>Цена до, ₽</span>
+                    <input id="price-max" name="price-max" type="number" min="0" step="10"
+                        inputmode="numeric" placeholder="∞">
+                </label>
+                <label class="control-field control-field--color" for="color-filter">
                     <span>Цвет</span>
                     <select id="color-filter" name="color-filter">
                         <option value="">Любой цвет</option>
@@ -418,7 +404,7 @@
                             <!-- Календарь на 365 дней: круглый год. -->
                             <rect x="22" y="30" width="76" height="72" rx="11"></rect>
                             <path d="M22 51H98M41 21V38M79 21V38"></path>
-                            <text x="60" y="88" text-anchor="middle" font-size="29" font-family="Open Sans, Arial, sans-serif"
+                            <text x="60" y="88" text-anchor="middle" font-size="29" font-family="Manrope, Arial, sans-serif"
                                 font-weight="700" fill="currentColor" stroke="none">365</text>
                         </svg>
                     </div>
@@ -464,9 +450,9 @@
         </div>
     </div>
 
-    <!-- Подвал. Почта пока учебная — её нужно заменить на настоящую. -->
+    <!-- Подвал: отдельный широкий контейнер и крупные контактные данные. -->
     <footer class="site-footer" id="contacts">
-        <div class="page-shell footer-inner">
+        <div class="footer-inner">
             <div>
                 <p class="footer-brand">
                     <svg class="footer-flake" viewBox="-14 -14 28 28" aria-hidden="true" focusable="false">
@@ -479,12 +465,12 @@
                 </p>
             </div>
             <div class="footer-contacts">
-                <p class="footer-address">Адрес: г. Волгоград, ул. Краснополянская, 16</p>
+                <p class="footer-address">Адрес: г. Краснодар, ул. Восточный обход, д. 18, офис 23</p>
                 <p class="footer-order-note">
                     Заказать и уточнить наличие можно по телефону
-                    <a href="tel:+79880422572">+7 988 042-25-72</a>
+                    <a class="footer-phone" href="tel:+79608694707">+7 960 869-47-07</a>
                     или по почте
-                    <a href="mailto:v200485@yandex.ru">v200485@yandex.ru</a>.
+                    <a class="footer-email" href="mailto:v200485@yandex.ru">v200485@yandex.ru</a>.
                 </p>
             </div>
         </div>

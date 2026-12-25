@@ -1,10 +1,12 @@
-// Обновление остатков Rosa Santana (Волгоград) по каждому цветовому варианту.
+// Обновление остатков и итоговых цен Rosa Santana (Волгоград) по каждому цветовому варианту.
 // Запуск: node update-stock.mjs
 //
 // Скрипт читает products.js, открывает карточку каждого товара, разбирает вкладку
-// «Палитра» и записывает в stock.js отдельный остаток каждого offerId.
-// Цена, артикул и количество в products.js этот скрипт не меняет: там хранятся
-// исходные данные для первого показа, а свежие остатки на сайте берутся из stock.js.
+// «Палитра» и записывает в stock.js отдельный остаток каждого offerId, а также
+// итоговую цену по правилу: basePrice > 1100 → basePrice × 0,75, округление до 10 ₽.
+// Скидка всегда считается от basePrice из products.js, поэтому не суммируется
+// повторно. Цена, артикул и количество в products.js этот скрипт не переписывает:
+// витрина при открытии берёт свежие stock и price из stock.js.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -16,6 +18,58 @@ const productsFile = path.join(folder, "products.js");
 const stockFile = path.join(folder, "stock.js");
 const BASE = "https://volgograd.rosasantana.com";
 const CONCURRENCY = 6;
+
+// Единое правило цены витрины. basePrice — цена ДО скидки (уже с наценкой ×2),
+// price — итоговая цена для покупателя. Скидка считается только от basePrice,
+// поэтому повторный запуск не может применить 25% второй раз.
+export const PRICE_POLICY = Object.freeze({
+  threshold: 1100,
+  multiplier: 0.75,
+  rounding: 10,
+  discountPercent: 25
+});
+
+export function getFinalPrice(basePrice) {
+  const base = Number(basePrice);
+  if (!Number.isFinite(base) || base < 0) throw new Error("Некорректная базовая цена: " + basePrice);
+  if (base <= PRICE_POLICY.threshold) return base;
+  return Math.round((base * PRICE_POLICY.multiplier) / PRICE_POLICY.rounding) * PRICE_POLICY.rounding;
+}
+
+function getProductPriceInfo(product) {
+  const base = Number(product.basePrice);
+  if (!Number.isFinite(base) || base < 0) {
+    throw new Error("У товара " + product.sku + " нет basePrice. Он нужен, чтобы не применить скидку повторно.");
+  }
+  return { basePrice: base, price: getFinalPrice(base) };
+}
+
+function getVariantPriceInfo(product, variant) {
+  const productInfo = getProductPriceInfo(product);
+  if (variant.price === undefined && variant.basePrice === undefined) return productInfo;
+  const base = Number(variant.basePrice);
+  if (!Number.isFinite(base) || base < 0) {
+    throw new Error("У цвета " + variant.offerId + " товара " + product.sku + " нет basePrice для собственной цены.");
+  }
+  return { basePrice: base, price: getFinalPrice(base) };
+}
+
+export function checkPricePolicy(products) {
+  const warnings = [];
+  for (const product of products) {
+    const info = getProductPriceInfo(product);
+    if (Number(product.price) !== info.price) {
+      warnings.push(String(product.sku) + ": в products.js price=" + product.price + ", по правилу должно быть " + info.price + "; в stock.js записана итоговая цена " + info.price);
+    }
+    for (const variant of product.variants || []) {
+      const variantInfo = getVariantPriceInfo(product, variant);
+      if ((variant.price !== undefined || variant.basePrice !== undefined) && Number(variant.price) !== variantInfo.price) {
+        warnings.push(String(product.sku) + "/" + variant.offerId + ": цена цвета в products.js не совпадает с правилом; в stock.js записана итоговая " + variantInfo.price);
+      }
+    }
+  }
+  return warnings;
+}
 
 function sleep(ms) {
   return new Promise(function (resolve) { setTimeout(resolve, ms); });
@@ -178,9 +232,13 @@ export function buildStockSnapshot(products, sourceStocks, updatedAt) {
     const sourceVariants = sourceStocks.get(sku) || [];
     const sourceByOffer = new Map(sourceVariants.map(function (variant) { return [String(variant.offerId), variant]; }));
     const productVariants = Array.isArray(product.variants) ? product.variants : [];
+    const productPriceInfo = getProductPriceInfo(product);
 
     if (!productVariants.length) throw new Error("У товара " + sku + " нет массива variants");
     if (!sourceVariants.length) throw new Error("Для товара " + sku + " нет данных палитры");
+    if (Number(product.price) !== productPriceInfo.price) {
+      warnings.push(sku + ": цена в products.js не совпадает с правилом; в stock.js записана итоговая цена " + productPriceInfo.price);
+    }
 
     const entries = [];
     const knownOffers = new Set();
@@ -190,20 +248,24 @@ export function buildStockSnapshot(products, sourceStocks, updatedAt) {
       if (knownOffers.has(offerId)) throw new Error("Повторяется offerId " + offerId + " у товара " + sku);
       knownOffers.add(offerId);
       const fresh = sourceByOffer.get(offerId);
+      const variantPriceInfo = getVariantPriceInfo(product, variant);
+      if ((variant.price !== undefined || variant.basePrice !== undefined) && Number(variant.price) !== variantPriceInfo.price) {
+        warnings.push(sku + "/" + offerId + ": цена цвета в products.js не совпадает с правилом; в stock.js записана итоговая " + variantPriceInfo.price);
+      }
       if (!fresh) {
         // Цвета больше нет в палитре источника — показываем нулевой остаток,
         // чтобы старые данные не висели как доступные к заказу.
         warnings.push(sku + ": цвет " + variant.colorName + " (" + offerId + ") исчез с Rosa Santana — остаток 0");
-        entries.push({ offerId: offerId, colorName: variant.colorName || "", stock: 0 });
+        entries.push({ offerId: offerId, colorName: variant.colorName || "", stock: 0, price: variantPriceInfo.price });
       } else {
-        entries.push({ offerId: offerId, colorName: fresh.colorName || variant.colorName || "", stock: fresh.stock });
+        entries.push({ offerId: offerId, colorName: fresh.colorName || variant.colorName || "", stock: fresh.stock, price: variantPriceInfo.price });
       }
     }
 
     for (const fresh of sourceVariants) {
       if (!knownOffers.has(String(fresh.offerId))) {
         warnings.push(sku + ": на Rosa Santana появился новый цвет " + (fresh.colorName || "без названия") + " (" + fresh.offerId + ") — добавьте его в products.js");
-        entries.push({ offerId: String(fresh.offerId), colorName: fresh.colorName || "", stock: fresh.stock });
+        entries.push({ offerId: String(fresh.offerId), colorName: fresh.colorName || "", stock: fresh.stock, price: productPriceInfo.price });
       }
     }
 
@@ -223,12 +285,14 @@ export function buildStockSnapshot(products, sourceStocks, updatedAt) {
   };
 }
 
-// Текст stock.js. Каждый товар — массив цветов, в каждом цвете свой stock.
+// Текст stock.js. Каждый товар — массив цветов: у каждого свой stock и
+// итоговая цена price по правилу скидки (она не зависит от повторных запусков).
 export function renderStockFile(snapshot) {
   const lines = [
-    "// Снимок наличия в Волгограде по цветовым вариантам. Этот файл обновляет update-stock.mjs.",
-    "// catalog.js читает stockSnapshot.items[sku] и подставляет варианту с тем же offerId свежий stock.",
+    "// Снимок наличия и итоговых цен в Волгограде по цветовым вариантам. Этот файл обновляет update-stock.mjs.",
+    "// catalog.js читает stockSnapshot.items[sku] и подставляет варианту с тем же offerId свежие stock и price.",
     "// Общего числа на товар здесь нет: остаток хранится отдельно для каждого цвета.",
+    "// price уже окончательная: для basePrice > 1100 применена скидка 25% с округлением до 10 ₽.",
     "const stockSnapshot = {",
     "  updatedAt: " + JSON.stringify(snapshot.updatedAt) + ",",
     "  source: " + JSON.stringify(snapshot.source) + ",",
@@ -242,7 +306,8 @@ export function renderStockFile(snapshot) {
     for (const entry of entries) {
       lines.push("      { offerId: " + JSON.stringify(String(entry.offerId)) +
         ", colorName: " + JSON.stringify(String(entry.colorName)) +
-        ", stock: " + Number(entry.stock) + " },");
+        ", stock: " + Number(entry.stock) +
+        ", price: " + Number(entry.price) + " },");
     }
     lines.push("    ],");
   }
@@ -256,6 +321,9 @@ async function main() {
   if (products.some(function (product) { return !Array.isArray(product.variants); })) {
     throw new Error("products.js ещё не переведён на структуру variants");
   }
+  // Ранняя проверка: не тратим время на 619 запросов, если у товара не хватает
+  // basePrice для безопасного расчёта итоговой цены.
+  checkPricePolicy(products);
 
   const started = Date.now();
   console.log("Обновляю остатки Rosa Santana: товаров " + products.length + ", по каждому цвету отдельно.");
@@ -279,7 +347,7 @@ async function main() {
     }
   }
   console.log("Готово: " + products.length + " товаров, " + colorCount + " цветов, " +
-    positiveCount + " цветов с остатком. stock.js обновлён (" + now + ").");
+    positiveCount + " цветов с остатком. Остатки и итоговые цены записаны в stock.js (" + now + ").");
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
-import { parseLocalStock } from "./update-stock.mjs";
+import { parseLocalStock, getFinalPrice } from "./update-stock.mjs";
 
 const folder = path.dirname(fileURLToPath(import.meta.url));
 const productsFile = path.join(folder, "products.js");
@@ -128,7 +128,7 @@ function parseListingPage(html, categoryName) {
       sku: sku.trim(),
       name: name.trim(),
       basePrice: basePrice,
-      price: Math.round(basePrice * 2 * 100) / 100,
+      price: getFinalPrice(Math.round(basePrice * 2 * 100) / 100),
       category: categoryName,
       url: absoluteUrl(hrefMatch[1]),
       photo: image,

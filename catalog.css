@@ -9,8 +9,8 @@
   --accent: #ff8562;
   --accent-dark: #8e3e29;
   --line: rgba(52, 28, 22, 0.14);
-  --font-title: "Playfair Display", Georgia, serif;
-  --font-text: "Open Sans", Arial, sans-serif;
+  --font-title: "Cormorant Garamond", Georgia, serif;
+  --font-text: "Manrope", Arial, sans-serif;
   --shadow-card: 0 12px 28px rgba(105, 49, 25, 0.07);
 }
 
@@ -25,7 +25,10 @@ html {
 body {
   position: relative;
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMjQwIDI0MCI+PGRlZnM+PGcgaWQ9InMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I3NmQ2MyIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTAgLTEyVjEyTS0xMC40IC02TDEwLjQgNk0tMTAuNCA2TDEwLjQgLTYiLz48cGF0aCBkPSJNLTIuOCAtOC42TDAgLTExLjdMMi44IC04LjZNLTIuOCA4LjZMMCAxMS43TDIuOCA4LjZNLTguNCAtMy43TC0xMS43IDBMLTguNiAyLjhNOC40IC0zLjdMMTEuNyAwTDguNiAyLjgiLz48L2c+PC9kZWZzPjxnIG9wYWNpdHk9IjAuMyI+PHVzZSBocmVmPSIjcyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDIgMzgpIHNjYWxlKDEuMTUpIi8+PHVzZSBocmVmPSIjcyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTgwIDkyKSBzY2FsZSgwLjgpIi8+PHVzZSBocmVmPSIjcyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTYgMTc4KSBzY2FsZSgwLjY1KSIvPjwvZz48ZyBmaWxsPSIjZDU5NDg0IiBvcGFjaXR5PSIwLjIyIj48Y2lyY2xlIGN4PSIxMzIiIGN5PSIzOCIgcj0iMS44Ii8+PGNpcmNsZSBjeD0iMjIiIGN5PSIxNDYiIHI9IjEuNSIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjE4OCIgcj0iMS43Ii8+PGNpcmNsZSBjeD0iMTU4IiBjeT0iMjEyIiByPSIxLjMiLz48L2c+PC9zdmc+");
+  background-repeat: repeat;
+  background-size: 240px 240px;
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 16px;
@@ -2285,5 +2288,234 @@ body.lightbox-open {
   .control-stock,
   .catalog-reset {
     justify-self: start;
+  }
+}
+
+/* ---------- Фильтр цены и более компактный поиск ---------- */
+
+.catalog-controls {
+  grid-template-columns: 200px 110px 110px minmax(165px, 1fr) auto auto;
+  grid-template-areas: "search pmin pmax color stock reset";
+  column-gap: 16px;
+}
+
+.control-field--search {
+  grid-area: search;
+  width: 100%;
+  max-width: 200px;
+}
+
+.control-field--price-min {
+  grid-area: pmin;
+}
+
+.control-field--price-max {
+  grid-area: pmax;
+}
+
+.control-field--color {
+  grid-area: color;
+}
+
+.control-stock {
+  grid-area: stock;
+  justify-self: start;
+}
+
+.catalog-reset {
+  grid-area: reset;
+  justify-self: start;
+}
+
+.control-field--price-min input,
+.control-field--price-max input {
+  padding-inline: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1199px) {
+  .catalog-controls {
+    grid-template-columns: minmax(140px, 1.1fr) minmax(105px, 0.75fr) minmax(105px, 0.75fr) minmax(160px, 1.1fr);
+    grid-template-areas:
+      "search pmin pmax color"
+      "stock stock reset reset";
+  }
+}
+
+@media (max-width: 900px) {
+  .catalog-controls {
+    grid-template-columns: minmax(130px, 1fr) minmax(150px, 1.2fr);
+    grid-template-areas:
+      "search color"
+      "pmin pmax"
+      "stock reset";
+  }
+
+  .control-field--search {
+    max-width: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .catalog-controls {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "search"
+      "pmin"
+      "pmax"
+      "color"
+      "stock"
+      "reset";
+  }
+}
+
+/* ---------- Боковые полосы со снежинками и ёлками отключены ---------- */
+
+.side-decor,
+.side-promo {
+  display: none !important;
+}
+
+/* ---------- Широкий подвал с крупным шрифтом ---------- */
+
+.site-footer {
+  padding: 44px 0 48px;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 48px 72px;
+  width: min(calc(100% - 64px), 2840px);
+  margin: 0 auto;
+  font-size: 42px;
+  line-height: 1.45;
+}
+
+.footer-brand {
+  gap: 24px;
+  margin: 0 0 12px;
+  font-size: 78px;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.footer-flake {
+  width: 57px;
+  height: 57px;
+}
+
+.footer-about {
+  max-width: 1100px;
+  font-size: 39px;
+  line-height: 1.36;
+  overflow-wrap: anywhere;
+}
+
+.footer-contacts {
+  flex: 1 1 860px;
+  min-width: 0;
+  max-width: none;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 16px;
+  font-size: 42px;
+  line-height: 1.45;
+}
+
+.footer-address {
+  max-width: none;
+  font-size: 39px;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.footer-order-note {
+  max-width: none;
+  font-size: 42px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-wrap: pretty;
+}
+
+.footer-contacts a {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+@media (max-width: 1339px) {
+  .footer-inner,
+  .footer-contacts {
+    justify-content: flex-start;
+  }
+
+  .footer-contacts {
+    align-items: flex-start;
+  }
+
+  .footer-address,
+  .footer-order-note {
+    text-align: left;
+  }
+}
+
+@media (max-width: 620px) {
+  .site-footer {
+    padding: 36px 0 40px;
+  }
+
+  .footer-inner {
+    width: calc(100% - 32px);
+    gap: 28px;
+    font-size: 24px;
+  }
+
+  .footer-brand {
+    gap: 14px;
+    margin-bottom: 10px;
+    font-size: 44px;
+  }
+
+  .footer-flake {
+    width: 32px;
+    height: 32px;
+  }
+
+  .footer-about {
+    max-width: none;
+    font-size: 23px;
+    line-height: 1.5;
+  }
+
+  .footer-contacts {
+    flex-basis: 100%;
+    gap: 12px;
+    font-size: 24px;
+    line-height: 1.5;
+  }
+
+  .footer-address {
+    font-size: 23px;
+    line-height: 1.45;
+  }
+
+  .footer-order-note {
+    font-size: 24px;
+    line-height: 1.55;
+  }
+
+  .footer-contacts a {
+    font-size: 34px;
+    line-height: 1.35;
+    text-underline-offset: 4px;
   }
 }

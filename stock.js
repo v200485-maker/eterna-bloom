@@ -3,7 +3,7 @@
 // Общего числа на товар здесь нет: остаток хранится отдельно для каждого цвета.
 // price уже окончательная: для basePrice > 1100 применена скидка 25% с округлением до 10 ₽.
 const stockSnapshot = {
-  updatedAt: "2026-12-25T19:56:57Z",
+  updatedAt: "2026-12-26T00:54:07Z",
   source: "https://volgograd.rosasantana.com",
   totalTracked: 619,
   inStockCount: 592,

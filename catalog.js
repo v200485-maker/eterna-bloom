@@ -144,7 +144,7 @@ function renderStockStatus() {
     timeZone: "Europe/Moscow"
   }).format(date);
 
-  stockUpdated.textContent = "Наличие в Волгограде проверено: " + formatted + " (МСК)";
+  stockUpdated.textContent = "Наличие в Краснодаре проверено: " + formatted + " (МСК)";
 }
 
 function getBadgeClass(badge) {

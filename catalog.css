@@ -2589,3 +2589,26 @@ body.lightbox-open {
     scroll-margin-top: 170px;
   }
 }
+
+/* На телефоне подпись перед номером — отдельной строкой, номер не разрывается. */
+.footer-contacts .footer-phone {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 620px) {
+  .footer-phone-label {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .footer-contacts .footer-phone {
+    display: inline-block;
+  }
+}
+
+@media (max-width: 360px) {
+  .footer-phone-label {
+    font-size: 11px;
+  }
+}

@@ -3,8 +3,7 @@
 // Рабочий адрес формы Formspree. Письма приходят на почту аккаунта, под которым создана форма.
 const FORM_ENDPOINT = "https://formspree.io/f/myejlqqd";
 const CART_STORAGE_KEY = "eternaBloomCart";
-// Стоимость доставки и минимальная сумма товаров для оформления предварительной заявки.
-const DELIVERY_COST = 300;
+// Минимальная сумма товаров для оформления предварительной заявки.
 const MIN_ORDER_TOTAL = 2000;
 
 // Сколько карточек показывать на одной странице (16 или 32): 16 карточек
@@ -59,6 +58,7 @@ const cartClear = document.getElementById("cart-clear");
 const cartTotal = document.getElementById("cart-total");
 const cartGoodsTotal = document.getElementById("cart-goods-total");
 const cartDelivery = document.getElementById("cart-delivery");
+const cartDeliveryNote = document.getElementById("cart-delivery-note");
 const cartMinimum = document.getElementById("cart-minimum");
 const orderForm = document.getElementById("order-form");
 const orderPhone = document.getElementById("order-phone");
@@ -769,8 +769,9 @@ function getCartTotals() {
     result.goodsTotal += Number(item.price) * qty;
     return result;
   }, { qty: 0, goodsTotal: 0 });
-  totals.delivery = totals.qty > 0 ? DELIVERY_COST : 0;
-  totals.total = totals.goodsTotal + totals.delivery;
+  // Итоговая сумма в корзине — только стоимость товаров. Доставка оплачивается
+  // отдельно, её окончательная стоимость зависит от района и уточняется по телефону.
+  totals.total = totals.goodsTotal;
   return totals;
 }
 
@@ -780,12 +781,9 @@ function getMinimumOrderMessage(totals) {
   return "Минимальная сумма заказа — " + MIN_ORDER_TOTAL + " ₽. Добавьте ещё товаров на " + formatPrice(shortage);
 }
 
-// Подставляем значения из констант в подвал и подпись под кнопкой,
-// чтобы при изменении DELIVERY_COST или MIN_ORDER_TOTAL текст не расходился с расчётом.
+// Подставляем значение константы в подвал и подпись под кнопкой,
+// чтобы при изменении MIN_ORDER_TOTAL текст не расходился с расчётом.
 function syncBusinessRulesText() {
-  document.querySelectorAll("[data-delivery-cost]").forEach(function (element) {
-    element.textContent = String(DELIVERY_COST);
-  });
   document.querySelectorAll("[data-min-order]").forEach(function (element) {
     element.textContent = String(MIN_ORDER_TOTAL);
   });
@@ -859,7 +857,8 @@ function renderCart() {
   renderCartCounter();
   const empty = cartItems.length === 0;
   cartGoodsTotal.textContent = formatPrice(totals.goodsTotal);
-  cartDelivery.textContent = formatPrice(totals.delivery);
+  cartDelivery.textContent = empty ? "0 ₽" : "уточняется по телефону";
+  cartDeliveryNote.hidden = empty;
   cartTotal.textContent = formatPrice(totals.total);
   const minimumMessage = empty ? "" : getMinimumOrderMessage(totals);
   cartMinimum.textContent = minimumMessage;
@@ -1040,8 +1039,9 @@ function buildOrderText(phone, name, comment, address, totals) {
   lines.push(
     "",
     "Сумма товаров: " + formatPrice(totals.goodsTotal),
-    "Доставка: " + formatPrice(totals.delivery),
-    "Итого к оплате: " + formatPrice(totals.total),
+    "Доставка: уточняется по телефону; для дальних районов может быть выше",
+    "Итого за товары (без доставки): " + formatPrice(totals.total),
+    "Стоимость доставки в итоговую сумму не входит.",
     "Адрес доставки: " + address,
     "Телефон: " + phone,
     "Имя: " + (name || "не указано"),
@@ -1063,7 +1063,7 @@ function buildOrderPayload() {
     comment: comment || "Не указан",
     address: address,
     goodsTotal: totals.goodsTotal,
-    delivery: totals.delivery,
+    delivery: "уточняется по телефону; для дальних районов может быть выше",
     total: totals.total,
     items: cartItems.map(function (item) {
       return {

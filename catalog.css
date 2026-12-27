@@ -3108,15 +3108,6 @@ body.cart-open {
   outline-offset: 3px;
 }
 
-.form-honeypot {
-  position: absolute !important;
-  left: -9999px !important;
-  width: 1px !important;
-  height: 1px !important;
-  opacity: 0;
-  pointer-events: none;
-}
-
 .order-submit {
   width: 100%;
   margin-top: 5px;

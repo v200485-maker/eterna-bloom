@@ -249,12 +249,12 @@
         </svg>
         <div class="header-inner">
             <div class="header-left">
-                <div class="brand">
+                <a class="brand" href="index.html">
                     <svg class="brand-flake" viewBox="-14 -14 28 28" aria-hidden="true" focusable="false">
                         <use href="#snowflake"></use>
                     </svg>
                     Eterna Bloom
-                </div>
+                </a>
                 <div class="header-contacts" aria-label="Телефон и почта">
                     <div class="header-contacts__row">
                         <a class="header-phone" href="tel:+79608694707">+7 960 869-47-07</a>
@@ -324,7 +324,6 @@
                 Готовые ветки для букетов, новогодние ёлки и композиции в кашпо.
                 В каталоге только то, что есть в наличии в Волгограде.
             </p>
-            <p class="stock-updated" id="stock-updated"></p>
         </section>
 
         <!-- Поиск по артикулу, цвет, наличие и категории. -->
@@ -497,6 +496,7 @@
                     <div class="cart-items-column">
                         <div class="cart-items" id="cart-items"></div>
                         <button class="cart-clear" id="cart-clear" type="button">Очистить корзину</button>
+                        <p class="cart-minimum" id="cart-minimum" role="status" hidden></p>
                     </div>
                     <form class="order-form" id="order-form" novalidate>
                         <h3>Предварительная заявка</h3>
@@ -517,6 +517,13 @@
                             <textarea id="order-comment" name="comment" rows="3" maxlength="1500"
                                 placeholder="Пожелания к заявке"></textarea>
                         </div>
+                        <div class="form-field">
+                            <label for="order-address">Адрес доставки <span aria-hidden="true">*</span></label>
+                            <input id="order-address" name="address" type="text" autocomplete="street-address"
+                                maxlength="500" placeholder="Город, улица, дом, квартира" required
+                                aria-describedby="order-address-error">
+                            <p class="form-error" id="order-address-error" aria-live="polite"></p>
+                        </div>
                         <label class="form-consent" for="order-consent">
                             <input id="order-consent" name="consent" type="checkbox" required>
                             <span>Я даю согласие на обработку персональных данных и принимаю
@@ -527,14 +534,27 @@
                         <input class="form-honeypot" id="order-gotcha" name="_gotcha" type="text" tabindex="-1"
                             autocomplete="off" aria-hidden="true">
                         <button class="btn-order order-submit" id="order-submit" type="submit">Заказать</button>
-                        <p class="order-submit-note">Отправляя заявку, вы соглашаетесь на обработку персональных данных. Мы свяжемся с вами для подтверждения заказа.</p>
+                        <p class="order-submit-note">Только доставка. Мин. заказ <span data-min-order>3000</span> ₽.
+                            Отправляя заявку, вы соглашаетесь с
+                            <a href="agreement.html" target="_blank" rel="noopener">Пользовательским соглашением</a>
+                            и <a href="privacy.html" target="_blank" rel="noopener">Политикой конфиденциальности</a>.</p>
                     </form>
                 </div>
                 <p class="order-status" id="order-status" role="status" aria-live="polite"></p>
             </div>
             <footer class="cart-foot">
-                <span>Итого</span>
-                <strong id="cart-total">0 ₽</strong>
+                <div class="cart-total-row">
+                    <span>Сумма товаров</span>
+                    <span id="cart-goods-total">0 ₽</span>
+                </div>
+                <div class="cart-total-row">
+                    <span>Доставка</span>
+                    <span id="cart-delivery">0 ₽</span>
+                </div>
+                <div class="cart-total-row cart-total-row--grand">
+                    <span>Итого к оплате</span>
+                    <strong id="cart-total">0 ₽</strong>
+                </div>
             </footer>
         </section>
     </div>
@@ -563,6 +583,13 @@
                     <a class="footer-email" href="mailto:v200485@gmail.com">v200485@gmail.com</a>.
                 </p>
             </div>
+            <section class="footer-delivery" aria-labelledby="footer-delivery-title">
+                <h2 id="footer-delivery-title">Условия доставки</h2>
+                <p>Работаем только с доставкой по Волгограду. Самовывоза нет.</p>
+                <p>Минимальная сумма заказа — <span data-min-order>3000</span> ₽.</p>
+                <p>Доставка оплачивается отдельно (стоимость — <span data-delivery-cost>300</span> ₽ или согласуется при подтверждении).</p>
+            </section>
+            <p class="stock-updated" id="stock-updated"></p>
             <nav class="footer-legal" aria-label="Правовая информация">
                 <a href="privacy.html">Политика конфиденциальности</a>
                 <a href="agreement.html">Пользовательское соглашение</a>

@@ -4,6 +4,9 @@
 // Письма Formspree приходят на почту аккаунта, под которым создана форма.
 const FORM_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
 const CART_STORAGE_KEY = "eternaBloomCart";
+// Стоимость доставки и минимальная сумма товаров для оформления предварительной заявки.
+const DELIVERY_COST = 300;
+const MIN_ORDER_TOTAL = 3000;
 
 // Сколько карточек показывать на одной странице (16 или 32): 16 карточек
 // ровно заполняют четыре ряда по четыре карточки на компьютере.
@@ -55,15 +58,20 @@ const cartLayout = document.getElementById("cart-layout");
 const cartItemsContainer = document.getElementById("cart-items");
 const cartClear = document.getElementById("cart-clear");
 const cartTotal = document.getElementById("cart-total");
+const cartGoodsTotal = document.getElementById("cart-goods-total");
+const cartDelivery = document.getElementById("cart-delivery");
+const cartMinimum = document.getElementById("cart-minimum");
 const orderForm = document.getElementById("order-form");
 const orderPhone = document.getElementById("order-phone");
 const orderName = document.getElementById("order-name");
 const orderComment = document.getElementById("order-comment");
+const orderAddress = document.getElementById("order-address");
 const orderConsent = document.getElementById("order-consent");
 const orderGotcha = document.getElementById("order-gotcha");
 const orderSubmit = document.getElementById("order-submit");
 const orderStatus = document.getElementById("order-status");
 const orderPhoneError = document.getElementById("order-phone-error");
+const orderAddressError = document.getElementById("order-address-error");
 const orderConsentError = document.getElementById("order-consent-error");
 const cartToast = document.getElementById("cart-toast");
 
@@ -756,12 +764,32 @@ function normalizeCart(rawItems) {
 }
 
 function getCartTotals() {
-  return cartItems.reduce(function (totals, item) {
+  const totals = cartItems.reduce(function (result, item) {
     const qty = Math.max(0, Number(item.qty) || 0);
-    totals.qty += qty;
-    totals.amount += Number(item.price) * qty;
-    return totals;
-  }, { qty: 0, amount: 0 });
+    result.qty += qty;
+    result.goodsTotal += Number(item.price) * qty;
+    return result;
+  }, { qty: 0, goodsTotal: 0 });
+  totals.delivery = totals.qty > 0 ? DELIVERY_COST : 0;
+  totals.total = totals.goodsTotal + totals.delivery;
+  return totals;
+}
+
+function getMinimumOrderMessage(totals) {
+  if (cartItems.length === 0 || totals.goodsTotal >= MIN_ORDER_TOTAL) return "";
+  const shortage = MIN_ORDER_TOTAL - totals.goodsTotal;
+  return "Минимальная сумма заказа — " + MIN_ORDER_TOTAL + " ₽. Добавьте ещё товаров на " + formatPrice(shortage);
+}
+
+// Подставляем значения из констант в подвал и подпись под кнопкой,
+// чтобы при изменении DELIVERY_COST или MIN_ORDER_TOTAL текст не расходился с расчётом.
+function syncBusinessRulesText() {
+  document.querySelectorAll("[data-delivery-cost]").forEach(function (element) {
+    element.textContent = String(DELIVERY_COST);
+  });
+  document.querySelectorAll("[data-min-order]").forEach(function (element) {
+    element.textContent = String(MIN_ORDER_TOTAL);
+  });
 }
 
 function showCartToast(message) {
@@ -830,10 +858,16 @@ function renderCartItems() {
 function renderCart() {
   const totals = getCartTotals();
   renderCartCounter();
-  cartTotal.textContent = formatPrice(totals.amount);
   const empty = cartItems.length === 0;
+  cartGoodsTotal.textContent = formatPrice(totals.goodsTotal);
+  cartDelivery.textContent = formatPrice(totals.delivery);
+  cartTotal.textContent = formatPrice(totals.total);
+  const minimumMessage = empty ? "" : getMinimumOrderMessage(totals);
+  cartMinimum.textContent = minimumMessage;
+  cartMinimum.hidden = !minimumMessage;
   cartEmpty.hidden = !empty;
   cartLayout.hidden = empty;
+  orderSubmit.disabled = orderSubmitting || empty || totals.goodsTotal < MIN_ORDER_TOTAL;
   if (empty) cartItemsContainer.innerHTML = "";
   else renderCartItems();
 }
@@ -951,10 +985,13 @@ function isFormEndpointConfigured() {
 
 function clearOrderErrors() {
   orderPhoneError.textContent = "";
+  orderAddressError.textContent = "";
   orderConsentError.textContent = "";
   orderPhone.removeAttribute("aria-invalid");
+  orderAddress.removeAttribute("aria-invalid");
   orderConsent.removeAttribute("aria-invalid");
   orderPhone.closest(".form-field").classList.remove("has-error");
+  orderAddress.closest(".form-field").classList.remove("has-error");
   orderConsent.closest(".form-consent").classList.remove("has-error");
 }
 
@@ -979,6 +1016,10 @@ function validateOrderForm() {
     setOrderFieldError(orderPhone, orderPhoneError, "Укажите телефон, содержащий не менее 10 цифр.");
     firstInvalid = orderPhone;
   }
+  if (!orderAddress.value.trim()) {
+    setOrderFieldError(orderAddress, orderAddressError, "Укажите адрес доставки.");
+    if (!firstInvalid) firstInvalid = orderAddress;
+  }
   if (!orderConsent.checked) {
     setOrderFieldError(orderConsent, orderConsentError, "Необходимо согласие на обработку персональных данных.");
     if (!firstInvalid) firstInvalid = orderConsent;
@@ -986,7 +1027,7 @@ function validateOrderForm() {
   return firstInvalid;
 }
 
-function buildOrderText(phone, name, comment, total) {
+function buildOrderText(phone, name, comment, address, totals) {
   const lines = ["Предварительная заявка с сайта Eterna Bloom", "", "Состав предварительной заявки:"];
   cartItems.forEach(function (item, index) {
     lines.push(
@@ -1000,7 +1041,10 @@ function buildOrderText(phone, name, comment, total) {
   });
   lines.push(
     "",
-    "Итого: " + formatPrice(total),
+    "Сумма товаров: " + formatPrice(totals.goodsTotal),
+    "Доставка: " + formatPrice(totals.delivery),
+    "Итого к оплате: " + formatPrice(totals.total),
+    "Адрес доставки: " + address,
     "Телефон: " + phone,
     "Имя: " + (name || "не указано"),
     "Комментарий: " + (comment || "не указан")
@@ -1012,13 +1056,17 @@ function buildOrderPayload() {
   const phone = orderPhone.value.trim();
   const name = orderName.value.trim();
   const comment = orderComment.value.trim();
-  const total = getCartTotals().amount;
+  const address = orderAddress.value.trim();
+  const totals = getCartTotals();
   return {
     _subject: "Новая предварительная заявка с сайта Eterna Bloom",
     phone: phone,
     name: name || "Не указано",
     comment: comment || "Не указан",
-    total: total,
+    address: address,
+    goodsTotal: totals.goodsTotal,
+    delivery: totals.delivery,
+    total: totals.total,
     items: cartItems.map(function (item) {
       return {
         sku: item.sku,
@@ -1029,7 +1077,7 @@ function buildOrderPayload() {
         lineTotal: item.price * item.qty
       };
     }),
-    order: buildOrderText(phone, name, comment, total),
+    order: buildOrderText(phone, name, comment, address, totals),
     _gotcha: orderGotcha ? orderGotcha.value : ""
   };
 }
@@ -1038,6 +1086,12 @@ async function submitOrderForm() {
   if (orderSubmitting) return;
   if (cartItems.length === 0) {
     setOrderStatus("Корзина пуста", "error");
+    return;
+  }
+  const totals = getCartTotals();
+  if (totals.goodsTotal < MIN_ORDER_TOTAL) {
+    setOrderStatus(getMinimumOrderMessage(totals), "error");
+    renderCart();
     return;
   }
   const firstInvalid = validateOrderForm();
@@ -1053,6 +1107,7 @@ async function submitOrderForm() {
 
   orderSubmitting = true;
   orderSubmit.disabled = true;
+  orderSubmit.classList.add("is-sending");
   orderSubmit.textContent = "Отправляем заявку…";
   setOrderStatus("Отправляем заявку…", "pending");
   try {
@@ -1077,8 +1132,9 @@ async function submitOrderForm() {
     setOrderStatus("Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз или свяжитесь с нами по телефону.", "error");
   } finally {
     orderSubmitting = false;
-    orderSubmit.disabled = false;
+    orderSubmit.classList.remove("is-sending");
     orderSubmit.textContent = "Заказать";
+    renderCart();
   }
 }
 
@@ -1229,6 +1285,9 @@ orderForm.addEventListener("submit", function (event) {
 orderPhone.addEventListener("input", function () {
   if (orderPhoneError.textContent) setOrderFieldError(orderPhone, orderPhoneError, "");
 });
+orderAddress.addEventListener("input", function () {
+  if (orderAddressError.textContent) setOrderFieldError(orderAddress, orderAddressError, "");
+});
 orderConsent.addEventListener("change", function () {
   if (orderConsentError.textContent) setOrderFieldError(orderConsent, orderConsentError, "");
 });
@@ -1256,6 +1315,7 @@ document.addEventListener("keydown", function (event) {
 });
 
 // Запуск каталога после загрузки страницы.
+syncBusinessRulesText();
 applyStockSnapshot();
 loadCartFromStorage();
 renderStockStatus();

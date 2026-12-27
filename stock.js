@@ -3,7 +3,7 @@
 // Общего числа на товар здесь нет: остаток хранится отдельно для каждого цвета.
 // price уже окончательная: для basePrice > 1100 применена скидка 25% с округлением до 10 ₽.
 const stockSnapshot = {
-  updatedAt: "2026-12-26T00:54:07Z",
+  updatedAt: "2026-12-27T00:51:29Z",
   source: "https://volgograd.rosasantana.com",
   totalTracked: 619,
   inStockCount: 592,
@@ -19,7 +19,7 @@ const stockSnapshot = {
       { offerId: "105729", colorName: "красный", stock: 53, price: 510 },
       { offerId: "105728", colorName: "желтый", stock: 120, price: 510 },
       { offerId: "105732", colorName: "малиновый", stock: 87, price: 510 },
-      { offerId: "105734", colorName: "сиреневый", stock: 90, price: 510 },
+      { offerId: "105734", colorName: "сиреневый", stock: 89, price: 510 },
       { offerId: "105731", colorName: "лимонный", stock: 44, price: 510 },
       { offerId: "105733", colorName: "персиковый", stock: 85, price: 510 },
       { offerId: "105730", colorName: "кремовый", stock: 29, price: 510 },
@@ -596,7 +596,7 @@ const stockSnapshot = {
       { offerId: "117605", colorName: "микс", stock: 181, price: 228 },
     ],
     "141.2661": [
-      { offerId: "130906", colorName: "красный", stock: 4, price: 560 },
+      { offerId: "130906", colorName: "красный", stock: 2, price: 560 },
       { offerId: "116859", colorName: "персиковый", stock: 15, price: 560 },
       { offerId: "129383", colorName: "голубой", stock: 6, price: 560 },
       { offerId: "130151", colorName: "кремовый", stock: 11, price: 560 },
@@ -1282,7 +1282,7 @@ const stockSnapshot = {
       { offerId: "110455", colorName: "желтый", stock: 8, price: 222 },
     ],
     "153.540": [
-      { offerId: "137290", colorName: "золото", stock: 32, price: 166 },
+      { offerId: "137290", colorName: "золото", stock: 31, price: 166 },
       { offerId: "137289", colorName: "серебро", stock: 49, price: 166 },
     ],
     "142.9": [
@@ -1393,8 +1393,8 @@ const stockSnapshot = {
       { offerId: "107665", colorName: "нежно-розовый", stock: 10, price: 160 },
     ],
     "141.2636": [
-      { offerId: "126764", colorName: "красный", stock: 8, price: 152 },
-      { offerId: "107658", colorName: "белый", stock: 2, price: 152 },
+      { offerId: "126764", colorName: "красный", stock: 6, price: 152 },
+      { offerId: "107658", colorName: "белый", stock: 0, price: 152 },
       { offerId: "135080", colorName: "желтый", stock: 6, price: 152 },
       { offerId: "129363", colorName: "голубой", stock: 8, price: 152 },
       { offerId: "107659", colorName: "розовый комбинированный", stock: 8, price: 152 },
@@ -1835,7 +1835,7 @@ const stockSnapshot = {
       { offerId: "129980", colorName: "оранжевый", stock: 10, price: 230 },
     ],
     "141.1992": [
-      { offerId: "107008", colorName: "красный", stock: 2, price: 132 },
+      { offerId: "107008", colorName: "красный", stock: 0, price: 132 },
       { offerId: "107007", colorName: "белый", stock: 0, price: 132 },
       { offerId: "107009", colorName: "малиновый", stock: 2, price: 132 },
       { offerId: "107010", colorName: "розовый", stock: 6, price: 132 },
@@ -3261,7 +3261,7 @@ const stockSnapshot = {
       { offerId: "172416", colorName: "патина", stock: 4, price: 1160 },
     ],
     "163.100": [
-      { offerId: "162341", colorName: "патина", stock: 2, price: 3000 },
+      { offerId: "162341", colorName: "патина", stock: 1, price: 3000 },
     ],
     "163.98": [
       { offerId: "150877", colorName: "заснеженная", stock: 3, price: 1950 },
@@ -3368,7 +3368,7 @@ const stockSnapshot = {
       { offerId: "109975", colorName: "без расцветки", stock: 1, price: 500 },
     ],
     "173.102": [
-      { offerId: "109969", colorName: "зеленый", stock: 17, price: 1000 },
+      { offerId: "109969", colorName: "зеленый", stock: 13, price: 1000 },
     ],
     "163.14": [
       { offerId: "109935", colorName: "заснеженная", stock: 1, price: 1500 },

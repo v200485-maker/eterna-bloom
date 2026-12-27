@@ -1,8 +1,7 @@
 "use strict";
 
-// Сюда вставьте адрес формы Formspree вида https://formspree.io/f/ваш_ID.
-// Письма Formspree приходят на почту аккаунта, под которым создана форма.
-const FORM_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+// Рабочий адрес формы Formspree. Письма приходят на почту аккаунта, под которым создана форма.
+const FORM_ENDPOINT = "https://formspree.io/f/myejlqqd";
 const CART_STORAGE_KEY = "eternaBloomCart";
 // Стоимость доставки и минимальная сумма товаров для оформления предварительной заявки.
 const DELIVERY_COST = 300;
@@ -979,8 +978,7 @@ function handleCartAction(button) {
 // ---------- Форма предварительной заявки и отправка через Formspree ----------
 
 function isFormEndpointConfigured() {
-  return /^https:\/\/formspree\.io\/f\/[A-Za-z0-9_-]+$/.test(FORM_ENDPOINT) &&
-    FORM_ENDPOINT !== "https://formspree.io/f/YOUR_FORM_ID";
+  return /^https:\/\/formspree\.io\/f\/[A-Za-z0-9_-]+$/.test(FORM_ENDPOINT);
 }
 
 function clearOrderErrors() {

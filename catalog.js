@@ -1,5 +1,10 @@
 "use strict";
 
+// Сюда вставьте адрес формы Formspree вида https://formspree.io/f/ваш_ID.
+// Письма Formspree приходят на почту аккаунта, под которым создана форма.
+const FORM_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+const CART_STORAGE_KEY = "eternaBloomCart";
+
 // Сколько карточек показывать на одной странице (16 или 32): 16 карточек
 // ровно заполняют четыре ряда по четыре карточки на компьютере.
 const DEFAULT_PAGE_SIZE = 16;
@@ -40,6 +45,28 @@ const lightboxPrev = document.getElementById("lightbox-prev");
 const lightboxNext = document.getElementById("lightbox-next");
 const lightboxNav = document.getElementById("lightbox-nav");
 
+// Ссылки на корзину, её счётчик и форму заказа.
+const cartOpenButton = document.getElementById("cart-open");
+const cartCount = document.getElementById("cart-count");
+const cartModal = document.getElementById("cart-modal");
+const cartClose = document.getElementById("cart-close");
+const cartEmpty = document.getElementById("cart-empty");
+const cartLayout = document.getElementById("cart-layout");
+const cartItemsContainer = document.getElementById("cart-items");
+const cartClear = document.getElementById("cart-clear");
+const cartTotal = document.getElementById("cart-total");
+const orderForm = document.getElementById("order-form");
+const orderPhone = document.getElementById("order-phone");
+const orderName = document.getElementById("order-name");
+const orderComment = document.getElementById("order-comment");
+const orderConsent = document.getElementById("order-consent");
+const orderGotcha = document.getElementById("order-gotcha");
+const orderSubmit = document.getElementById("order-submit");
+const orderStatus = document.getElementById("order-status");
+const orderPhoneError = document.getElementById("order-phone-error");
+const orderConsentError = document.getElementById("order-consent-error");
+const cartToast = document.getElementById("cart-toast");
+
 // Номер открытой страницы. При изменении фильтров возвращаем его к первой странице.
 let currentPage = 1;
 
@@ -47,6 +74,10 @@ let currentPage = 1;
 let filteredProducts = [];
 let lightboxIndex = -1;
 let lastFocusedElement = null;
+let lastCartFocusedElement = null;
+let cartItems = [];
+let cartToastTimer = null;
+let orderSubmitting = false;
 
 // Состояние поиска и фильтров. По умолчанию, как и раньше, показываем товары,
 // у которых есть хотя бы один цвет в наличии.
@@ -144,18 +175,13 @@ function renderStockStatus() {
     timeZone: "Europe/Moscow"
   }).format(date);
 
-  stockUpdated.textContent = "Наличие в Краснодаре проверено: " + formatted + " (МСК)";
+  stockUpdated.textContent = "Наличие в Волгограде проверено: " + formatted + " (МСК)";
 }
 
 function getBadgeClass(badge) {
   if (badge === "Новинка") return "badge--new";
   if (badge === "Акция") return "badge--sale";
   return "badge--hit";
-}
-
-function getOrderLink(product) {
-  // Кнопка «Заказать» ведёт к телефону и почте в подвале страницы.
-  return "#contacts";
 }
 
 // Цена и артикул могут быть как у товара, так и у отдельного цвета. Если у
@@ -231,7 +257,9 @@ function createColorDots(product, activeOfferId) {
 
 function createOrderControl(product, variant) {
   if (isVariantInStock(variant)) {
-    return '<a class="btn-order" href="' + getOrderLink(product) + '">Заказать</a>';
+    return '<button class="btn-order btn-add-to-cart" type="button" data-add-sku="' + escapeHTML(product.sku) +
+      '" data-add-offer="' + escapeHTML(variant.offerId) + '" aria-label="Добавить в корзину: ' +
+      escapeHTML(product.name + ", " + variant.colorName) + '">В корзину</button>';
   }
   return '<button class="btn-order btn-order--unavailable" type="button" disabled>Нет в наличии</button>';
 }
@@ -587,11 +615,18 @@ function renderLightbox() {
   // Стрелки теперь листают цвета одного товара; если цвет один — прячем их.
   lightboxNav.hidden = product.variants.length <= 1;
 
-  // Если выбранного цвета нет в наличии, вместо ссылки показываем
+  // Если выбранного цвета нет в наличии, вместо кнопки корзины показываем
   // заблокированную кнопку «Нет в наличии».
   lightboxOrder.hidden = !inStock;
   lightboxOrderUnavailable.hidden = inStock;
-  if (inStock) lightboxOrder.setAttribute("href", getOrderLink(product));
+  if (inStock) {
+    lightboxOrder.setAttribute("data-add-sku", product.sku);
+    lightboxOrder.setAttribute("data-add-offer", variant.offerId);
+    lightboxOrder.setAttribute("aria-label", "Добавить в корзину: " + product.name + ", " + variant.colorName);
+  } else {
+    lightboxOrder.removeAttribute("data-add-sku");
+    lightboxOrder.removeAttribute("data-add-offer");
+  }
 }
 
 function openLightbox(sku, trigger) {
@@ -631,6 +666,420 @@ function showLightboxColorByOffset(offset) {
   const nextVariant = product.variants[nextIndex];
   selectedVariantOffers.set(product.sku, String(nextVariant.offerId));
   renderLightbox();
+}
+
+// ---------- Корзина: localStorage, количество и лимиты остатка ----------
+
+function getCartKey(sku, offerId) {
+  return String(sku) + "::" + String(offerId);
+}
+
+function findCatalogVariant(sku, offerId) {
+  const product = products.find(function (item) {
+    return String(item.sku) === String(sku);
+  });
+  if (!product) return null;
+  const variant = product.variants.find(function (item) {
+    return String(item.offerId) === String(offerId);
+  });
+  return variant ? { product: product, variant: variant } : null;
+}
+
+function getVariantStock(variant) {
+  return Math.max(0, Math.floor(Number(variant.stock) || 0));
+}
+
+function makeCartItem(product, variant, qty) {
+  return {
+    sku: String(product.sku),
+    offerId: String(variant.offerId),
+    name: String(product.name),
+    colorName: String(variant.colorName),
+    colorHex: String(variant.colorHex || DEFAULT_COLOR),
+    img: String(variant.img),
+    price: Number(getVariantPrice(product, variant)),
+    qty: Math.max(1, Math.floor(Number(qty) || 1))
+  };
+}
+
+function readCartStorage() {
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveCart() {
+  const stored = cartItems.map(function (item) {
+    return {
+      sku: item.sku,
+      offerId: item.offerId,
+      name: item.name,
+      colorName: item.colorName,
+      colorHex: item.colorHex,
+      img: item.img,
+      price: item.price,
+      qty: item.qty
+    };
+  });
+  try {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(stored));
+  } catch (error) {
+    // Если браузер запретил localStorage, корзина продолжит работать в памяти до перезагрузки.
+  }
+}
+
+// Приводим сохранённые позиции к актуальному каталогу: цена, название и фото
+// берутся из текущих данных, количество ограничивается остатком цвета.
+function normalizeCart(rawItems) {
+  const merged = new Map();
+  (Array.isArray(rawItems) ? rawItems : []).forEach(function (raw) {
+    if (!raw || typeof raw !== "object") return;
+    const found = findCatalogVariant(raw.sku, raw.offerId);
+    if (!found) return;
+    const stock = getVariantStock(found.variant);
+    if (stock <= 0) return;
+    const key = getCartKey(found.product.sku, found.variant.offerId);
+    const requested = Math.min(stock, Math.max(1, Math.floor(Number(raw.qty) || 1)));
+    const existing = merged.get(key);
+    if (existing) {
+      existing.qty = Math.min(stock, existing.qty + requested);
+      return;
+    }
+    merged.set(key, makeCartItem(found.product, found.variant, requested));
+  });
+  return Array.from(merged.values());
+}
+
+function getCartTotals() {
+  return cartItems.reduce(function (totals, item) {
+    const qty = Math.max(0, Number(item.qty) || 0);
+    totals.qty += qty;
+    totals.amount += Number(item.price) * qty;
+    return totals;
+  }, { qty: 0, amount: 0 });
+}
+
+function showCartToast(message) {
+  if (cartToastTimer) window.clearTimeout(cartToastTimer);
+  cartToast.textContent = message;
+  cartToast.hidden = false;
+  cartToastTimer = window.setTimeout(function () {
+    cartToast.hidden = true;
+    cartToast.textContent = "";
+  }, 2800);
+}
+
+function setOrderStatus(message, type) {
+  orderStatus.textContent = message || "";
+  orderStatus.className = "order-status" + (type ? " is-" + type : "");
+}
+
+function renderCartCounter() {
+  const totalQty = getCartTotals().qty;
+  cartCount.textContent = String(totalQty);
+  cartCount.classList.toggle("is-empty", totalQty === 0);
+  cartOpenButton.setAttribute("aria-label", "Открыть корзину, товаров: " + totalQty);
+}
+
+function renderCartItems() {
+  cartItemsContainer.innerHTML = cartItems.map(function (item) {
+    const found = findCatalogVariant(item.sku, item.offerId);
+    const stock = found ? getVariantStock(found.variant) : 0;
+    const key = getCartKey(item.sku, item.offerId);
+    const lineTotal = Number(item.price) * Number(item.qty);
+    const minusDisabled = Number(item.qty) <= 1 ? " disabled" : "";
+    const plusDisabled = Number(item.qty) >= stock ? " disabled" : "";
+    const placeholder = item.img === "images/color-photo-pending.svg" ? " is-photo-placeholder" : "";
+    return [
+      '<article class="cart-item" data-cart-key="' + escapeHTML(key) + '">',
+      '  <div class="cart-item__media">',
+      '    <img class="cart-item__image' + placeholder + '" src="' + escapeHTML(item.img) + '" alt="' +
+        escapeHTML(item.name + " — " + item.colorName) + '" width="120" height="96">',
+      "  </div>",
+      '  <div class="cart-item__info">',
+      '    <h3 class="cart-item__name">' + escapeHTML(item.name) + "</h3>",
+      '    <p class="cart-item__color"><span class="cart-color-dot" style="background: ' +
+        escapeHTML(item.colorHex) + ';"></span>' + escapeHTML(item.colorName) + "</p>",
+      '    <p class="cart-item__price">Цена за шт.: <strong>' + formatPrice(item.price) + "</strong></p>",
+      '    <p class="cart-item__stock">В наличии ' + stock + " шт.</p>",
+      '    <p class="cart-item__line">Сумма: <strong>' + formatPrice(lineTotal) + "</strong></p>",
+      "  </div>",
+      '  <div class="cart-item__controls">',
+      '    <div class="cart-qty" role="group" aria-label="Количество: ' + escapeHTML(item.name + ", " + item.colorName) + '">',
+      '      <button class="cart-qty__button" type="button" data-cart-action="minus" aria-label="Уменьшить количество"' +
+        minusDisabled + ">−</button>",
+      '      <input class="cart-qty__input" type="number" inputmode="numeric" min="1" max="' + stock +
+        '" step="1" value="' + Number(item.qty) + '" aria-label="Количество: ' +
+        escapeHTML(item.name + ", " + item.colorName) + '">',
+      '      <button class="cart-qty__button" type="button" data-cart-action="plus" aria-label="Увеличить количество"' +
+        plusDisabled + ">+</button>",
+      "    </div>",
+      '    <button class="cart-item__remove" type="button" data-cart-action="remove" aria-label="Удалить позицию: ' +
+        escapeHTML(item.name + ", " + item.colorName) + '">×</button>',
+      "  </div>",
+      "</article>"
+    ].join("\n");
+  }).join("\n");
+}
+
+function renderCart() {
+  const totals = getCartTotals();
+  renderCartCounter();
+  cartTotal.textContent = formatPrice(totals.amount);
+  const empty = cartItems.length === 0;
+  cartEmpty.hidden = !empty;
+  cartLayout.hidden = empty;
+  if (empty) cartItemsContainer.innerHTML = "";
+  else renderCartItems();
+}
+
+function loadCartFromStorage() {
+  cartItems = normalizeCart(readCartStorage());
+  saveCart();
+  renderCart();
+}
+
+function openCart() {
+  lastCartFocusedElement = document.activeElement;
+  renderCart();
+  cartModal.hidden = false;
+  document.body.classList.add("cart-open");
+  cartClose.focus();
+}
+
+function closeCart() {
+  if (cartModal.hidden) return;
+  cartModal.hidden = true;
+  document.body.classList.remove("cart-open");
+  if (lastCartFocusedElement && document.body.contains(lastCartFocusedElement)) {
+    lastCartFocusedElement.focus();
+  }
+}
+
+function addToCart(sku, offerId) {
+  const found = findCatalogVariant(sku, offerId);
+  if (!found) return;
+  const stock = getVariantStock(found.variant);
+  if (stock <= 0) {
+    showCartToast("Нет в наличии");
+    return;
+  }
+  const key = getCartKey(found.product.sku, found.variant.offerId);
+  const existing = cartItems.find(function (item) { return getCartKey(item.sku, item.offerId) === key; });
+  if (existing) {
+    if (existing.qty >= stock) {
+      showCartToast("В наличии " + stock + " шт.");
+      renderCart();
+      return;
+    }
+    existing.qty += 1;
+    Object.assign(existing, makeCartItem(found.product, found.variant, existing.qty));
+  } else {
+    cartItems.push(makeCartItem(found.product, found.variant, 1));
+  }
+  setOrderStatus("", "");
+  saveCart();
+  renderCart();
+  showCartToast("Добавлено в корзину: " + found.variant.colorName);
+}
+
+function getCartItemByElement(element) {
+  const host = element.closest(".cart-item");
+  if (!host) return null;
+  const key = host.getAttribute("data-cart-key");
+  return cartItems.find(function (item) { return getCartKey(item.sku, item.offerId) === key; }) || null;
+}
+
+function setCartItemQty(item, requestedQty) {
+  const found = findCatalogVariant(item.sku, item.offerId);
+  if (!found) return;
+  const stock = getVariantStock(found.variant);
+  if (stock <= 0) {
+    cartItems = cartItems.filter(function (entry) { return entry !== item; });
+    saveCart();
+    renderCart();
+    return;
+  }
+  let qty = Math.floor(Number(requestedQty));
+  if (!Number.isFinite(qty) || qty < 1) qty = 1;
+  if (qty > stock) {
+    qty = stock;
+    showCartToast("В наличии " + stock + " шт.");
+  }
+  item.qty = Math.min(stock, qty);
+  Object.assign(item, makeCartItem(found.product, found.variant, item.qty));
+  setOrderStatus("", "");
+  saveCart();
+  renderCart();
+}
+
+function removeCartItem(item) {
+  cartItems = cartItems.filter(function (entry) { return entry !== item; });
+  setOrderStatus("", "");
+  saveCart();
+  renderCart();
+  showCartToast("Товар удалён из корзины");
+}
+
+function handleCartAction(button) {
+  const item = getCartItemByElement(button);
+  if (!item) return;
+  const action = button.getAttribute("data-cart-action");
+  if (action === "remove") {
+    removeCartItem(item);
+  } else if (action === "minus") {
+    if (item.qty > 1) setCartItemQty(item, item.qty - 1);
+  } else if (action === "plus") {
+    const found = findCatalogVariant(item.sku, item.offerId);
+    const stock = found ? getVariantStock(found.variant) : 0;
+    if (item.qty < stock) setCartItemQty(item, item.qty + 1);
+    else showCartToast("В наличии " + stock + " шт.");
+  }
+}
+
+// ---------- Форма предварительной заявки и отправка через Formspree ----------
+
+function isFormEndpointConfigured() {
+  return /^https:\/\/formspree\.io\/f\/[A-Za-z0-9_-]+$/.test(FORM_ENDPOINT) &&
+    FORM_ENDPOINT !== "https://formspree.io/f/YOUR_FORM_ID";
+}
+
+function clearOrderErrors() {
+  orderPhoneError.textContent = "";
+  orderConsentError.textContent = "";
+  orderPhone.removeAttribute("aria-invalid");
+  orderConsent.removeAttribute("aria-invalid");
+  orderPhone.closest(".form-field").classList.remove("has-error");
+  orderConsent.closest(".form-consent").classList.remove("has-error");
+}
+
+function setOrderFieldError(field, errorElement, message) {
+  errorElement.textContent = message || "";
+  if (message) {
+    field.setAttribute("aria-invalid", "true");
+    const host = field.closest(".form-field, .form-consent");
+    if (host) host.classList.add("has-error");
+  } else {
+    field.removeAttribute("aria-invalid");
+    const host = field.closest(".form-field, .form-consent");
+    if (host) host.classList.remove("has-error");
+  }
+}
+
+function validateOrderForm() {
+  clearOrderErrors();
+  let firstInvalid = null;
+  const digits = orderPhone.value.replace(/\D/g, "");
+  if (digits.length < 10) {
+    setOrderFieldError(orderPhone, orderPhoneError, "Укажите телефон, содержащий не менее 10 цифр.");
+    firstInvalid = orderPhone;
+  }
+  if (!orderConsent.checked) {
+    setOrderFieldError(orderConsent, orderConsentError, "Необходимо согласие на обработку персональных данных.");
+    if (!firstInvalid) firstInvalid = orderConsent;
+  }
+  return firstInvalid;
+}
+
+function buildOrderText(phone, name, comment, total) {
+  const lines = ["Предварительная заявка с сайта Eterna Bloom", "", "Состав предварительной заявки:"];
+  cartItems.forEach(function (item, index) {
+    lines.push(
+      (index + 1) + ". " + item.name,
+      "   Артикул: " + item.sku,
+      "   Цвет: " + item.colorName,
+      "   Количество: " + item.qty + " шт.",
+      "   Цена за шт.: " + formatPrice(item.price),
+      "   Сумма: " + formatPrice(item.price * item.qty)
+    );
+  });
+  lines.push(
+    "",
+    "Итого: " + formatPrice(total),
+    "Телефон: " + phone,
+    "Имя: " + (name || "не указано"),
+    "Комментарий: " + (comment || "не указан")
+  );
+  return lines.join("\n");
+}
+
+function buildOrderPayload() {
+  const phone = orderPhone.value.trim();
+  const name = orderName.value.trim();
+  const comment = orderComment.value.trim();
+  const total = getCartTotals().amount;
+  return {
+    _subject: "Новая предварительная заявка с сайта Eterna Bloom",
+    phone: phone,
+    name: name || "Не указано",
+    comment: comment || "Не указан",
+    total: total,
+    items: cartItems.map(function (item) {
+      return {
+        sku: item.sku,
+        name: item.name,
+        colorName: item.colorName,
+        qty: item.qty,
+        price: item.price,
+        lineTotal: item.price * item.qty
+      };
+    }),
+    order: buildOrderText(phone, name, comment, total),
+    _gotcha: orderGotcha ? orderGotcha.value : ""
+  };
+}
+
+async function submitOrderForm() {
+  if (orderSubmitting) return;
+  if (cartItems.length === 0) {
+    setOrderStatus("Корзина пуста", "error");
+    return;
+  }
+  const firstInvalid = validateOrderForm();
+  if (firstInvalid) {
+    setOrderStatus("Проверьте обязательные поля формы.", "error");
+    firstInvalid.focus();
+    return;
+  }
+  if (!isFormEndpointConfigured()) {
+    setOrderStatus("Форма заявки ещё не подключена. Вставьте адрес формы Formspree в константу FORM_ENDPOINT.", "error");
+    return;
+  }
+
+  orderSubmitting = true;
+  orderSubmit.disabled = true;
+  orderSubmit.textContent = "Отправляем заявку…";
+  setOrderStatus("Отправляем заявку…", "pending");
+  try {
+    const response = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(buildOrderPayload())
+    });
+    let result = null;
+    try { result = await response.json(); } catch (error) { result = null; }
+    if (!response.ok) {
+      const detail = result && Array.isArray(result.errors) ? result.errors.map(function (item) { return item.message; }).join("; ") : "";
+      throw new Error(detail || "HTTP " + response.status);
+    }
+    cartItems = [];
+    saveCart();
+    orderForm.reset();
+    clearOrderErrors();
+    renderCart();
+    setOrderStatus("Заявка отправлена! Мы свяжемся с вами для подтверждения заказа.", "success");
+  } catch (error) {
+    setOrderStatus("Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз или свяжитесь с нами по телефону.", "error");
+  } finally {
+    orderSubmitting = false;
+    orderSubmit.disabled = false;
+    orderSubmit.textContent = "Заказать";
+  }
 }
 
 // «Сбросить фильтры» возвращает категории, поиск, цену, цвет и наличие к
@@ -725,6 +1174,12 @@ productGrid.addEventListener("click", function (event) {
     return;
   }
 
+  const addButton = event.target.closest("[data-add-sku]");
+  if (addButton) {
+    addToCart(addButton.getAttribute("data-add-sku"), addButton.getAttribute("data-add-offer"));
+    return;
+  }
+
   const photoButton = event.target.closest("[data-lightbox-sku]");
   if (photoButton) openLightbox(photoButton.getAttribute("data-lightbox-sku"), photoButton);
 });
@@ -740,7 +1195,53 @@ document.querySelector("[data-lightbox-close]").addEventListener("click", closeL
 lightboxPrev.addEventListener("click", function () { showLightboxColorByOffset(-1); });
 lightboxNext.addEventListener("click", function () { showLightboxColorByOffset(1); });
 lightboxOrder.addEventListener("click", function () {
-  if (!lightbox.hidden && !lightboxOrder.hidden) closeLightbox();
+  if (lightbox.hidden || lightboxOrder.hidden) return;
+  const sku = lightboxOrder.getAttribute("data-add-sku");
+  const offerId = lightboxOrder.getAttribute("data-add-offer");
+  if (sku && offerId) addToCart(sku, offerId);
+});
+
+// Открытие, закрытие и изменения в корзине.
+cartOpenButton.addEventListener("click", openCart);
+cartClose.addEventListener("click", closeCart);
+document.querySelector("[data-cart-close]").addEventListener("click", closeCart);
+cartClear.addEventListener("click", function () {
+  if (cartItems.length === 0) return;
+  cartItems = [];
+  setOrderStatus("", "");
+  saveCart();
+  renderCart();
+  showCartToast("Корзина очищена");
+});
+cartItemsContainer.addEventListener("click", function (event) {
+  const actionButton = event.target.closest("[data-cart-action]");
+  if (actionButton) handleCartAction(actionButton);
+});
+cartItemsContainer.addEventListener("change", function (event) {
+  if (!event.target.classList.contains("cart-qty__input")) return;
+  const item = getCartItemByElement(event.target);
+  if (item) setCartItemQty(item, event.target.value);
+});
+orderForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  submitOrderForm();
+});
+orderPhone.addEventListener("input", function () {
+  if (orderPhoneError.textContent) setOrderFieldError(orderPhone, orderPhoneError, "");
+});
+orderConsent.addEventListener("change", function () {
+  if (orderConsentError.textContent) setOrderFieldError(orderConsent, orderConsentError, "");
+});
+
+window.addEventListener("storage", function (event) {
+  if (event.key !== CART_STORAGE_KEY) return;
+  cartItems = normalizeCart(readCartStorage());
+  renderCart();
+});
+
+document.addEventListener("keydown", function (event) {
+  if (cartModal.hidden) return;
+  if (event.key === "Escape") closeCart();
 });
 
 document.addEventListener("keydown", function (event) {
@@ -756,6 +1257,7 @@ document.addEventListener("keydown", function (event) {
 
 // Запуск каталога после загрузки страницы.
 applyStockSnapshot();
+loadCartFromStorage();
 renderStockStatus();
 renderColorFilterOptions();
 inStockOnlyInput.checked = filterState.inStockOnly;

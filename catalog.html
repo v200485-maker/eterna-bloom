@@ -284,23 +284,109 @@
 
     <main id="main" class="page-shell">
         <section class="catalog-intro" aria-labelledby="page-title">
-            <svg class="intro-snowflakes" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-                <use href="#snowflake" transform="translate(86 75) scale(3.1)" style="color:#df9c87" opacity=".55"></use>
-                <use href="#snowflake" transform="translate(196 157) scale(1.2)" style="color:#c17b65" opacity=".48"></use>
-                <use href="#ornament-coral-ball" transform="translate(52 31) scale(1.22)"></use>
-                <use href="#ornament-gold-ball" transform="translate(152 19) scale(.92)"></use>
-                <use href="#snowflake" transform="translate(1114 98) scale(3.3)" style="color:#df9c87" opacity=".52"></use>
-                <use href="#snowflake" transform="translate(1002 42) scale(1.05)" style="color:#c17b65" opacity=".45"></use>
-                <use href="#ornament-rose-ball" transform="translate(1146 31) scale(1.25)"></use>
-                <use href="#ornament-gold-ball" transform="translate(1054 16) scale(.84)"></use>
-                <!-- Небольшая зимняя сценка внутри шапки каталога; на узких экранах скрыта вместе с фоном. -->
-                <g class="intro-winter-scene" opacity=".72">
-                    <g transform="translate(1038 121) scale(.42)">
-                        <use href="#side-gifts-art"></use>
+            <svg class="intro-snowflakes" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax meet"
+                aria-hidden="true" focusable="false">
+                <defs>
+                    <g id="intro-flake-arm">
+                        <path d="M0 -3V-20"></path>
+                        <path d="M0 -10L-5 -15M0 -10L5 -15"></path>
+                        <path d="M0 -15L-3.4 -19M0 -15L3.4 -19"></path>
                     </g>
-                    <g transform="translate(76 164)">
-                        <ellipse cx="0" cy="48" rx="30" ry="5" fill="#c98572" opacity=".28"></ellipse>
-                        <path d="M-17 -8L-42 -20M-34 -16L-40 -25M17 -8L40 -21M33 -17L39 -26" fill="none" stroke="#9c6250" stroke-width="2" stroke-linecap="round"></path>
+                    <g id="intro-flake" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                        <use href="#intro-flake-arm"></use>
+                        <use href="#intro-flake-arm" transform="rotate(60)"></use>
+                        <use href="#intro-flake-arm" transform="rotate(120)"></use>
+                        <use href="#intro-flake-arm" transform="rotate(180)"></use>
+                        <use href="#intro-flake-arm" transform="rotate(240)"></use>
+                        <use href="#intro-flake-arm" transform="rotate(300)"></use>
+                        <circle r="2.1" fill="currentColor" stroke="none"></circle>
+                    </g>
+                </defs>
+
+                <!-- Аккуратные небольшие снежинки: без огромных масштабов и обрезки по краям. -->
+                <g class="intro-flake-set" fill="none">
+                    <use href="#intro-flake" transform="translate(52 54) scale(1.05)" style="color:#c58473" opacity=".68"></use>
+                    <use href="#intro-flake" transform="translate(208 42) scale(.6)" style="color:#c58473" opacity=".55"></use>
+                    <use href="#intro-flake" transform="translate(1088 52) scale(.7)" style="color:#c58473" opacity=".6"></use>
+                    <use href="#intro-flake" transform="translate(1160 76) scale(.95)" style="color:#c58473" opacity=".62"></use>
+                </g>
+
+                <!-- Левый край: Дед Мороз, Снегурочка и сани с подарками. -->
+                <g class="intro-holiday-scene intro-holiday-left" opacity=".94">
+                    <g transform="translate(65 153)">
+                        <ellipse cx="0" cy="136" rx="35" ry="5" fill="#b87869" opacity=".28"></ellipse>
+                        <path d="M-35 61V132" fill="none" stroke="#845445" stroke-width="3.2" stroke-linecap="round"></path>
+                        <circle cx="-35" cy="56" r="5" fill="#f3cb83" stroke="#bd8852" stroke-width="1.2"></circle>
+                        <rect x="-20" y="119" width="16" height="18" rx="5" fill="#6b3a32"></rect>
+                        <rect x="4" y="119" width="16" height="18" rx="5" fill="#6b3a32"></rect>
+                        <path d="M-23 56Q0 46 23 56L31 121Q0 133 -31 121Z" fill="#c75d4e" stroke="#8b4237" stroke-width="1.3"></path>
+                        <path d="M-22 63Q-40 69 -38 94L-26 99Q-21 81 -13 74Z" fill="#b44f43" stroke="#8b4237" stroke-width="1.1"></path>
+                        <path d="M22 63Q40 69 38 94L26 99Q21 81 13 74Z" fill="#b44f43" stroke="#8b4237" stroke-width="1.1"></path>
+                        <circle cx="-32" cy="98" r="5.3" fill="#f4c9b1"></circle>
+                        <circle cx="32" cy="98" r="5.3" fill="#f4c9b1"></circle>
+                        <rect x="-5" y="55" width="10" height="66" rx="4" fill="#fff8f1"></rect>
+                        <path d="M-30 119Q0 127 30 119V128Q0 137 -30 128Z" fill="#fff8f1"></path>
+                        <rect x="-23" y="84" width="46" height="7" rx="3" fill="#713e34"></rect>
+                        <rect x="-5" y="83" width="10" height="9" rx="2" fill="#f3cb83"></rect>
+                        <circle cx="0" cy="37" r="15" fill="#f4c9b1"></circle>
+                        <circle cx="-9" cy="41" r="3" fill="#eb9e91" opacity=".7"></circle>
+                        <circle cx="9" cy="41" r="3" fill="#eb9e91" opacity=".7"></circle>
+                        <circle cx="-5" cy="35" r="1.5" fill="#4f2e27"></circle>
+                        <circle cx="5" cy="35" r="1.5" fill="#4f2e27"></circle>
+                        <path d="M-16 38Q-20 53 -10 64Q-3 72 0 74Q3 72 10 64Q20 53 16 38Q9 43 0 45Q-9 43 -16 38Z" fill="#fffaf6" stroke="#e0c2b5" stroke-width="1"></path>
+                        <path d="M-8 42Q-2 38 0 43Q2 38 8 42Q4 48 0 46Q-4 48 -8 42Z" fill="#fffdfb"></path>
+                        <path d="M-19 24Q-11 10 3 12Q18 11 20 24V29H-19Z" fill="#b6473e" stroke="#853b33" stroke-width="1"></path>
+                        <rect x="-21" y="24" width="42" height="8" rx="4" fill="#fffaf6"></rect>
+                        <circle cx="2" cy="18" r="2.4" fill="#f3cb83"></circle>
+                    </g>
+
+                    <g transform="translate(128 157)">
+                        <ellipse cx="0" cy="133" rx="27" ry="4.5" fill="#b87869" opacity=".25"></ellipse>
+                        <path d="M-12 40Q-25 52 -17 76M12 40Q25 52 17 76" fill="none" stroke="#edc983" stroke-width="5" stroke-linecap="round"></path>
+                        <rect x="-15" y="118" width="12" height="16" rx="4" fill="#5d7e8b"></rect>
+                        <rect x="3" y="118" width="12" height="16" rx="4" fill="#5d7e8b"></rect>
+                        <path d="M-19 55Q0 47 19 55L26 121Q0 132 -26 121Z" fill="#86b8c9" stroke="#4f8193" stroke-width="1.3"></path>
+                        <path d="M-19 62Q-35 68 -33 93L-23 97Q-18 80 -11 73Z" fill="#72a7ba" stroke="#4f8193" stroke-width="1.1"></path>
+                        <path d="M19 62Q35 68 33 93L23 97Q18 80 11 73Z" fill="#72a7ba" stroke="#4f8193" stroke-width="1.1"></path>
+                        <circle cx="-28" cy="96" r="4.8" fill="#f4c9b1"></circle>
+                        <circle cx="28" cy="96" r="4.8" fill="#f4c9b1"></circle>
+                        <rect x="-4" y="55" width="8" height="65" rx="3.5" fill="#fffaf6"></rect>
+                        <path d="M-25 119Q0 127 25 119V127Q0 135 -25 127Z" fill="#fffaf6"></path>
+                        <rect x="-19" y="84" width="38" height="6" rx="3" fill="#e8b75f"></rect>
+                        <circle cx="0" cy="37" r="13" fill="#f4c9b1"></circle>
+                        <path d="M-14 34Q-8 18 0 20Q8 18 14 34Q8 30 0 31Q-8 30 -14 34Z" fill="#edc983"></path>
+                        <circle cx="-4.5" cy="37" r="1.4" fill="#4f2e27"></circle>
+                        <circle cx="4.5" cy="37" r="1.4" fill="#4f2e27"></circle>
+                        <path d="M-3 43Q0 45 3 43" fill="none" stroke="#b45e60" stroke-width="1.2" stroke-linecap="round"></path>
+                        <path d="M-14 25Q0 5 14 25L11 30H-11Z" fill="#f5dca4" stroke="#c3985c" stroke-width="1.1"></path>
+                        <circle cx="0" cy="17" r="2.4" fill="#fffaf6"></circle>
+                        <circle cx="-8" cy="24" r="1.8" fill="#fffaf6"></circle>
+                        <circle cx="8" cy="24" r="1.8" fill="#fffaf6"></circle>
+                    </g>
+
+                    <g transform="translate(195 218)">
+                        <ellipse cx="2" cy="65" rx="50" ry="4.5" fill="#b87869" opacity=".25"></ellipse>
+                        <path d="M-38 55Q-49 64 -34 68H47Q58 66 56 55" fill="none" stroke="#875747" stroke-width="3.2" stroke-linecap="round"></path>
+                        <path d="M-24 50V63M25 50V64" fill="none" stroke="#875747" stroke-width="2.6" stroke-linecap="round"></path>
+                        <path d="M-32 47Q-45 29 -32 16Q-22 8 -14 23L-8 35H38L50 21V48Q50 53 43 53H-25Q-32 53 -32 47Z" fill="#c75d4e" stroke="#843e34" stroke-width="1.4"></path>
+                        <path d="M-14 34H39" fill="none" stroke="#f3cb83" stroke-width="2.4" stroke-linecap="round"></path>
+                        <rect x="-13" y="7" width="24" height="24" rx="3" fill="#f2cb7e" stroke="#ad7b48" stroke-width="1.2"></rect>
+                        <rect x="-3" y="7" width="5" height="24" fill="#d84f43"></rect>
+                        <rect x="-13" y="17" width="24" height="4" fill="#d84f43"></rect>
+                        <path d="M-6 7Q-13 -2 -3 1Q0 2 0 7Q0 2 3 1Q13 -2 6 7" fill="none" stroke="#d84f43" stroke-width="1.8" stroke-linecap="round"></path>
+                        <rect x="16" y="14" width="22" height="20" rx="3" fill="#83aa91" stroke="#527863" stroke-width="1.2"></rect>
+                        <rect x="25" y="14" width="4" height="20" fill="#fff4dc"></rect>
+                        <rect x="16" y="22" width="22" height="4" fill="#fff4dc"></rect>
+                        <circle cx="0" cy="38" r="5" fill="#f3cb83" stroke="#ad7b48" stroke-width="1.1"></circle>
+                        <path d="M-4 38H4M0 34V42" fill="none" stroke="#ad7b48" stroke-width="1.1"></path>
+                    </g>
+                </g>
+
+                <!-- Правый край: снеговик и два оленя. -->
+                <g class="intro-holiday-scene intro-holiday-right" opacity=".94">
+                    <g transform="translate(970 231)">
+                        <ellipse cx="0" cy="48" rx="30" ry="5" fill="#b87869" opacity=".28"></ellipse>
+                        <path d="M-17 -8L-42 -20M-34 -16L-40 -25M17 -8L40 -21M33 -17L39 -26" fill="none" stroke="#925d4d" stroke-width="2" stroke-linecap="round"></path>
                         <circle cx="0" cy="22" r="25" fill="#fffaf6" stroke="#d39b88" stroke-width="1.4"></circle>
                         <circle cx="0" cy="-7" r="18" fill="#fffaf6" stroke="#d39b88" stroke-width="1.4"></circle>
                         <circle cx="0" cy="-31" r="13" fill="#fffaf6" stroke="#d39b88" stroke-width="1.4"></circle>
@@ -314,6 +400,33 @@
                         <path d="M0 -30L13 -27L0 -25Z" fill="#e6925f"></path>
                         <path d="M-15 -40H15L13 -44H-13Z" fill="#6b3a32"></path>
                         <path d="M-9 -44V-56Q0 -61 9 -56V-44Z" fill="#6b3a32"></path>
+                    </g>
+
+                    <g transform="translate(1075 218) scale(.98)">
+                        <ellipse cx="0" cy="57" rx="26" ry="4.5" fill="#b87869" opacity=".26"></ellipse>
+                        <path d="M-13 42V55M-4 44V56M11 43V55M18 41V54" fill="none" stroke="#875647" stroke-width="3.8" stroke-linecap="round"></path>
+                        <path d="M-28 16Q-31 7 -32 1M-31 5Q-23 2 -19 -6M-30 9Q-38 4 -43 -2M-28 13Q-22 8 -17 3" fill="none" stroke="#875647" stroke-width="2.3" stroke-linecap="round"></path>
+                        <ellipse cx="0" cy="34" rx="23" ry="12.5" fill="#b97f66" stroke="#885243" stroke-width="1.2"></ellipse>
+                        <path d="M-15 29L-24 17Q-31 11 -38 15Q-42 19 -37 24L-23 27L-17 40Z" fill="#b97f66" stroke="#885243" stroke-width="1.1"></path>
+                        <circle cx="-39" cy="20" r="4.5" fill="#704136"></circle>
+                        <circle cx="-32" cy="18" r="1.4" fill="#321a16"></circle>
+                        <path d="M-25 14Q-21 7 -18 14Q-21 17 -25 14Z" fill="#a26955"></path>
+                        <circle cx="23" cy="31" r="4.5" fill="#d9a18c"></circle>
+                        <path d="M-12 26Q0 32 13 28" fill="none" stroke="#cc4e42" stroke-width="2.2" stroke-linecap="round"></path>
+                        <circle cx="0" cy="34" r="2.5" fill="#f3cb83" stroke="#9a693e" stroke-width=".8"></circle>
+                    </g>
+
+                    <g transform="translate(1152 228) scale(.78)">
+                        <ellipse cx="0" cy="57" rx="26" ry="4.5" fill="#b87869" opacity=".26"></ellipse>
+                        <path d="M-13 42V55M-4 44V56M11 43V55M18 41V54" fill="none" stroke="#875647" stroke-width="3.8" stroke-linecap="round"></path>
+                        <path d="M-28 16Q-31 7 -32 1M-31 5Q-23 2 -19 -6M-30 9Q-38 4 -43 -2M-28 13Q-22 8 -17 3" fill="none" stroke="#875647" stroke-width="2.3" stroke-linecap="round"></path>
+                        <ellipse cx="0" cy="34" rx="23" ry="12.5" fill="#c08a70" stroke="#885243" stroke-width="1.2"></ellipse>
+                        <path d="M-15 29L-24 17Q-31 11 -38 15Q-42 19 -37 24L-23 27L-17 40Z" fill="#c08a70" stroke="#885243" stroke-width="1.1"></path>
+                        <circle cx="-39" cy="20" r="4.5" fill="#704136"></circle>
+                        <circle cx="-32" cy="18" r="1.4" fill="#321a16"></circle>
+                        <path d="M-25 14Q-21 7 -18 14Q-21 17 -25 14Z" fill="#a26955"></path>
+                        <circle cx="23" cy="31" r="4.5" fill="#d9a18c"></circle>
+                        <circle cx="0" cy="34" r="2.5" fill="#f3cb83" stroke="#9a693e" stroke-width=".8"></circle>
                     </g>
                 </g>
             </svg>
@@ -534,7 +647,7 @@
                         <input class="form-honeypot" id="order-gotcha" name="_gotcha" type="text" tabindex="-1"
                             autocomplete="off" aria-hidden="true">
                         <button class="btn-order order-submit" id="order-submit" type="submit">Заказать</button>
-                        <p class="order-submit-note">Только доставка. Мин. заказ <span data-min-order>3000</span> ₽.
+                        <p class="order-submit-note">Только доставка. Мин. заказ <span data-min-order>2000</span> ₽.
                             Отправляя заявку, вы соглашаетесь с
                             <a href="agreement.html" target="_blank" rel="noopener">Пользовательским соглашением</a>
                             и <a href="privacy.html" target="_blank" rel="noopener">Политикой конфиденциальности</a>.</p>
@@ -586,7 +699,7 @@
             <section class="footer-delivery" aria-labelledby="footer-delivery-title">
                 <h2 id="footer-delivery-title">Условия доставки</h2>
                 <p>Работаем только с доставкой по Волгограду. Самовывоза нет.</p>
-                <p>Минимальная сумма заказа — <span data-min-order>3000</span> ₽.</p>
+                <p>Минимальная сумма заказа — <span data-min-order>2000</span> ₽.</p>
                 <p>Доставка оплачивается отдельно (стоимость — <span data-delivery-cost>300</span> ₽ или согласуется при подтверждении).</p>
             </section>
             <p class="stock-updated" id="stock-updated"></p>

@@ -5,7 +5,7 @@ const FORM_ENDPOINT = "https://formspree.io/f/myejlqqd";
 const CART_STORAGE_KEY = "eternaBloomCart";
 // Стоимость доставки и минимальная сумма товаров для оформления предварительной заявки.
 const DELIVERY_COST = 300;
-const MIN_ORDER_TOTAL = 3000;
+const MIN_ORDER_TOTAL = 2000;
 
 // Сколько карточек показывать на одной странице (16 или 32): 16 карточек
 // ровно заполняют четыре ряда по четыре карточки на компьютере.

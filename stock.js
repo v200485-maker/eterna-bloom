@@ -3,7 +3,7 @@
 // Общего числа на товар здесь нет: остаток хранится отдельно для каждого цвета.
 // price уже окончательная: для basePrice > 1100 применена скидка 25% с округлением до 10 ₽.
 const stockSnapshot = {
-  updatedAt: "2026-12-27T00:51:29Z",
+  updatedAt: "2026-12-28T00:55:38Z",
   source: "https://volgograd.rosasantana.com",
   totalTracked: 619,
   inStockCount: 592,
@@ -19,7 +19,7 @@ const stockSnapshot = {
       { offerId: "105729", colorName: "красный", stock: 53, price: 510 },
       { offerId: "105728", colorName: "желтый", stock: 120, price: 510 },
       { offerId: "105732", colorName: "малиновый", stock: 87, price: 510 },
-      { offerId: "105734", colorName: "сиреневый", stock: 89, price: 510 },
+      { offerId: "105734", colorName: "сиреневый", stock: 88, price: 510 },
       { offerId: "105731", colorName: "лимонный", stock: 44, price: 510 },
       { offerId: "105733", colorName: "персиковый", stock: 85, price: 510 },
       { offerId: "105730", colorName: "кремовый", stock: 29, price: 510 },
